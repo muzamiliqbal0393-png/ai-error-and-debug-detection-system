@@ -1,0 +1,31 @@
+{
+  "split": "test",
+  "records": 30,
+  "adapter": "ml/checkpoints/codet5-v3/adapter",
+  "base_model": "Salesforce/codet5-small",
+  "exact_match": 0.0,
+  "normalised_match": 0.0,
+  "identity_output_rate": 0.0667,
+  "syntax_valid_rate": 0.0333,
+  "different_from_input_rate": 0.9333,
+  "plausible_patch_rate": 0.0,
+  "looks_copied_rate": 0.1333,
+  "degenerate_repetition_rate": 0.0333,
+  "median_edit_distance": 7,
+  "mean_edit_distance": 15.77,
+  "by_language": {
+    "java": {
+      "records": 29,
+      "plausible_patch_rate": 0.0,
+      "identity_rate": 0.069,
+      "syntax_valid_rate": 0.0345
+    },
+    "python": {
+      "records": 1,
+      "plausible_patch_rate": 0.0,
+      "identity_rate": 0.0,
+      "syntax_valid_rate": 0.0
+    }
+  },
+  "note": "plausible_patch means 'changed and still parses'. It is NOT proof the bug is fixed: no generated patch is applied automatically, and none of these were verified against the reference behaviour."
+}

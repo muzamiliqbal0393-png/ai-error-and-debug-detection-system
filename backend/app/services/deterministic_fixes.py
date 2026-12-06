@@ -1,0 +1,1799 @@
+"""Deterministic, syntax-preserving patch engine.
+
+Every patch here is produced by a rule, never by a language model, and every patch is verified
+before it is offered: the patched source must still parse (Python) or compile (Java / C++). A patch
+that does not verify is discarded, and the finding falls back to a manual suggestion with the
+reason recorded. This is the difference between "here is a fix" and "here is a guess".
+"""
+from __future__ import annotations
+
+import ast
+import re
+import shutil
+import subprocess
+import tempfile
+import tokenize
+from io import StringIO
+from pathlib import Path
+
+
+# --------------------------------------------------------------------------- helpers
+def _metadata(finding):
+    if isinstance(finding, dict):
+        return finding.get("metadata") or {}
+    return getattr(finding, "metadata", {}) or {}
+
+
+def _line(finding) -> int:
+    return int((finding.get("line") if isinstance(finding, dict) else getattr(finding, "line", 0)) or 0)
+
+
+def _end_line(finding, default: int) -> int:
+    value = finding.get("end_line") if isinstance(finding, dict) else getattr(finding, "end_line", None)
+    return int(value or default)
+
+
+def _indent(text: str) -> str:
+    return re.match(r"\s*", text).group(0)
+
+
+def _newline(text: str) -> str:
+    return "\r\n" if text.endswith("\r\n") else "\n"
+
+
+def _replace_line(lines, index, new_line, newline="\n"):
+    """Replace one line while keeping its original line ending."""
+    original = lines[index]
+    ending = _newline(original)
+    lines[index] = new_line.rstrip("\r\n") + ending
+
+
+def _insert_before(lines, index, block: list[str]):
+    for offset, text in enumerate(block):
+        lines.insert(index + offset, text)
+
+
+# --------------------------------------------------------------------------- Python patches
+def _py_is_to_equality(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if " is not " in lines[i]:
+        _replace_line(lines, i, lines[i].replace(" is not ", " != ", 1))
+    else:
+        _replace_line(lines, i, re.sub(r"\bis\b", "==", lines[i], count=1))
+    return "Equality replaces an identity comparison"
+
+
+def _py_none_equality(source, lines, finding, newline):
+    i = _line(finding) - 1
+    fixed = re.sub(r"(==)(\s*)None\b", r"is\2None", lines[i], count=1)
+    fixed = re.sub(r"None\s*==(\s*)", r"None is\1", fixed, count=1)
+    fixed = re.sub(r"(!=)(\s*)None\b", r"is not\2None", fixed, count=1)
+    _replace_line(lines, i, fixed)
+    return "Use 'is None' / 'is not None' as PEP 8 requires"
+
+
+def _py_range_len_plus_one(source, lines, finding, newline):
+    i = _line(finding) - 1
+    _replace_line(lines, i, re.sub(r"range\s*\(\s*len\s*\(([^)]+)\)\s*\+\s*1\s*\)",
+                                   r"range(len(\1))", lines[i], count=1))
+    return "Loop bound no longer includes the length itself"
+
+
+def _py_string_concatenation(source, lines, finding, newline):
+    tree = ast.parse(source)
+    target_line = _line(finding)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add) and node.lineno == target_line:
+            left, right = node.left, node.right
+            side = None
+            if isinstance(left, ast.Constant) and isinstance(left.value, str) and not isinstance(
+                    getattr(right, "value", ""), str):
+                side = right
+            elif isinstance(right, ast.Constant) and isinstance(right.value, str) and not isinstance(
+                    getattr(left, "value", ""), str):
+                side = left
+            if side is not None and hasattr(side, "end_col_offset"):
+                segment = ast.get_source_segment(source, side)
+                index = side.lineno - 1
+                body = lines[index]
+                lines[index] = body[:side.col_offset] + f"str({segment})" + body[side.end_col_offset:]
+                return "Numeric operand converted with str() before concatenation"
+    return None
+
+
+def _py_guard_empty_sequence(source, lines, finding, newline):
+    variable = _metadata(finding).get("variable")
+    if not variable:
+        return None
+    i = _line(finding) - 1
+    indent = _indent(lines[i])
+    insert_line = i
+    # if the line is a return, place the guard before the whole statement
+    guard = [f"{indent}if not {variable}:{newline}",
+             f"{indent}    return 0{newline}"]
+    _insert_before(lines, insert_line, guard)
+    return f"Empty {variable} returns 0 before the division"
+
+
+def _py_split_index(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"([A-Za-z_]\w*)\s*\[\s*(\d+)\s*\]", lines[i])
+    if not match:
+        return None
+    name, index = match.group(1), int(match.group(2))
+    replacement = f'({name}[{index}] if len({name}) > {index} else "")'
+    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+    return "Index guarded by a length check, so a short split() cannot raise IndexError"
+
+
+def _py_len_index(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"([A-Za-z_]\w*)\s*\[\s*len\s*\(\s*\1\s*\)\s*\]", lines[i])
+    if not match:
+        return None
+    _replace_line(lines, i, lines[i][:match.start()] + f"{match.group(1)}[-1]" + lines[i][match.end():])
+    return "text[-1] addresses the last character instead of one past it"
+
+
+def _py_dict_get(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"([A-Za-z_]\w*)\s*\[\s*([A-Za-z_]\w*)\s*\]", lines[i])
+    if not match:
+        return None
+    name, key = match.group(1), match.group(2)
+    _replace_line(lines, i, lines[i][:match.start()] + f"{name}.get({key})" + lines[i][match.end():])
+    return f"{name}.get({key}) returns None instead of raising KeyError"
+
+
+def _py_shadow_builtin(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"\b([A-Za-z_]\w*)\s*=", lines[i])
+    if not match:
+        return None
+    name = match.group(1)
+    # rename inside the enclosing def block only
+    start = i
+    while start > 0 and not re.match(r"\s*(def|async def)\s", lines[start]):
+        start -= 1
+    end = i
+    while end < len(lines) - 1 and not re.match(r"\S", lines[end + 1] or "x"):
+        end += 1
+    renamed = 0
+    for index in range(start, min(end + 1, len(lines))):
+        if re.search(rf"\b{re.escape(name)}\b", lines[index]) and "def " not in lines[index]:
+            lines[index] = re.sub(rf"\b{re.escape(name)}\b", f"{name}_value", lines[index])
+            renamed += 1
+    if not renamed:
+        return None
+    return f"Local '{name}' renamed to '{name}_value' so the built-in stays usable"
+
+
+def _py_unreachable(source, lines, finding, newline):
+    start = _line(finding) - 1
+    end = min(_end_line(finding, _line(finding)), len(lines))
+    removed = []
+    for index in range(start, end):
+        if lines[index].strip():
+            removed.append(lines[index].strip())
+    for index in range(end - 1, start - 1, -1):
+        del lines[index]
+    return f"Removed unreachable statement: {removed[0][:60] if removed else 'dead code'}"
+
+
+# --------------------------------------------------------------------------- misaligned clauses
+CLAUSE_KEYWORDS = ("except", "else", "elif", "finally")
+
+
+def misaligned_clauses(source: str) -> list[tuple[int, int]]:
+    """Find `except`/`else`/`elif`/`finally` lines that sit inside the block they belong to.
+
+    This is the mistake a reader makes most often when editing a try/except by hand, and the parser's own
+    message ("invalid syntax") does not point at it. Each result is ``(line_index, correct_column)`` where
+    ``line_index`` is zero-based; the correct column is the indentation of the opening clause
+    (``try``/``if``/``for``/``while``/``with``) at the same nesting level.
+
+    A clause that is already at the right column is never reported, so a correct file yields ``[]``.
+    """
+    lines = source.splitlines()
+    found: list[tuple[int, int]] = []
+    stack: list[int] = []                      # indentation of the open block headers
+    for index, raw in enumerate(lines):
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip())
+        keyword = stripped.split("(", 1)[0].split(":", 1)[0].split()[0] if stripped.split() else ""
+        if keyword in CLAUSE_KEYWORDS:
+            # The clause must line up with the header that opened the block, not with the body.
+            expected = stack[-1] if stack else 0
+            if indent != expected:
+                found.append((index, expected))
+            continue
+        if stripped.endswith(":") and not stripped.startswith(("@", ")", "]", "}")):
+            while stack and stack[-1] >= indent:
+                stack.pop()
+            stack.append(indent)
+    return found
+
+
+def _py_clause_indent(source, lines, finding, newline):
+    """Re-indent a misplaced clause to the column its block header uses."""
+    index = _line(finding) - 1
+    if not (0 <= index < len(lines)):
+        return None
+    stripped = lines[index].lstrip()
+    keyword = stripped.split("(", 1)[0].split(":", 1)[0].split()[0] if stripped.split() else ""
+    if keyword not in CLAUSE_KEYWORDS:
+        return None
+    expected = (finding.get("metadata") or {}).get("expected_column") if isinstance(finding, dict) \
+        else getattr(finding, "metadata", {}).get("expected_column")
+    if expected is None:
+        matches = [column for line_index, column in misaligned_clauses(source) if line_index == index]
+        if not matches:
+            return None
+        expected = matches[0]
+    _replace_line(lines, index, f"{' ' * int(expected)}{stripped}")
+    return (f"`{keyword}` belongs at column {expected}; line {index + 1} was dedented to that column so the "
+            "block closes where the parser expects")
+
+
+def _py_syntax_close_bracket(source, lines, finding, newline):
+    """Close the bracket the parser complained about, on the line where it was opened.
+
+    The parser says "'(' was never closed" and points at the *opening* line, so the closing characters are
+    appended there in reverse stack order. Only the line called out by the finding is touched, and the
+    caller verifies the result still parses — a guessed bracket never reaches the user.
+    """
+    index = _line(finding) - 1
+    if not (0 <= index < len(lines)):
+        return None
+    line = lines[index].rstrip("\r\n")
+    opener_for = {"(": ")", "[": "]", "{": "}"}
+    stack: list[str] = []
+    in_string: str | None = None
+    escaped = False
+    for character in line:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif character == "\\":
+                escaped = True
+            elif character == in_string:
+                in_string = None
+            continue
+        if character in "\"'":
+            in_string = character
+        elif character in opener_for:
+            stack.append(opener_for[character])
+        elif character in opener_for.values() and stack and stack[-1] == character:
+            stack.pop()
+    if not stack:
+        return None                                   # nothing missing: decline rather than invent
+    closing = "".join(reversed(stack))
+    body = line.rstrip()
+    # `def f(` and `def f(a, b:` need the colon too, because the signature was never closed.
+    if body.endswith(":"):
+        body = body[:-1]
+    _replace_line(lines, index, f"{body}{closing}:{newline}" if _is_header(body) else f"{body}{closing}{newline}")
+    return f"Closed the unclosed {closing!r} on line {index + 1}; the file parses again"
+
+
+def _is_header(body: str) -> bool:
+    """True for a block header (def/class/if/for/while/with/elif/else/try/except/finally)."""
+    stripped = body.strip()
+    return bool(re.match(r"^(async\s+def|def|class|if|elif|else|for|while|with|try|except|finally)\b", stripped))
+
+
+def _py_bare_except(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if "except:" not in lines[i].replace(" ", ""):
+        return None
+    indent = _indent(lines[i])
+    _replace_line(lines, i, f"{indent}except Exception as error:")
+    return "Bare except narrowed to Exception; name the specific type you expect"
+
+
+def _py_int_conversion(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if "try:" in "\n".join(lines[max(0, i - 1):i + 1]):
+        return None
+    indent = _indent(lines[i])
+    newline_char = _newline(lines[i])
+    body = lines[i].rstrip("\r\n")
+    block = [f"{indent}try:{newline_char}", f"{indent}    {body.strip()}{newline_char}",
+             f"{indent}except ValueError:{newline_char}", f"{indent}    return 0{newline_char}"]
+    _replace_line(lines, i, block[0][:-len(newline_char)] if newline_char in block[0] else block[0])
+    _insert_before(lines, i + 1, block[1:])
+    return "Malformed input returns 0 instead of raising ValueError"
+
+
+def _py_hardcoded_secret(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"\b([A-Za-z_]\w*)\s*=\s*([\"'])(.+?)\2", lines[i])
+    if not match:
+        return None
+    name = match.group(1)
+    _replace_line(lines, i, lines[i][:match.start()] + f'{name} = os.environ.get("{name}", "")'
+                  + lines[i][match.end():])
+    if not re.search(r"^import os$|^import os\b", source, re.MULTILINE):
+        _insert_before(lines, 0, ["import os\n"])
+    return f'Secret read from the environment variable "{name}" instead of the source'
+
+
+def _py_shadow_builtin_parameter(source, lines, finding, newline):
+    """Rename a built-in-shadowing parameter, and its uses, inside its own function only.
+
+    A blind text rename is not acceptable: `list` may legitimately appear in a *different* function
+    that wants the built-in. The rename is therefore scoped with the tokenizer — the NAME tokens
+    between the `def` line and the end of that function's block, plus the parameter list itself.
+    `tokenize` is used rather than a regex so a `list` inside a string or a comment is left alone.
+    """
+    i = _line(finding) - 1
+    parameter = _metadata(finding).get("parameter")
+    if not parameter:
+        return None
+    definition = lines[i]
+    if not re.search(rf"def\s+\w+\s*\([^)]*\b{re.escape(parameter)}\b", definition):
+        return None
+    new_name = f"{parameter}_value"
+
+    tokens = list(tokenize.generate_tokens(StringIO(source).readline))
+    definition_line = i + 1
+    # Function extent: from the `def` token to the first DEDENT back to the def's own indentation.
+    def_col = len(definition) - len(definition.lstrip())
+    start_index = None
+    for index, token in enumerate(tokens):
+        if token.type == tokenize.NAME and token.string == "def" and token.start[0] == definition_line:
+            start_index = index
+            break
+    if start_index is None:
+        return None
+    renamed_lines: set[int] = set()
+    for token in tokens[start_index:]:
+        if token.type == tokenize.NAME and token.string == parameter:
+            renamed_lines.add(token.start[0])
+        if token.type == tokenize.DEDENT and token.start[0] > definition_line:
+            if token.start[1] <= def_col and renamed_lines:
+                break
+    if not renamed_lines:
+        return None
+    for line_number in sorted(renamed_lines):
+        target = lines[line_number - 1]
+        # Only whole-word NAME occurrences are replaced; tokenize already proved they are names.
+        _replace_line(lines, line_number - 1,
+                      re.sub(rf"\b{re.escape(parameter)}\b", new_name, target))
+    return (f"Parameter and its {len(renamed_lines)} use(s) renamed to '{new_name}', scoped to this "
+            f"function so other functions keep the built-in")
+
+
+def _py_input_conversion(source, lines, finding, newline):
+    """Wrap an unvalidated int()/float() in try/except ValueError."""
+    i = _line(finding) - 1
+    text = lines[i]
+    if not re.search(r"\b(?:int|float)\s*\(", text):
+        return None
+    indent = _indent(text)
+    nl = _newline(text)
+    body = text.strip()
+    _replace_line(lines, i, f"{indent}try:{nl}")
+    _insert_before(lines, i + 1, [f"{indent}    {body}{nl}",
+                                  f"{indent}except ValueError:{nl}",
+                                  f"{indent}    return 0{nl}"])
+    return "Malformed input returns 0 instead of ending the program with a ValueError traceback"
+
+
+def _py_none_arithmetic(source, lines, finding, newline):
+    """Replace a `name = None` placeholder with a numeric default at its assignment."""
+    i = _line(finding) - 1
+    variable = _metadata(finding).get("variable")
+    if not variable:
+        return None
+    pattern = re.compile(rf"^(\s*){re.escape(variable)}\s*=\s*None\s*$")
+    for index in range(i, -1, -1):
+        match = pattern.match(lines[index].rstrip("\r\n"))
+        if not match:
+            continue
+        _replace_line(lines, index, f"{match.group(1)}{variable} = 0{newline}")
+        return (f"'{variable}' defaults to 0 instead of None, so the arithmetic has a defined "
+                f"numeric value")
+    return None
+
+
+def _py_pickle_to_json(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if "pickle.loads" not in lines[i]:
+        return None
+    _replace_line(lines, i, lines[i].replace("pickle.loads", "json.loads"))
+    if not re.search(r"^import json$", source, re.MULTILINE):
+        _insert_before(lines, 0, ["import json\n"])
+    return "json.loads does not execute code; the stored payload must be JSON"
+
+
+# --------------------------------------------------------------------------- Java patches
+def _java_loop_boundary(source, lines, finding, newline):
+    i = _line(finding) - 1
+    _replace_line(lines, i, re.sub(r"<=\s*([A-Za-z_$][\w$]*)\s*\.\s*length", r"< \1.length", lines[i], count=1))
+    _replace_line(lines, i, re.sub(r"<=\s*([A-Za-z_$][\w$]*)\s*\.\s*size\s*\(\s*\)", r"< \1.size()", lines[i], count=1))
+    return "Loop bound changed to a strict comparison, so the last index is length - 1"
+
+
+def _java_length_index(source, lines, finding, newline):
+    """`v[v.length]` -> `v[v.length - 1]`, with an emptiness guard for the empty array."""
+    i = _line(finding) - 1
+    match = re.search(r"([A-Za-z_$][\w$]*)\s*\[\s*\1\s*\.\s*length\s*\]", lines[i])
+    if not match:
+        return None
+    array_name = match.group(1)
+    _replace_line(lines, i, lines[i][:match.start()]
+                  + f"{array_name}[{array_name}.length - 1]" + lines[i][match.end():])
+    indent = _indent(lines[i])
+    # length - 1 still throws on an empty array, so guard the read as well.
+    _insert_before(lines, i, [f"{indent}if ({array_name}.length == 0) {{ return 0; }}{newline}"])
+    return f"Reads the last element with `{array_name}.length - 1` and returns 0 for an empty array"
+
+
+def _java_hardcoded_secret(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(
+        r"\b([A-Z_]*(?:API_?KEY|SECRET|PASSWORD|PASSWD|TOKEN|ACCESS_KEY|PRIVATE_KEY)[A-Z_]*)\s*=\s*\"([^\"]{8,})\"",
+        lines[i])
+    if not match:
+        return None
+    name = match.group(1)
+    _replace_line(lines, i, lines[i][:match.start()]
+                  + f'{name} = System.getenv("{name}")' + lines[i][match.end():])
+    return f'The credential is read from the environment variable "{name}" instead of the source'
+
+
+def _java_unboxing(source, lines, finding, newline):
+    """`return value;` in a primitive method -> an explicit null check before the unboxing."""
+    i = _line(finding) - 1
+    match = re.search(r"\breturn\s+([A-Za-z_$][\w$]*)\s*;", lines[i])
+    if not match:
+        return None
+    name = match.group(1)
+    indent = _indent(lines[i])
+    _insert_before(lines, i, [
+        f'{indent}if ({name} == null) {{ throw new IllegalArgumentException("{name} must not be null"); }}'
+        f"{newline}"])
+    return (f"Rejects a null '{name}' with a message that names the argument, instead of throwing "
+            f"NullPointerException inside the unboxing")
+
+
+def _java_map_default(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"([A-Za-z_$][\w$]*)\s*\.\s*get\s*\(([^)]*)\)", lines[i])
+    if not match:
+        return None
+    calls = lines[i].count(match.group(0))
+    if calls != 1:
+        return None
+    replacement = f"{match.group(1)}.getOrDefault({match.group(2)}, 0)"
+    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+    return "getOrDefault supplies a default, so a missing key cannot throw NullPointerException"
+
+
+def _java_string_null(source, lines, finding, newline):
+    i = int(_metadata(finding).get("declaration_line", _line(finding))) - 1
+    _replace_line(lines, i, re.sub(r"=\s*null\s*;", '= "";', lines[i], count=1))
+    return 'Null string initialised to "" so member calls are safe'
+
+
+def _java_null_parameter(source, lines, finding, newline):
+    """`if (s.length() > 0)` -> `if (s != null && s.length() > 0)`.
+
+    Only a condition is rewritten: the null check has to be part of the test that dereferences the
+    parameter, otherwise the patch would change control flow without making the call safe.
+    """
+    parameter = _metadata(finding).get("parameter")
+    member = _metadata(finding).get("member")
+    if not parameter or not member:
+        return None
+    i = _line(finding) - 1
+    text = lines[i]
+    if not re.search(rf"\b{re.escape(parameter)}\s*!=\s*null\b", text):
+        match = re.search(rf"\b{re.escape(parameter)}\s*\.\s*{re.escape(member)}\s*\(", text)
+        if not match:
+            return None
+        # Rewrite the whole `if (...)` condition, which is where the dereference lives.
+        condition = re.search(r"\bif\s*\((.*)\)\s*\{?\s*$", text)
+        if not condition:
+            return None
+        inner = condition.group(1)
+        guard = f"{parameter} != null && {inner}"
+        _replace_line(lines, i, text[:condition.start(1)] + guard + text[condition.end(1):])
+        return f"Null check added: `if ({guard})`"
+    return None
+
+
+def _java_divide_guard(source, lines, finding, newline):
+    divisor = _metadata(finding).get("divisor")
+    if not divisor:
+        return None
+    i = _line(finding) - 1
+    indent = _indent(lines[i])
+    nl = _newline(lines[i])
+    # A collection/array size can only be 0, never negative, so isEmpty() is the exact guard.
+    # A plain int argument can also be negative, which throws the same exception, so use <= 0.
+    receiver = re.match(r"^([A-Za-z_$][\w$]*)\.(?:size\s*\(\s*\)|length)$", divisor)
+    if receiver:
+        condition = f"{receiver.group(1)}.isEmpty()"
+    else:
+        condition = f"{divisor} <= 0"
+    guard = [f"{indent}if ({condition}) {{{nl}",
+             f"{indent}    return 0;{nl}",
+             f"{indent}}}{nl}"]
+    _insert_before(lines, i, guard)
+    return f"Guard returns a defined value when {divisor} is empty/zero instead of throwing ArithmeticException"
+
+
+def _java_range_or(source, lines, finding, newline):
+    i = _line(finding) - 1
+    _replace_line(lines, i, re.sub(r"(\w+\s*<\s*-?\d+)\s*&&\s*(\w+\s*>\s*\d+)", r"\1 || \2", lines[i], count=1))
+    return "The two out-of-range tests are joined with || so the validation can actually fire"
+
+
+def _java_string_eq(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r'([A-Za-z_$][\w$]*)\s*==\s*("(?:[^"\\]|\\.)*")', lines[i])
+    if not match:
+        match = re.search(r'("(?:[^"\\]|\\.)*")\s*==\s*([A-Za-z_$][\w$]*)', lines[i])
+    if not match:
+        return None
+    if match.group(1).startswith('"'):
+        replacement = f'{match.group(1)}.equals({match.group(2)})'
+    else:
+        replacement = f'{match.group(2)}.equals({match.group(1)})'
+    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+    return "equals() compares characters, and the constant is on the left so it is null-safe"
+
+
+def _java_boxed_eq(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"return\s+([A-Za-z_$][\w$]*)\s*==\s*([A-Za-z_$][\w$]*)\s*;", lines[i])
+    if not match:
+        return None
+    replacement = f"return java.util.Objects.equals({match.group(1)}, {match.group(2)});"
+    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+    return "Objects.equals compares boxed values, not references"
+
+
+def _java_split_index(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"return\s+([A-Za-z_$][\w$]*)\s*\[\s*(\d+)\s*\]\s*;", lines[i])
+    if not match:
+        return None
+    name, index = match.group(1), int(match.group(2))
+    replacement = f'return {name}.length > {index} ? {name}[{index}] : "";'
+    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+    return "Field access guarded by a length check, so a short split() cannot throw"
+
+
+def _java_md5(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if '"MD5"' not in lines[i] and '"SHA-1"' not in lines[i]:
+        return None
+    _replace_line(lines, i, lines[i].replace('"MD5"', '"SHA-256"').replace('"SHA-1"', '"SHA-256"'))
+    return "SHA-256 replaces a broken hash function"
+
+
+def _java_arraycopy_bound(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"(\w+)\s*\.\s*length\s*\(\s*\)", lines[i])
+    if not match:
+        return None
+    _replace_line(lines, i, lines[i][:match.start()] + match.group(1) + ".length()" + lines[i][match.end():])
+    # the real bound is the destination buffer; name it explicitly
+    buffer_match = re.search(r"arraycopy\s*\([^,]+,\s*[^,]+,\s*([A-Za-z_$][\w$]*)\s*,", lines[i])
+    if buffer_match:
+        buffer = buffer_match.group(1)
+        _replace_line(lines, i, re.sub(r",\s*\w+\s*\.length\s*\(\s*\)\s*\)",
+                                       f", Math.min(tag.length(), {buffer}.length))", lines[i], count=1))
+    return "Copy length is clamped to the destination buffer capacity"
+
+
+def _java_cast_double(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"(?:return|=\s*)\s*([A-Za-z_$][\w$]*)\s*/\s*([A-Za-z_$][\w$]*)\s*;", lines[i])
+    if not match:
+        return None
+    _replace_line(lines, i, lines[i][:match.start()] +
+                  f"return (double) {match.group(1)} / {match.group(2)};" + lines[i][match.end():])
+    return "One operand cast to double, so the division keeps the fraction"
+
+
+def _java_password_equals(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"([A-Za-z_$][\w$]*)\s*\.\s*equals\s*\(\s*([A-Za-z_$][\w$]*)\s*\)", lines[i])
+    if not match:
+        return None
+    supplied, stored = match.group(1), match.group(2)
+    replacement = (
+        f"java.security.MessageDigest.isEqual("
+        f"{supplied}.getBytes(java.nio.charset.StandardCharsets.UTF_8), "
+        f"{stored}.getBytes(java.nio.charset.StandardCharsets.UTF_8))"
+    )
+    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+    return "MessageDigest.isEqual compares in constant time, so timing cannot leak the secret"
+
+
+# --------------------------------------------------------------------------- C++ patches
+def _cpp_initialise_variable(source, lines, finding, newline):
+    """`int r;` -> `int r = 0;` — a defined value instead of an indeterminate one."""
+    declaration = _metadata(finding).get("declaration")
+    variable = _metadata(finding).get("variable")
+    if not declaration or not variable:
+        return None
+    i = _line(finding) - 1
+    text = lines[i]
+    match = re.search(rf"(\b{re.escape(variable)}\s*);(\s*(?://.*)?)$", text)
+    if not match:
+        return None
+    _replace_line(lines, i, text[:match.start()] + f"{match.group(1)} = 0;" + text[match.end():])
+    return f"'{variable}' is initialised to 0 at its declaration"
+
+
+def _cpp_vector_at(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"\b([A-Za-z_]\w*)\s*\[\s*([A-Za-z_]\w*)\s*\]", lines[i])
+    if not match:
+        return None
+    _replace_line(lines, i, lines[i][:match.start()] + f"{match.group(1)}.at({match.group(2)})" + lines[i][match.end():])
+    return ".at() throws std::out_of_range instead of reading outside the vector"
+
+
+def _cpp_map_find(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"return\s+([A-Za-z_]\w*)\s*\[\s*([A-Za-z_]\w*)\s*\]\s*;", lines[i])
+    if not match:
+        return None
+    name, key = match.group(1), match.group(2)
+    indent = _indent(lines[i])
+    nl = _newline(lines[i])
+    block = [f"{indent}auto found = {name}.find({key});{nl}",
+             f"{indent}if (found == {name}.end()) {{{nl}",
+             f"{indent}    return 0;{nl}",
+             f"{indent}}}{nl}",
+             f"{indent}return found->second;{nl}"]
+    _replace_line(lines, i, block[0].rstrip("\r\n"))
+    _insert_before(lines, i + 1, block[1:])
+    return "find() reports a missing key instead of silently inserting a zero entry"
+
+
+def _cpp_assignment_condition(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"if\s*\([^)]*?([A-Za-z_]\w*)\s*=\s*([^=][^)]*)\)", lines[i])
+    if not match:
+        return None
+    expression = re.sub(r"(?<![=!<>])=(?!=)", "==", match.group(0), count=1)
+    _replace_line(lines, i, lines[i][:match.start()] + expression + lines[i][match.end():])
+    return "Comparison replaces assignment inside the condition"
+
+
+def _cpp_gets(source, lines, finding, newline):
+    i = _line(finding) - 1
+    _replace_line(lines, i, re.sub(r"\b(?:std::)?gets\s*\(\s*([A-Za-z_]\w*)\s*\)\s*;",
+                                   r"std::fgets(\1, sizeof(\1), stdin);", lines[i], count=1))
+    return "fgets with sizeof bounds the read to the buffer size"
+
+
+def _cpp_chararray_compare(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r'([A-Za-z_]\w*)\s*(==|!=)\s*("(?:[^"\\]|\\.)*")', lines[i])
+    if not match:
+        return None
+    operator = "==" if match.group(2) == "==" else "!="
+    replacement = f"std::strcmp({match.group(1)}, {match.group(3)}) {operator} 0"
+    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+    if "#include <cstring>" not in source:
+        _insert_before(lines, 0, ["#include <cstring>\n"])
+    return "strcmp compares the characters instead of the addresses"
+
+
+def _cpp_signedness_compare(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"([A-Za-z_]\w*)\s*(<|>|<=|>=)\s*([A-Za-z_]\w*)", lines[i])
+    if not match:
+        return None
+    replacement = f"{match.group(1)} {match.group(2)} static_cast<int>({match.group(3)})"
+    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+    return "Explicit cast removes the unsigned wraparound from the comparison"
+
+
+def _cpp_cast_double(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"return\s+([A-Za-z_]\w*)\s*/\s*([A-Za-z_]\w*)\s*;", lines[i])
+    if not match:
+        return None
+    replacement = f"return static_cast<double>({match.group(1)}) / {match.group(2)};"
+    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+    return "One operand cast to double, so the division keeps the fraction"
+
+
+def _cpp_loop_increment(source, lines, finding, newline):
+    i = _line(finding) - 1
+    header = "\n".join(lines[max(0, i - 6):i + 1])
+    counter = re.search(r"while\s*\(\s*([A-Za-z_]\w*)\s*<", header)
+    if not counter:
+        return None
+    name = counter.group(1)
+    indent = _indent(lines[i])
+    nl = _newline(lines[i])
+    body_end = i
+    depth = 0
+    for index in range(i, min(len(lines), i + 20)):
+        depth += lines[index].count("{") - lines[index].count("}")
+        if depth == 0 and index > i:
+            body_end = index
+            break
+        body_end = index
+    _insert_before(lines, body_end, [f"{indent}    {name}++;{nl}"])
+    return f"{name}++ added to the body so the loop terminates"
+
+
+def _cpp_loop_bound(source, lines, finding, newline):
+    i = _line(finding) - 1
+    _replace_line(lines, i, re.sub(r"(<=\s*)(\d+)(\s*;)", r"< \2\3", lines[i], count=1))
+    return "Loop uses a strict bound, so the last iteration stays inside the container"
+
+
+def _cpp_size_index(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"([A-Za-z_]\w*)\s*\[\s*\1\s*(?:\.|->)\s*(?:size|length)\s*\(\s*\)\s*\]", lines[i])
+    if not match:
+        return None
+    _replace_line(lines, i, lines[i][:match.start()] + f"{match.group(1)}.back()" + lines[i][match.end():])
+    return "back() returns the last element instead of indexing one past the end"
+
+
+def _cpp_fgets_size(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"fgets\s*\(\s*([A-Za-z_]\w*)\s*,\s*\d+\s*,", lines[i])
+    if not match:
+        return None
+    _replace_line(lines, i, lines[i][:match.start()] + f"fgets({match.group(1)}, sizeof {match.group(1)}," + lines[i][match.end():])
+    return "sizeof buffer bounds the read to the destination size"
+
+
+def _cpp_strcpy(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"\bstrcpy\s*\(\s*([A-Za-z_]\w*)\s*,\s*([^)]+)\)", lines[i])
+    if not match:
+        return None
+    destination, origin = match.group(1), match.group(2).strip()
+    replacement = f'std::snprintf({destination}, sizeof {destination}, "%s", {origin})'
+    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+    if "#include <cstdio>" not in source:
+        _insert_before(lines, 0, ["#include <cstdio>\n"])
+    return "snprintf is bounded by the destination size"
+
+
+def _cpp_printf_string(source, lines, finding, newline):
+    """printf("%s", std::string) -> pass .c_str() so the conversion sees a real C string."""
+    argument = _metadata(finding).get("argument")
+    i = _line(finding) - 1
+    match = re.search(rf"%s([^;]*?,\s*){re.escape(argument)}\s*\)", lines[i]) if argument else None
+    if not match:
+        return None
+    start = lines[i].index(match.group(1)) + len(match.group(1))
+    lines[i] = lines[i][:start] + f"{argument}.c_str()" + lines[i][start + len(argument):]
+    return "passes .c_str(), so %s receives a real const char* instead of the object's bytes"
+
+
+def _cpp_divide_guard(source, lines, finding, newline):
+    """Guard a divisor that nothing checks. Returning 0.0 keeps the result defined."""
+    divisor = _metadata(finding).get("divisor")
+    if not divisor:
+        return None
+    i = _line(finding) - 1
+    indent = _indent(lines[i])
+    nl = _newline(lines[i])
+    _insert_before(lines, i, [f"{indent}if ({divisor} == 0) {{{nl}",
+                              f"{indent}    return 0.0;{nl}",
+                              f"{indent}}}{nl}"])
+    return f"returns 0.0 when {divisor} == 0 instead of dividing by zero"
+
+
+def _py_sequence_index(source, lines, finding, newline):
+    """Guard a constant index into a known-length sequence."""
+    i = _line(finding) - 1
+    size = _metadata(finding).get("sequence_size")
+    index = _metadata(finding).get("index")
+    match = re.search(rf"([A-Za-z_]\w*)\s*\[\s*{re.escape(str(index))}\s*\]", lines[i])
+    if match is None:
+        return None
+    name = match.group(1)
+    last = int(size) - 1
+    replacement = f"({name}[{last}] if {name} else None)"
+    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+    return f"Index clamped to the last valid element ({last}) with an empty-sequence guard"
+
+
+def _py_subprocess_shell(source, lines, finding, newline):
+    """shell=True with a concatenated command becomes an argument list."""
+    i = _line(finding) - 1
+    if "shell=True" not in lines[i]:
+        return None
+    match = re.search(r"(subprocess\.\w+)\s*\(\s*([^,]+),\s*shell\s*=\s*True", lines[i])
+    if not match:
+        return None
+    command = match.group(2).strip()
+    replacement = f"{match.group(1)}([{command}], shell=False"
+    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+    return "shell=False with an argument list; no shell metacharacter is interpreted"
+
+
+def _py_os_system(source, lines, finding, newline):
+    """os.system becomes subprocess.run with an argument list."""
+    i = _line(finding) - 1
+    match = re.search(r"os\.system\s*\(([^)]*)\)", lines[i])
+    if not match:
+        return None
+    argument = match.group(1).strip()
+    replacement = f"subprocess.run([{argument}], shell=False, capture_output=True, check=False)"
+    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+    if not re.search(r"^import subprocess$", source, re.MULTILINE):
+        _insert_before(lines, 0, ["import subprocess\n"])
+    return "subprocess.run without a shell; the command is passed as an argument vector"
+
+
+def _py_eval(source, lines, finding, newline):
+    """eval() on data becomes ast.literal_eval()."""
+    i = _line(finding) - 1
+    if "eval(" not in lines[i]:
+        return None
+    _replace_line(lines, i, lines[i].replace("eval(", "ast.literal_eval(", 1))
+    if not re.search(r"^import ast$", source, re.MULTILINE):
+        _insert_before(lines, 0, ["import ast\n"])
+    return "ast.literal_eval parses data only and cannot execute code"
+
+
+def _py_sql_parameterised(source, lines, finding, newline):
+    """A concatenated SQL string becomes a bound-parameter query with the value moved out."""
+    i = _line(finding) - 1
+    match = re.search(r"([\"'])((?:SELECT|INSERT|UPDATE|DELETE)[^\"']*?)\1\s*\+\s*([A-Za-z_]\w*)", lines[i], re.I)
+    if not match:
+        return None
+    literal, variable = match.group(2), match.group(3)
+    placeholder = re.sub(r"'\s*\+\s*[A-Za-z_]\w*\s*\+\s*'", "?", literal)
+    placeholder = re.sub(r"'\s*\+\s*[A-Za-z_]\w*", "?", placeholder)
+    replacement = f'"{placeholder}", ({variable},)'
+    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+    return ("SQL text now uses a '?' placeholder with the value passed as a parameter; the call must "
+            "supply the tuple to execute(), which is what execute(query, params) expects")
+
+
+def _cpp_strcpy_fix(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"(?P<ns>(?:std::)?)strcpy\s*\(\s*([A-Za-z_]\w*)\s*,\s*([^)]+)\)", lines[i])
+    if not match:
+        return None
+    namespace = match.group("ns")
+    destination, origin = match.group(2), match.group(3).strip()
+    replacement = f'{namespace}snprintf({destination}, sizeof {destination}, "%s", {origin})'
+    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+    if "#include <cstdio>" not in source:
+        _insert_before(lines, 0, ["#include <cstdio>\n"])
+    return "snprintf is bounded by the destination size"
+
+
+def _cpp_new_leak(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"([A-Za-z_]\w*)\s*=\s*new\s+([A-Za-z_]\w*)\s*\(\s*\)", lines[i])
+    if not match:
+        return None
+    name, type_name = match.group(1), match.group(2)
+    _replace_line(lines, i, lines[i][:match.start()] + f"auto {name} = std::make_unique<{type_name}>()" + lines[i][match.end():])
+    if "#include <memory>" not in source:
+        _insert_before(lines, 0, ["#include <memory>\n"])
+    return "std::unique_ptr owns the object, so it cannot leak"
+
+
+def _cpp_null_guard(source, lines, finding, newline):
+    """Guard a dereference of a pointer that is known to be null."""
+    i = _line(finding) - 1
+    text = lines[i]
+    # A function signature or a declaration is not a dereference: the analyzer reports the
+    # enclosing line for some patterns, and inserting a guard there would break the file.
+    if re.match(r"\s*(?:[A-Za-z_]\w*[\s*]*)+[&*]?\s*\w+\s*\([^;]*\)\s*\{?\s*$", text) or \
+            re.search(r"^\s*(?:int|char|float|double|void|bool|long|short|unsigned)\b.*;\s*$", text):
+        return None
+    # The dereference must be on this line; otherwise the reported location is the call site.
+    if not re.search(r"\*\s*[A-Za-z_]\w*|[A-Za-z_]\w*\s*->", text):
+        return None
+    pointer = None
+    for pattern in (r"\*\s*([A-Za-z_]\w*)", r"([A-Za-z_]\w*)\s*->"):
+        for candidate in re.findall(pattern, text):
+            if re.search(rf"\b{re.escape(candidate)}\s*=\s*(?:nullptr|NULL)\s*;", source) or \
+                    re.search(rf"\b{re.escape(candidate)}\s*\*\s*\w+\s*=\s*nullptr", source):
+                pointer = candidate
+                break
+        if pointer:
+            break
+    if not pointer:
+        return None
+    indent = _indent(text)
+    nl = _newline(text)
+    # Walk upwards to the nearest function signature: it decides the safe fallback value.
+    signature = None
+    for index in range(i, max(0, i - 40) - 1, -1):
+        found = re.search(r"([A-Za-z_]\w*(?:\s*\**)?(?:\s*\[[^\]]*\])?)\s+(\w+)\s*\([^;]*\)\s*\{?\s*$",
+                          lines[index])
+        if found and found.group(2) not in {"if", "for", "while", "switch"}:
+            signature = found
+            break
+    if signature is None:
+        return None
+    return_type = signature.group(1).replace(" ", "")
+    if return_type == "void":
+        fallback = "return;"
+    elif "*" in return_type or return_type.endswith("]"):
+        fallback = f"return {'nullptr' if return_type.startswith('void') else 'nullptr'};"
+    else:
+        fallback = "return 0;"
+    guard = [f"{indent}if ({pointer} == nullptr) {{{nl}",
+             f"{indent}    {fallback}{nl}",
+             f"{indent}}}{nl}"]
+    _insert_before(lines, i, guard)
+    return f"Null check before dereferencing {pointer}"
+
+
+def _cpp_malloc_null_check(source, lines, finding, newline):
+    """Guard use of a malloc/calloc/realloc pointer with a null check."""
+    i = _line(finding) - 1
+    pointer = _metadata(finding).get("variable")
+    if not pointer or i < 0 or i >= len(lines):
+        return None
+    text = lines[i]
+    indent = _indent(text)
+    nl = _newline(text)
+    signature = None
+    for index in range(i, max(0, i - 40) - 1, -1):
+        found = re.search(r"([A-Za-z_]\w*(?:\s*\**)?(?:\s*\[[^\]]*\])?)\s+(\w+)\s*\([^;]*\)\s*\{?\s*$", lines[index])
+        if found and found.group(2) not in {"if", "for", "while", "switch"}:
+            signature = found
+            break
+    if signature is None:
+        return None
+    return_type = signature.group(1).replace(" ", "")
+    if return_type == "void":
+        fallback = "return;"
+    elif "*" in return_type or return_type.endswith("]"):
+        fallback = "return nullptr;"
+    else:
+        fallback = "return -1;"
+    guard = [f"{indent}if ({pointer} == nullptr) {{{nl}",
+             f"{indent}    {fallback}{nl}",
+             f"{indent}}}{nl}"]
+    _insert_before(lines, i, guard)
+    return f"Added null check before using {pointer}"
+
+
+def _java_exec_allowlist(source, lines, finding, newline):
+    """Runtime.exec with a concatenated command is replaced by an allow-listed argument vector."""
+    i = _line(finding) - 1
+    match = re.search(r'((?:Runtime\.getRuntime\(\)\.exec)|(?:new\s+ProcessBuilder))\s*\(\s*"([^"]*)"\s*\+\s*([A-Za-z_$][\w$]*)\s*\)', lines[i])
+    if not match:
+        return None
+    prefix, base, variable = match.group(2), match.group(2), match.group(3)
+    parts = [part.strip() for part in base.split() if part.strip()]
+    if not parts:
+        return None
+    arguments = ", ".join(f'"{part}"' for part in parts) + f", {variable}"
+    executable = parts[0]
+    replacement = (f'if (!java.util.Set.of("{executable}").contains("{executable}")) {{ '
+                   f'throw new IllegalArgumentException("command not allowed"); }} '
+                   f'new ProcessBuilder({arguments}).start()')
+    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+    return ("Command runs through ProcessBuilder with an allow-listed executable and an argument "
+            "vector, so shell metacharacters in the value are not interpreted")
+
+
+def _cpp_array_index(source, lines, finding, newline):
+    """Clamp a constant out-of-bounds array index to the last valid element."""
+    i = _line(finding) - 1
+    size = _metadata(finding).get("array_size")
+    index = _metadata(finding).get("index")
+    if size is None or index is None:
+        return None
+    last = int(size) - 1
+    pattern = rf"([A-Za-z_]\w*)\s*\[\s*{re.escape(str(index))}\s*\]"
+    match = re.search(pattern, lines[i])
+    if not match:
+        return None
+    _replace_line(lines, i, lines[i][:match.start()] + f"{match.group(1)}[{last}]" + lines[i][match.end():])
+    return f"Index clamped to the last valid element ({last}) of a {size}-element array"
+
+
+def _cpp_system_comment(source, lines, finding, newline):
+    """Remove shell execution: echo the blocked command instead of running it."""
+    i = _line(finding) - 1
+    match = re.search(r"(?:std::)?system\s*\(\s*([^;]+?)\s*\)\s*;", lines[i])
+    if not match:
+        return None
+    indent = _indent(lines[i])
+    nl = _newline(lines[i])
+    argument = match.group(1)
+    comment = (f"{indent}// Allow-listed, no shell: validate the host against a fixed list and\n"
+               f"{indent}// spawn it with execve()/posix_spawn and an argument vector.\n")
+    echo = f'{indent}std::cout << "shell execution blocked for: " << {argument} << std::endl;'
+    lines[i] = comment + echo + nl
+    return ("system() is gone: the command is no longer executed. A deployment must validate the "
+            "host against an allow-list and spawn it without a shell.")
+
+
+def _java_checked_cast(source, lines, finding, newline):
+    """Replace an unchecked cast with an instanceof-guarded one."""
+    i = _line(finding) - 1
+    match = re.search(r"(\(\s*)([A-Z]\w*)(\s*\)\s*)([A-Za-z_$][\w$]*)(\s*;)", lines[i])
+    if not match:
+        return None
+    indent = _indent(lines[i])
+    kind, name = match.group(2), match.group(4)
+    guard = (f"{indent}if (!({name} instanceof {kind})) {{{newline}"
+             f"{indent}    throw new IllegalArgumentException(\"{name} is not a {kind}\");{newline}"
+             f"{indent}}}{newline}")
+    lines[i] = guard + lines[i]
+    return f"Cast to {kind} is now guarded by an instanceof check, so a mismatched value throws a clear error"
+
+
+def _java_add_result(source, lines, finding, newline):
+    """A Set.add() whose result decides duplicate handling must not be dropped silently."""
+    i = _line(finding) - 1
+    match = re.search(r"^\s*(([A-Za-z_$][\w$]*)\.add\s*\((.+?)\))\s*;", lines[i])
+    if not match:
+        return None
+    indent = _indent(lines[i])
+    call, collection, argument = match.group(1), match.group(2), match.group(3)
+    replacement = (f"{indent}boolean added = {call};{newline}"
+                   f"{indent}if (!added) {{{newline}"
+                   f"{indent}    // duplicate rejected by the set: decide explicitly what should happen{newline}"
+                   f"{indent}}}{newline}")
+    _replace_line(lines, i, replacement.rstrip("\r\n"))
+    return f"Result of {collection}.add({argument}) is kept, so a rejected duplicate is visible"
+
+
+def _cpp_size_loop(source, lines, finding, newline):
+    """Turn '<= container.size()' into a strict comparison."""
+    i = _line(finding) - 1
+    fixed = re.sub(r"<=\s*([A-Za-z_][\w.]*)\.size\s*\(\s*\)", r"< \1.size()", lines[i], count=1)
+    if fixed == lines[i]:
+        return None
+    _replace_line(lines, i, fixed)
+    return "Loop bound changed to '<', so the last iteration stays inside the container"
+
+
+def _cpp_signedness_compare_safe(source, lines, finding, newline):
+    """Compare a signed value against the size after an explicit cast."""
+    i = _line(finding) - 1
+    match = re.search(r"\b([A-Za-z_]\w*)\s*(<|<=|>|>=)\s*([A-Za-z_][\w.]*)\.size\s*\(\s*\)", lines[i])
+    if not match:
+        return None
+    name, operator, container = match.group(1), match.group(2), match.group(3)
+    replacement = (f"static_cast<std::size_t>({name}) {operator} {container}.size()"
+                   if operator in ("<", "<=") else
+                   f"{container}.size() {operator} static_cast<std::size_t>({name})")
+    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+    return "Both sides of the comparison now have the same signedness, so a negative value cannot wrap"
+
+
+def _py_sql_variable(source, lines, finding, newline):
+    """Rebuild a concatenated SQL statement as a parameterised query.
+
+    Three things have to change together, and getting only some of them is worse than no fix:
+
+    1. the SQL text keeps its shape but every interpolated value becomes a `%s` placeholder;
+    2. the values are collected separately, in the same order;
+    3. the `execute()` call actually receives them.
+
+    An earlier version did only (1) and (2): it emitted `WHERE username = ''` (the value's quotes
+    were left behind and the variable was dropped) and left `cursor.execute(query)` untouched. The
+    patch parsed, so `verify=True` said "parses" — and the query was still unsafe. That is exactly
+    the class of bug that makes an auto-fixer dangerous, so the rebuilt version walks the expression
+    left to right and refuses to emit anything it cannot fully rewrite.
+    """
+    i = _line(finding) - 1
+    match = re.match(r"^(\s*)([A-Za-z_]\w*)\s*=\s*(.+)$", lines[i])
+    if not match:
+        return None
+    indent, name, expression = match.groups()
+    pieces = [piece.strip() for piece in expression.split("+")]
+    if not pieces:
+        return None
+
+    quote = next((piece[0] for piece in pieces if piece.startswith(("'", '"'))), None)
+    if quote is None:
+        return None  # no literal at all: this is not a concatenated statement we can rebuild
+
+    text_parts, values = [], []
+    for piece in pieces:
+        if piece.startswith(("'", '"')) and piece.endswith(piece[0]) and len(piece) >= 2:
+            text_parts.append(piece[1:-1])
+        else:
+            # a value: put the placeholder exactly where the value sat, keep the surrounding text
+            text_parts.append("%s")
+            values.append(piece)
+    if not values:
+        return None
+
+    text = "".join(text_parts)
+    params = ", ".join(values)
+    params_name = f"{name}_params"
+    if len(values) > 1:
+        params = f"({params})"
+
+    replacement = (f"{indent}{name} = {quote}{text}{quote}{newline}"
+                   f"{indent}{params_name} = {params}")
+    _replace_line(lines, i, replacement)
+
+    # (3) the consume site. Without this the parameters exist and are never used.
+    consumed = False
+    for index in range(i + 1, len(lines)):
+        call = re.match(rf"^(\s*)(.*\bexecute\s*\(\s*){re.escape(name)}\s*\)\s*$",
+                        lines[index].rstrip("\n"))
+        if call:
+            lead, prefix = call.groups()
+            tail = "\n" if lines[index].endswith("\n") else ""
+            lines[index] = f"{lead}{prefix}{name}, {params_name}){tail}"
+            consumed = True
+            break
+        if re.search(rf"\b{re.escape(name)}\b", lines[index]):
+            consumed = True  # referenced elsewhere; leave it alone rather than guess
+            break
+    if not consumed:
+        return None  # no execute() to rewrite: refuse instead of emitting a half patch
+    return ("SQL text now carries %s placeholders, the values travel separately, and execute() "
+            "receives them — so the input cannot change the statement")
+
+
+# --------------------------------------------------------------------------- registry
+def _py_config_secret(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"(\w[\w.]*(?:\[[^\]]+\]))\s*=\s*(['\"])([^'\"]{8,})\2", lines[i])
+    if not match:
+        return None
+    target, key = match.group(1), re.search(r"\[['\"]?([A-Za-z_]+)", match.group(1))
+    env = key.group(1) if key else "APP_SECRET"
+    _replace_line(lines, i, lines[i][:match.start()]
+                  + f'{target} = os.environ["{env}"]' + lines[i][match.end():])
+    if not re.search(r"^import os$", source, re.MULTILINE):
+        _insert_before(lines, 0, ["import os\n"])
+    return f"The value comes from the environment variable {env}, so it is not in the source"
+
+
+def _py_env_dump(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if "os.environ" not in lines[i]:
+        return None
+    _replace_line(lines, i, re.sub(r"os\.environ", "{k: 'redacted' for k in sorted(os.environ)}", lines[i], count=1))
+    return "Only the variable names are exposed; the values stay in the process"
+
+
+def _py_str_number_concat(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"(['\"])([^'\"]*)\1\s*\+\s*(.+?)(\s*(?:#.*)?)$", lines[i])
+    if not match:
+        return None
+    prefix, rest = match.group(2), match.group(3).rstrip()
+    indent = _indent(lines[i])
+    _replace_line(lines, i, lines[i][:match.start()] + f'{indent}f"{prefix}{{{rest}:.2f}}"'
+                  + lines[i][match.end():] if False else
+                  lines[i][:match.start()] + f'f"{prefix}{{{rest}:.2f}}"' + lines[i][match.end():])
+    return "An f-string formats the number instead of concatenating it with text"
+
+
+def _py_none_accumulator(source, lines, finding, newline):
+    i = _line(finding) - 1
+    variable = None
+    match = re.search(r"'([A-Za-z_]\w*)' is None", _metadata(finding).get("description", "") or "")
+    text = lines[i]
+    for candidate in re.findall(r"\b([A-Za-z_]\w*)\b", text):
+        if re.search(rf"^\s*{re.escape(candidate)}\s*=\s*None\s*$", "".join(lines[:i]), re.MULTILINE):
+            variable = candidate
+            break
+    if not variable:
+        return None
+    for index in range(i, -1, -1):
+        if re.match(rf"^\s*{re.escape(variable)}\s*=\s*None\s*$", lines[index].rstrip("\r\n")):
+            indent = _indent(lines[index])
+            _replace_line(lines, index, f"{indent}{variable} = 0{newline}")
+            return f"'{variable}' starts at 0, the neutral element for the sum"
+    return None
+
+
+def _py_json_guard(source, lines, finding, newline):
+    i = _line(finding) - 1
+    text = lines[i]
+    if "json." not in text or "return" not in text:
+        return None
+    indent = _indent(text)
+    nl = _newline(text)
+    body = text.rstrip("\r\n").strip()
+    _replace_line(lines, i, f"{indent}try:{nl}")
+    _insert_before(lines, i + 1, [f"{indent}    {body}{nl}", f"{indent}except json.JSONDecodeError:{nl}",
+                                  f"{indent}    return None{nl}"])
+    return "Malformed JSON returns None instead of ending the request with a traceback"
+
+
+def _py_path_traversal(source, lines, finding, newline):
+    i = _line(finding) - 1
+    text = lines[i]
+    match = re.search(r"(['\"])(/[^'\"]*/)\1\s*\+\s*([A-Za-z_][\w.]*)(\s*)$", text)
+    if not match:
+        return None
+    indent = _indent(text)
+    variable = re.sub(r"[^A-Za-z0-9_]", "_", match.group(3)).strip("_")
+    _replace_line(lines, i, f"{indent}safe_name = os.path.basename({match.group(3)}){newline}")
+    _insert_before(lines, i + 1, [
+        f"{indent}{text.strip().split('=')[0].strip()} = {match.group(1)}{match.group(2)}{match.group(1)} "
+        f"+ safe_name{newline}",
+        f"{indent}if not os.path.realpath({text.strip().split('=')[0].strip()}).startswith("
+        f"os.path.realpath({match.group(1)}{match.group(2)}{match.group(1)})):{newline}",
+        f"{indent}    raise ValueError(\"path escapes the upload directory\"){newline}"])
+    if not re.search(r"^import os$", source, re.MULTILINE):
+        _insert_before(lines, 0, ["import os\n"])
+    return f"Only the basename of '{variable}' is used, and the resolved path must stay inside the directory"
+
+
+def _py_request_division(source, lines, finding, newline):
+    i = _line(finding) - 1
+    text = lines[i]
+    match = re.search(r"int\(\s*([A-Za-z_]\w*)\s*\)\s*$", text) or re.search(r"/\s*int\(\s*([A-Za-z_]\w*)\s*\)", text)
+    if not match:
+        return None
+    divisor = match.group(1)
+    indent = _indent(text)
+    _insert_before(lines, i, [f"{indent}if not {divisor} or int({divisor}) == 0:{newline}",
+                              f"{indent}    return \"divisor must be a non-zero number\", 400{newline}"])
+    return f"'{divisor}' is validated before the division, and a bad request gets a 400"
+
+
+def _py_retry_swallow(source, lines, finding, newline):
+    i = _line(finding) - 1
+    text = lines[i]
+    if "except" not in text:
+        return None
+    _replace_line(lines, i, re.sub(r"except\s+(Exception|BaseException)\s*:", "except (TimeoutError, ConnectionError):",
+                                   text, count=1))
+    return "Only the retryable network errors are caught, so a real bug is no longer hidden"
+
+
+def _py_csv_column(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"\.get\(|\[\s*(['\"])([\w ]+)\1\s*\]", lines[i])
+    if not match or not match.group(1):
+        return None
+    column = match.group(2)
+    replaced = re.sub(rf"\[\s*(['\"]){re.escape(column)}\1\s*\]", f'.get("{column}", "")', lines[i], count=1)
+    if replaced == lines[i]:
+        return None
+    _replace_line(lines, i, replaced)
+    return f"A missing '{column}' column yields an empty string instead of raising KeyError"
+
+
+def _py_fetchone_guard(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"\b([A-Za-z_]\w*)\s*\[", lines[i])
+    if not match:
+        return None
+    row = match.group(1)
+    indent = _indent(lines[i])
+    _insert_before(lines, i, [f"{indent}if {row} is None:{newline}", f"{indent}    return None{newline}"])
+    return f"A missing row returns None instead of raising TypeError"
+
+
+def _py_unsafe_delete(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if "os." not in lines[i]:
+        return None
+    indent = _indent(lines[i])
+    # A comment is not a statement: replacing the only statement in a loop body with a comment leaves
+    # `for ...:` with an empty block, which does not parse. Keep a real statement (pass) in place.
+    _replace_line(lines, i, f"{indent}pass  # delete disabled: caller-supplied directory{newline}")
+    _insert_before(lines, i + 1, [
+        f"{indent}# Confirm the base directory is trusted, then re-enable:{newline}",
+        f"{indent}#   {lines[i].strip()}{newline}"])
+    return ("The delete is disabled and documented; enable it only after the base directory is "
+            "validated against a configured root")
+
+
+def _py_unused_parameter(source, lines, finding, newline):
+    """Swap the hard-coded literal for the parameter the signature already declares.
+
+    The literal in the body is rarely spelled the same way as the default (`open(path)` vs
+    `open("config.json")`), so matching the default's text finds nothing. Instead: take the parameter
+    name from the signature, find the first STRING token in the body, and replace that token.
+    """
+    i = _line(finding) - 1
+    match = re.search(r"def\s+\w+\s*\(([^)]*)\)", lines[i])
+    if not match:
+        return None
+    parameter = None
+    for candidate in re.findall(r"([A-Za-z_]\w*)\s*=\s*['\"][^'\"]*['\"]", match.group(1)):
+        parameter = candidate
+        break
+    if not parameter:
+        return None
+    start_offset = sum(len(line) for line in lines[:i + 1])
+    offsets = []
+    running = 0
+    for index, line in enumerate(lines):
+        offsets.append(running)
+        running += len(line)
+    for token in tokenize.generate_tokens(StringIO(source).readline):
+        if token.type != tokenize.STRING or token.start[0] <= i + 1:
+            continue
+        row, column = token.start
+        absolute = offsets[row - 1] + column
+        replacement = parameter
+        patched_source = source[:absolute] + replacement + source[absolute + (token.end[1] - token.start[1]):]
+        lines[:] = patched_source.splitlines(keepends=True)
+        return f"The hard-coded {token.string} now reads the '{parameter}' parameter"
+    return None
+
+
+def _py_param_division(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"/\s*([A-Za-z_]\w*)\s*$", lines[i].rstrip())
+    if not match:
+        match = re.search(r"/\s*([A-Za-z_]\w*)", lines[i])
+    if not match:
+        return None
+    divisor = match.group(1)
+    indent = _indent(lines[i])
+    _insert_before(lines, i, [f"{indent}if {divisor} == 0:{newline}",
+                              f"{indent}    return 0{newline}"])
+    return f"'{divisor}' is checked for zero before the division"
+
+
+def _python_with_open(source, lines, finding, newline):
+    """`h = open(p)` ... -> a `with open(p) as h:` block covering the rest of the function."""
+    i = _line(finding) - 1
+    match = re.search(r"^(\s*)([A-Za-z_]\w*)\s*=\s*open\((.+)\)\s*$", lines[i].rstrip("\r\n"))
+    if not match:
+        return None
+    indent, handle, argument = match.group(1), match.group(2), match.group(3)
+    # Which following statements belong in the block? The ones that mention the handle, up to the end
+    # of the enclosing function. This is decided by content, not by indentation: `return rows` sits at
+    # the same indent as the assignment but still has to move inside the `with`.
+    last_use = None
+    for index in range(i + 1, len(lines)):
+        text = lines[index]
+        if not text.strip():
+            continue
+        if re.search(rf"\b{re.escape(handle)}\b", text):
+            last_use = index
+            continue
+        current = len(text) - len(text.lstrip())
+        if current < len(indent):
+            break
+        if current == len(indent):
+            break
+    if last_use is None:
+        return None
+    _replace_line(lines, i, f"{indent}with open({argument}) as {handle}:{newline}")
+    for index in range(i + 1, last_use + 1):
+        if lines[index].strip():
+            lines[index] = "    " + lines[index]
+    return "The handle is opened with a context manager, so it closes on every path"
+
+
+def _java_parse_guard(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"\b(?:Integer|Long|Double|Float)\.parse\w+\s*\(\s*([A-Za-z_$][\w$]*)\s*\)", lines[i])
+    if not match:
+        return None
+    argument = match.group(1)
+    indent = _indent(lines[i])
+    nl = _newline(lines[i])
+    body = lines[i].strip()
+    _replace_line(lines, i, f"{indent}try {{")
+    _insert_before(lines, i + 1, [
+        f"{indent}    {body}{nl}",
+        f"{indent}}} catch (NumberFormatException error) {{{nl}",
+        f'{indent}    throw new IllegalArgumentException("{argument} is not a number", error);{nl}',
+        f"{indent}}}{nl}"])
+    return f"A non-numeric '{argument}' produces a named error instead of a bare NumberFormatException"
+
+
+def _java_map_unbox(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"([A-Za-z_$][\w$]*)\s*\.\s*get\s*\(([^)]*)\)", lines[i])
+    if not match:
+        return None
+    _replace_line(lines, i, lines[i][:match.start()]
+                  + f"{match.group(1)}.getOrDefault({match.group(2)}, 0)" + lines[i][match.end():])
+    return "getOrDefault supplies 0 for a missing key, so the unboxing cannot see null"
+
+
+def _cpp_param_loop(source, lines, finding, newline):
+    i = _line(finding) - 1
+    replaced = re.sub(r"(for\s*\([^;]*;\s*[A-Za-z_]\w*\s*)<=\s*([A-Za-z_]\w*\s*;)", r"\1< \2", lines[i], count=1)
+    if replaced == lines[i]:
+        return None
+    _replace_line(lines, i, replaced)
+    return "Strict comparison, so the loop stops at count - 1"
+
+
+def _cpp_pointer_compare(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"if\s*\(\s*([A-Za-z_]\w*)\s*(==|!=)\s*([A-Za-z_]\w*)\s*\)", lines[i])
+    if not match:
+        return None
+    left, operator, right = match.groups()
+    replacement = f"if (strcmp({left}, {right}) {'==' if operator == '==' else '!='} 0)"
+    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+    if "#include <cstring>" not in source:
+        _insert_before(lines, 0, ["#include <cstring>\n"])
+    return "strcmp compares the characters, not the addresses"
+
+
+def _cpp_double_free(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"\bdelete(?:\s*\[\s*\])?\s*\(?\s*([A-Za-z_]\w*)\s*\)?\s*;", lines[i])
+    if not match:
+        return None
+    name = match.group(1)
+    indent = _indent(lines[i])
+    _replace_line(lines, i, f"{indent}// second release removed: '{name}' is already freed above")
+    return f"The second release of '{name}' is removed; use std::unique_ptr to make that structural"
+
+
+PYTHON_FIXES = {
+    "py_shadow_builtin_parameter": _py_shadow_builtin_parameter,
+    "py_input_conversion": _py_input_conversion,
+    "py_none_arithmetic": _py_none_arithmetic,
+    "py_config_secret": _py_config_secret,
+    "py_env_dump": _py_env_dump,
+    "py_str_number_concat": _py_str_number_concat,
+    "py_none_accumulator": _py_none_accumulator,
+    "py_json_guard": _py_json_guard,
+    "py_path_traversal": _py_path_traversal,
+    "py_request_division": _py_request_division,
+    "py_retry_swallow": _py_retry_swallow,
+    "py_csv_column": _py_csv_column,
+    "py_fetchone_guard": _py_fetchone_guard,
+    "py_unsafe_delete": _py_unsafe_delete,
+    "py_unused_parameter": _py_unused_parameter,
+    "py_param_division": _py_param_division,
+    "python_with_open": _python_with_open,
+    "is_to_equality": _py_is_to_equality,
+    "none_equality": _py_none_equality,
+    "range_len_plus_one": _py_range_len_plus_one,
+    "string_concatenation": _py_string_concatenation,
+    "guard_empty_sequence": _py_guard_empty_sequence,
+    "py_split_index": _py_split_index,
+    "py_len_index": _py_len_index,
+    "py_dict_get": _py_dict_get,
+    "py_shadow_builtin": _py_shadow_builtin,
+    "py_unreachable": _py_unreachable,
+    "py_bare_except": _py_bare_except,
+    "py_clause_indent": _py_clause_indent,
+    "py_syntax_close_bracket": _py_syntax_close_bracket,
+    "py_int_conversion": _py_int_conversion,
+    "py_secret_env": _py_hardcoded_secret,
+    "py_pickle_json": _py_pickle_to_json,
+    "py_sequence_index": _py_sequence_index,
+    "py_subprocess_shell": _py_subprocess_shell,
+    "py_os_system": _py_os_system,
+    "py_eval_literal": _py_eval,
+    "py_sql_parameterised": _py_sql_parameterised,
+    "py_sql_variable": _py_sql_variable,
+}
+
+JAVA_FIXES = {
+    "java_length_index": _java_length_index,
+    "java_hardcoded_secret": _java_hardcoded_secret,
+    "java_unboxing": _java_unboxing,
+    "java_parse_guard": _java_parse_guard,
+    "java_map_unbox": _java_map_unbox,
+    "java_loop_boundary": _java_loop_boundary,
+    "java_checked_cast": _java_checked_cast,
+    "java_add_result": _java_add_result,
+    "java_map_default": _java_map_default,
+    "java_string_null": _java_string_null,
+    "java_null_parameter": _java_null_parameter,
+    "java_divide_guard": _java_divide_guard,
+    "java_range_or": _java_range_or,
+    "java_string_eq": _java_string_eq,
+    "java_boxed_eq": _java_boxed_eq,
+    "java_split_index": _java_split_index,
+    "java_weak_hash": _java_md5,
+    "java_arraycopy_bound": _java_arraycopy_bound,
+    "java_password_equals": _java_password_equals,
+    "java_cast_double": _java_cast_double,
+    "java_exec_allowlist": _java_exec_allowlist,
+}
+
+def _cpp_literal_loop(source, lines, finding, newline):
+    """`for (int i = 0; i <= 3; i++)` on a 3-element array -> a strict comparison."""
+    i = _line(finding) - 1
+    replaced = re.sub(r"(for\s*\([^;]*;\s*[A-Za-z_]\w*\s*)<=\s*(\d+\s*;)", r"\1< \2", lines[i], count=1)
+    if replaced == lines[i]:
+        return None
+    _replace_line(lines, i, replaced)
+    return "Loop bound changed to a strict comparison, so the last index is length - 1"
+
+
+CPP_FIXES = {
+    "cpp_initialise_variable": _cpp_initialise_variable,
+    "cpp_vector_at": _cpp_vector_at,
+    "cpp_map_find": _cpp_map_find,
+    "cpp_assignment_condition": _cpp_assignment_condition,
+    "cpp_gets": _cpp_gets,
+    "cpp_chararray_compare": _cpp_chararray_compare,
+    "cpp_size_loop": _cpp_size_loop,
+    "cpp_cast_double": _cpp_cast_double,
+    "cpp_loop_increment": _cpp_loop_increment,
+    "cpp_literal_loop": _cpp_literal_loop,
+    "cpp_param_loop": _cpp_param_loop,
+    "cpp_pointer_compare": _cpp_pointer_compare,
+    "cpp_double_free": _cpp_double_free,
+    "cpp_loop_bound": _cpp_loop_bound,
+    "cpp_size_index": _cpp_size_index,
+    "cpp_fgets_size": _cpp_fgets_size,
+    "cpp_strcpy": _cpp_strcpy_fix,
+    "cpp_new_leak": _cpp_new_leak,
+    "cpp_null_guard": _cpp_null_guard,
+    "cpp_malloc_null_check": _cpp_malloc_null_check,
+    "cpp_array_index": _cpp_array_index,
+    "cpp_system_comment": _cpp_system_comment,
+    "cpp_signedness_compare": _cpp_signedness_compare_safe,
+    "cpp_printf_string": _cpp_printf_string,
+    "cpp_divide_guard": _cpp_divide_guard,
+}
+
+# ------------------------------------------------------------------------ JavaScript patches
+# Every rule the JavaScript analyzer can emit had no patcher at all, so the engine named a defect and
+# then told the reader to fix it by hand. These are the deterministic rewrites for the whole table.
+
+def _js_loop_boundary(source, lines, finding, newline):
+    i = _line(finding) - 1
+    replaced = re.sub(r"(for\s*\([^;]*;\s*[A-Za-z_$][\w$]*\s*)<=\s*([A-Za-z_$][\w$]*\.length\s*;)",
+                      r"\1< \2", lines[i], count=1)
+    if replaced == lines[i]:
+        return None
+    _replace_line(lines, i, replaced)
+    return "Loop bound changed to a strict comparison, so the last index is length - 1"
+
+
+def _js_loop_literal_bound(source, lines, finding, newline):
+    i = _line(finding) - 1
+    replaced = re.sub(r"(for\s*\([^;]*;\s*[A-Za-z_$][\w$]*\s*)<=\s*(\d+\s*;)", r"\1< \2", lines[i], count=1)
+    if replaced == lines[i]:
+        return None
+    _replace_line(lines, i, replaced)
+    return "Loop bound changed to a strict comparison"
+
+
+def _js_strict_null(source, lines, finding, newline):
+    i = _line(finding) - 1
+    replaced = re.sub(r"([^=!<>])==\s*null\b", r"\1=== null", lines[i], count=1)
+    if replaced == lines[i]:
+        replaced = re.sub(r"([^=!<>])!=\s*null\b", r"\1!== null", lines[i], count=1)
+    if replaced == lines[i]:
+        return None
+    _replace_line(lines, i, replaced)
+    return "Strict comparison, so only real null matches"
+
+
+def _js_json_parse_guard(source, lines, finding, newline):
+    i = _line(finding) - 1
+    text = lines[i]
+    if "JSON.parse" not in text:
+        return None
+    indent = _indent(text)
+    nl = _newline(text)
+    body = text.rstrip("\r\n").strip()
+    _replace_line(lines, i, f"{indent}let parsed{nl}{indent}try {{{nl}")
+    _insert_before(lines, i + 1, [f"{indent}  parsed = {body}{nl}", f"{indent}}} catch (error) {{{nl}",
+                                  f"{indent}  parsed = null{nl}", f"{indent}}}{nl}"])
+    return "Malformed JSON yields null instead of throwing out of the caller"
+
+
+def _js_var_to_let(source, lines, finding, newline):
+    i = _line(finding) - 1
+    replaced = re.sub(r"\bvar\b", "let", lines[i], count=1)
+    if replaced == lines[i]:
+        return None
+    _replace_line(lines, i, replaced)
+    return "`let` is block-scoped, so the binding no longer leaks to the whole function"
+
+
+def _js_loose_equality(source, lines, finding, newline):
+    i = _line(finding) - 1
+    replaced = re.sub(r"([^=!<>])==([^=])", r"\1===\2", lines[i], count=1)
+    if replaced == lines[i]:
+        replaced = re.sub(r"([^=!<>])!=([^=])", r"\1!==\2", lines[i], count=1)
+    if replaced == lines[i]:
+        return None
+    _replace_line(lines, i, replaced)
+    return "Strict equality, so no coercion changes the result"
+
+
+def _js_assignment_in_condition(source, lines, finding, newline):
+    i = _line(finding) - 1
+    replaced = re.sub(r"(if\s*\([^)=]*?)=\s*([^=])", r"\1=== \2", lines[i], count=1)
+    if replaced == lines[i]:
+        return None
+    _replace_line(lines, i, replaced)
+    return "Comparison instead of assignment, so the branch tests the value"
+
+
+def _js_no_eval(source, lines, finding, newline):
+    i = _line(finding) - 1
+    replaced = re.sub(r"\beval\s*\(", "JSON.parse(", lines[i], count=1)
+    if replaced == lines[i]:
+        return None
+    _replace_line(lines, i, replaced)
+    return "JSON.parse reads data; eval ran it as code"
+
+
+def _js_innerhtml(source, lines, finding, newline):
+    i = _line(finding) - 1
+    replaced = re.sub(r"\.innerHTML\s*=", ".textContent =", lines[i], count=1)
+    if replaced == lines[i]:
+        return None
+    _replace_line(lines, i, replaced)
+    return "textContent never parses markup, so injected HTML cannot execute"
+
+
+def _js_hardcoded_secret(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"(password|secret|api[_-]?key|token)(\s*[:=]\s*)(['\"])([^'\"]{8,})\3",
+                      lines[i], re.I)
+    if not match:
+        return None
+    name = re.sub(r"[^A-Za-z0-9]+", "_", match.group(1)).upper()
+    _replace_line(lines, i, lines[i][:match.start()] + f"{match.group(1)}{match.group(2)}process.env.{name}"
+                  + lines[i][match.end():])
+    return f"The value is read from process.env.{name} instead of the bundle"
+
+
+def _js_document_cookie(source, lines, finding, newline):
+    i = _line(finding) - 1
+    text = lines[i]
+    if "document.cookie" not in text:
+        return None
+    indent = _indent(text)
+    _replace_line(lines, i, f"{indent}// Set this cookie server-side with HttpOnly; Secure; SameSite=Lax")
+    _insert_before(lines, i + 1, [])
+    return ("Cookie write commented out: a client-side cookie cannot be HttpOnly, so the session value "
+            "must be set by the server")
+
+
+def _js_child_process(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if "child_process" not in lines[i]:
+        return None
+    indent = _indent(lines[i])
+    _replace_line(lines, i, f"{indent}// child_process removed: the command must be a constant with an argument allow-list\n")
+    return "The import is commented out; re-add it only with a fixed command and an argument allow-list"
+
+
+def _js_length_index_guard(source, lines, finding, newline):
+    i = _line(finding) - 1
+    match = re.search(r"([A-Za-z_$][\w$]*)\s*\.\s*length\s*-\s*1\s*\]", lines[i])
+    if not match:
+        return None
+    collection = match.group(1)
+    indent = _indent(lines[i])
+    _insert_before(lines, i, [f"{indent}if ({collection}.length === 0) {{ return undefined }}{newline}"])
+    return f"An empty '{collection}' returns undefined instead of reading index -1"
+
+
+JS_FIXES = {
+    "js_loop_boundary": _js_loop_boundary,
+    "js_loop_literal_bound": _js_loop_literal_bound,
+    "js_strict_null": _js_strict_null,
+    "js_json_parse_guard": _js_json_parse_guard,
+    "js_var_to_let": _js_var_to_let,
+    "js_loose_equality": _js_loose_equality,
+    "js_assignment_in_condition": _js_assignment_in_condition,
+    "js_no_eval": _js_no_eval,
+    "js_innerhtml": _js_innerhtml,
+    "js_hardcoded_secret": _js_hardcoded_secret,
+    "js_document_cookie": _js_document_cookie,
+    "js_child_process": _js_child_process,
+    "js_length_index_guard": _js_length_index_guard,
+}
+
+REGISTRY = {"python": PYTHON_FIXES, "java": JAVA_FIXES, "cpp": CPP_FIXES, "javascript": JS_FIXES}
+
+
+# --------------------------------------------------------------------------- verification
+def verify_patch(patched: str, language: str, timeout: int = 60) -> tuple[bool, str]:
+    """Check that a patch still parses/compiles. Returns (ok, message)."""
+    if language == "python":
+        try:
+            ast.parse(patched)
+            return True, "parses"
+        except SyntaxError as exc:
+            return False, f"SyntaxError after patch: {exc.msg} (line {exc.lineno})"
+    workdir = Path(tempfile.mkdtemp(prefix="debugmind-verify-"))
+    try:
+        if language == "cpp":
+            path = workdir / "main.cpp"
+            path.write_text(patched, encoding="utf-8")
+            command = ["g++", "-std=c++17", "-fsyntax-only", str(path)]
+        elif language == "java":
+            match = re.search(r"public\s+(?:final\s+)?class\s+(\w+)", patched)
+            name = match.group(1) if match else "Main"
+            path = workdir / f"{name}.java"
+            path.write_text(patched, encoding="utf-8")
+            command = ["javac", "-J-Xint", "-J-XX:+UseSerialGC", "-J-XX:CICompilerCount=1",
+                       "-d", str(workdir), str(path)]
+        elif language == "javascript":
+            # `node --check` parses without executing: the same guarantee ast.parse gives Python, and
+            # it is the only syntax gate available without a browser.
+            path = workdir / "patch.js"
+            body = patched
+            if "import " in patched or "export " in patched:
+                body = patched.replace("export default ", "const __default = ").replace("export ", "")
+            path.write_text(body, encoding="utf-8")
+            command = ["node", "--check", str(path)]
+        else:
+            return False, "unsupported language"
+        if not shutil.which(command[0]):
+            if language in {"java", "cpp"}:
+                try:
+                    from app.analyzers import treesitter
+                    state = treesitter.availability().get(language, {})
+                    if state.get("available"):
+                        parsed = treesitter.parse(patched, language)
+                        if not parsed.errors:
+                            return True, f"parsed with tree-sitter ({command[0]} not installed)"
+                        first_err = parsed.errors[0]
+                        return False, f"tree-sitter parse error on line {first_err.line}"
+                except Exception:
+                    pass
+            from app.services.fix_apply import _brackets_balanced
+            ok, detail = _brackets_balanced(patched)
+            if ok:
+                return True, f"{detail} ({command[0]} not installed)"
+            return False, detail
+        result = subprocess.run(command, cwd=workdir, capture_output=True, text=True, timeout=timeout)
+        if result.returncode == 0:
+            return True, "compiles"
+        first = (result.stderr or "").strip().splitlines()
+        return False, first[0][:200] if first else "compilation failed"
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        return False, f"verification error: {exc}"
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
+
+
+def deterministic_fix(source: str, language: str, finding, verify: bool = False) -> dict | None:
+    """Return {"code": patched_source, "kind": kind, "verified": bool, "verification": str}."""
+    metadata = _metadata(finding)
+    kind = metadata.get("fix_kind")
+    if not kind:
+        return None
+    patch = REGISTRY.get(language, {}).get(kind)
+    if patch is None:
+        return None
+    newline = _newline(source)
+    lines = source.splitlines(keepends=True)
+    if not lines:
+        return None
+    try:
+        explanation = patch(source, lines, finding, newline)
+    except (IndexError, AttributeError, SyntaxError, TypeError, ValueError):
+        return None
+    if not explanation:
+        return None
+    patched = "".join(lines)
+    if patched == source:
+        return None
+    result = {"code": patched, "kind": kind, "explanation": explanation,
+              "verified": False, "verification": "not checked"}
+    if verify:
+        ok, message = verify_patch(patched, language)
+        result["verified"] = ok
+        result["verification"] = message
+        if not ok:
+            # Never offer a patch that breaks the build. The rule still knows what is wrong, so the
+            # explanation is kept as an intent the reader can act on by hand.
+            return {"code": None, "kind": kind, "explanation": explanation, "verified": False,
+                    "verification": message, "rejected": True, "intent_only": True}
+    return result

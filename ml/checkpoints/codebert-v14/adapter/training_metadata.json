@@ -1,0 +1,90 @@
+{
+  "model_type": "codebert",
+  "pretrained_model": "microsoft/codebert-base",
+  "fine_tuning_method": "LoRA (r=8, alpha=16) + modules_to_save=[classifier]",
+  "trainable_params": 889349,
+  "total_params": 125538826,
+  "train_records": 3444,
+  "validation_records": 430,
+  "class_counts": {
+    "no_error": 1143,
+    "runtime": 1123,
+    "logic": 592,
+    "security": 567,
+    "syntax": 19
+  },
+  "class_weights": {
+    "syntax": 6.021,
+    "runtime": 0.783,
+    "logic": 1.079,
+    "security": 1.102,
+    "no_error": 0.776
+  },
+  "epochs": 4,
+  "grad_accum": 8,
+  "max_length": 256,
+  "learning_rate": 3e-05,
+  "training_seconds": 270.4,
+  "hardware": {
+    "device": "cuda",
+    "torch": "2.14.1+cu130",
+    "cpu_count": 2,
+    "threads": 1
+  },
+  "data_dir": "ml/data/processed/corpus_v5/classification",
+  "gradient_checkpointing": true,
+  "seed": 42,
+  "completed_at": "2026-12-06T04:45:22.367565+00:00",
+  "final_validation": {
+    "records": 430,
+    "accuracy": 0.7767,
+    "f1_macro": 0.7674,
+    "precision_macro": 0.8049,
+    "recall_macro": 0.7698,
+    "per_class": {
+      "syntax": {
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "support": 3
+      },
+      "runtime": {
+        "precision": 0.9931,
+        "recall": 0.9931,
+        "f1": 0.9931,
+        "support": 145
+      },
+      "logic": {
+        "precision": 0.4717,
+        "recall": 0.7143,
+        "f1": 0.5682,
+        "support": 70
+      },
+      "security": {
+        "precision": 0.7907,
+        "recall": 0.9855,
+        "f1": 0.8774,
+        "support": 69
+      },
+      "no_error": {
+        "precision": 0.7692,
+        "recall": 0.4895,
+        "f1": 0.5983,
+        "support": 143
+      }
+    },
+    "confusion": {
+      "syntax->syntax": 2,
+      "syntax->runtime": 1,
+      "runtime->runtime": 144,
+      "runtime->security": 1,
+      "logic->logic": 50,
+      "logic->no_error": 20,
+      "security->security": 68,
+      "security->no_error": 1,
+      "no_error->logic": 56,
+      "no_error->security": 17,
+      "no_error->no_error": 70
+    }
+  }
+}

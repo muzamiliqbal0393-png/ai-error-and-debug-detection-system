@@ -1,0 +1,198 @@
+{
+  "directory": "ml/data/processed/corpus_v5/classification",
+  "splits": {
+    "train": {
+      "records": 3444,
+      "by_class": {
+        "no_error": 1143,
+        "runtime": 1123,
+        "logic": 592,
+        "security": 567,
+        "syntax": 19
+      },
+      "by_language": {
+        "java": 1690,
+        "python": 630,
+        "cpp": 1124
+      },
+      "by_source": {
+        "fixed_side_of_verified_pair": 594,
+        "executed_exception:KeyError": 110,
+        "dataset_pair": 592,
+        "executed_exception:ArrayIndexOutOfBoundsException": 92,
+        "executed_exception:NullPointerException": 94,
+        "executed_exception:ValueError": 111,
+        "curated_vulnerable_pattern": 567,
+        "executed_exception:IndexError": 114,
+        "executed_exception:IndexOutOfBoundsException": 94,
+        "curated_clean_twin": 549,
+        "executed_exception:AttributeError": 62,
+        "executed_exception:ArithmeticException": 95,
+        "executed_exception:NumberFormatException": 94,
+        "executed_exception:ZeroDivisionError": 104,
+        "executed_exception:TypeError": 59,
+        "executed_exception:ClassCastException": 93,
+        "parser_verified_failure": 6,
+        "compiler_verified_failure": 13,
+        "executed_nonzero_exit": 1
+      }
+    },
+    "validation": {
+      "records": 430,
+      "by_class": {
+        "no_error": 143,
+        "logic": 70,
+        "runtime": 145,
+        "security": 69,
+        "syntax": 3
+      },
+      "by_language": {
+        "cpp": 133,
+        "java": 216,
+        "python": 81
+      },
+      "by_source": {
+        "curated_clean_twin": 63,
+        "dataset_pair": 70,
+        "fixed_side_of_verified_pair": 80,
+        "executed_exception:ArrayIndexOutOfBoundsException": 13,
+        "executed_exception:ValueError": 15,
+        "curated_vulnerable_pattern": 69,
+        "executed_exception:NumberFormatException": 12,
+        "executed_exception:ZeroDivisionError": 17,
+        "executed_exception:NullPointerException": 19,
+        "executed_exception:KeyError": 19,
+        "executed_exception:IndexError": 15,
+        "executed_exception:TypeError": 6,
+        "executed_exception:ArithmeticException": 11,
+        "compiler_verified_failure": 2,
+        "executed_exception:ClassCastException": 7,
+        "executed_exception:IndexOutOfBoundsException": 10,
+        "executed_nonzero_exit": 1,
+        "parser_verified_failure": 1
+      }
+    },
+    "test": {
+      "records": 432,
+      "by_class": {
+        "security": 64,
+        "runtime": 134,
+        "no_error": 154,
+        "logic": 78,
+        "syntax": 2
+      },
+      "by_language": {
+        "cpp": 153,
+        "java": 202,
+        "python": 77
+      },
+      "by_source": {
+        "curated_vulnerable_pattern": 64,
+        "executed_exception:NumberFormatException": 11,
+        "fixed_side_of_verified_pair": 66,
+        "dataset_pair": 78,
+        "executed_exception:ZeroDivisionError": 19,
+        "executed_exception:ClassCastException": 16,
+        "executed_exception:KeyError": 11,
+        "executed_exception:ArithmeticException": 11,
+        "curated_clean_twin": 88,
+        "executed_exception:IndexError": 11,
+        "executed_exception:AttributeError": 8,
+        "executed_exception:IndexOutOfBoundsException": 12,
+        "executed_exception:TypeError": 5,
+        "executed_exception:ArrayIndexOutOfBoundsException": 12,
+        "executed_exception:ValueError": 14,
+        "executed_exception:NullPointerException": 4,
+        "compiler_verified_failure": 1,
+        "parser_verified_failure": 1
+      }
+    }
+  },
+  "problems": [
+    "class 'logic' is 94.6% java: the label is a proxy for the language",
+    "class 'security' is 100.0% cpp: the label is a proxy for the language"
+  ],
+  "warnings": [],
+  "duplicates_within_split": {
+    "exact": {
+      "train": 0,
+      "validation": 0,
+      "test": 0
+    },
+    "normalised": {
+      "train": 0,
+      "validation": 0,
+      "test": 0
+    }
+  },
+  "cross_split_leakage": {
+    "train_vs_validation": {
+      "exact_shared": 0,
+      "normalised_shared": 0
+    },
+    "train_vs_test": {
+      "exact_shared": 0,
+      "normalised_shared": 0
+    },
+    "validation_vs_test": {
+      "exact_shared": 0,
+      "normalised_shared": 0
+    }
+  },
+  "class_language_mix": {
+    "syntax": {
+      "total": 24,
+      "languages": {
+        "python": 33.3,
+        "cpp": 33.3,
+        "java": 33.3
+      },
+      "dominant": "python",
+      "dominant_percent": 33.3
+    },
+    "runtime": {
+      "total": 1402,
+      "languages": {
+        "python": 49.9,
+        "java": 49.9,
+        "cpp": 0.1
+      },
+      "dominant": "python",
+      "dominant_percent": 49.9
+    },
+    "logic": {
+      "total": 740,
+      "languages": {
+        "java": 94.6,
+        "python": 5.4
+      },
+      "dominant": "java",
+      "dominant_percent": 94.6
+    },
+    "security": {
+      "total": 700,
+      "languages": {
+        "cpp": 100.0
+      },
+      "dominant": "cpp",
+      "dominant_percent": 100.0
+    },
+    "no_error": {
+      "total": 1440,
+      "languages": {
+        "java": 48.6,
+        "cpp": 48.6,
+        "python": 2.8
+      },
+      "dominant": "java",
+      "dominant_percent": 48.6
+    }
+  },
+  "python_label_check": {
+    "consistent": 788
+  },
+  "mislabel_examples": [],
+  "rows_without_label_source": 0,
+  "total_records": 4306,
+  "verdict": "problem"
+}

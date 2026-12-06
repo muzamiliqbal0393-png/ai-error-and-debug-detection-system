@@ -1,0 +1,65 @@
+{
+  "version": "1.0",
+  "trained_on": "ml/data/processed/juliet_pairs",
+  "labels": [
+    "no_error",
+    "security"
+  ],
+  "language": "java",
+  "scope": "Java security vs clean. Trained on Juliet twin pairs; does not cover Python, C++, syntax, runtime or logic defects.",
+  "cwe_categories": [
+    "CWE-114",
+    "CWE-193",
+    "CWE-209",
+    "CWE-369",
+    "CWE-395",
+    "CWE-396",
+    "CWE-398",
+    "CWE-477",
+    "CWE-511",
+    "CWE-526",
+    "CWE-546",
+    "CWE-572",
+    "CWE-584",
+    "CWE-617"
+  ],
+  "metrics": {
+    "in_training": {
+      "records": 334,
+      "accuracy": 0.979,
+      "precision_security": 0.9598,
+      "recall_security": 1.0,
+      "f1_security": 0.9795,
+      "confusion": {
+        "tp": 167,
+        "tn": 160,
+        "fp": 7,
+        "fn": 0
+      }
+    },
+    "unseen_cwe_holdout": {
+      "records": 82,
+      "accuracy": 0.8659,
+      "precision_security": 0.7885,
+      "recall_security": 1.0,
+      "f1_security": 0.8817,
+      "confusion": {
+        "tp": 41,
+        "tn": 30,
+        "fp": 11,
+        "fn": 0
+      },
+      "held_out_cwes": [
+        "CWE-369",
+        "CWE-477",
+        "CWE-572",
+        "CWE-617"
+      ],
+      "trained_on": 252,
+      "evaluated_on": 82
+    }
+  },
+  "baseline_reference": {
+    "note": "A 50% score on balanced twin data is what always guessing one label gets. codebert-v8-clean scores 0.50 and the static Java analyzer scores 0.50 on the same held-out pairs; see reports/evaluation/twin_confound.json."
+  }
+}

@@ -1,0 +1,812 @@
+[
+ [
+  "backend/app/analyzers/cpp_analyzer.py",
+  249,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "backend/app/analyzers/java_analyzer.py",
+  373,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "backend/app/analyzers/python_analyzer.py",
+  256,
+  "runtime",
+  "Constant index is outside the sequence"
+ ],
+ [
+  "backend/app/analyzers/python_analyzer.py",
+  256,
+  "runtime",
+  "Constant index is outside the sequence"
+ ],
+ [
+  "backend/app/analyzers/python_analyzer.py",
+  256,
+  "runtime",
+  "Constant index is outside the sequence"
+ ],
+ [
+  "backend/app/analyzers/python_analyzer.py",
+  256,
+  "runtime",
+  "Constant index is outside the sequence"
+ ],
+ [
+  "backend/app/analyzers/python_analyzer.py",
+  1006,
+  "runtime",
+  "Index beyond what split() guarantees"
+ ],
+ [
+  "backend/app/analyzers/python_analyzer.py",
+  1006,
+  "runtime",
+  "Index beyond what split() guarantees"
+ ],
+ [
+  "backend/app/analyzers/python_analyzer.py",
+  1006,
+  "runtime",
+  "Index beyond what split() guarantees"
+ ],
+ [
+  "backend/app/main.py",
+  60,
+  "runtime",
+  "`.split()` is called on a subscript without a None check"
+ ],
+ [
+  "backend/app/services/ai_runtime.py",
+  108,
+  "security",
+  "Dynamic code execution through eval()"
+ ],
+ [
+  "backend/app/services/ai_runtime.py",
+  165,
+  "security",
+  "Dynamic code execution through eval()"
+ ],
+ [
+  "backend/app/services/ai_runtime.py",
+  224,
+  "security",
+  "Dynamic code execution through eval()"
+ ],
+ [
+  "backend/app/services/ai_runtime.py",
+  74,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "backend/app/services/deterministic_fixes.py",
+  178,
+  "runtime",
+  "Constant index is outside the sequence"
+ ],
+ [
+  "backend/app/services/deterministic_fixes.py",
+  174,
+  "runtime",
+  "`.strip()` is called on a subscript without a None check"
+ ],
+ [
+  "backend/app/services/deterministic_fixes.py",
+  175,
+  "runtime",
+  "`.strip()` is called on a subscript without a None check"
+ ],
+ [
+  "backend/app/services/hybrid_engine.py",
+  311,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "backend/app/services/hybrid_engine.py",
+  313,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "backend/app/services/project_analyzer.py",
+  167,
+  "runtime",
+  "`.strip()` is called on a subscript without a None check"
+ ],
+ [
+  "backend/app/services/spotbugs_worker.py",
+  224,
+  "security",
+  "`ElementTree.parse` is used without disabling entity expansion"
+ ],
+ [
+  "ml/data/audit_corpus.py",
+  114,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/audit_corpus.py",
+  118,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/build_corpus.py",
+  218,
+  "security",
+  "Dynamic code execution through exec()"
+ ],
+ [
+  "ml/data/build_corpus.py",
+  245,
+  "security",
+  "Dynamic code execution through exec()"
+ ],
+ [
+  "ml/data/build_corpus.py",
+  311,
+  "security",
+  "Dynamic code execution through exec()"
+ ],
+ [
+  "ml/data/build_corpus.py",
+  252,
+  "runtime",
+  "Using variable 'observed' before assignment"
+ ],
+ [
+  "ml/data/build_corpus.py",
+  318,
+  "runtime",
+  "Using variable 'observed' before assignment"
+ ],
+ [
+  "ml/data/build_corpus.py",
+  420,
+  "runtime",
+  "`.split()` is called on a subscript without a None check"
+ ],
+ [
+  "ml/data/build_corpus_v3.py",
+  670,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/build_corpus_v3.py",
+  763,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/build_corpus_v3.py",
+  764,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/build_corpus_v3.py",
+  777,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/build_corpus_v3.py",
+  786,
+  "runtime",
+  "`.split()` is called on a subscript without a None check"
+ ],
+ [
+  "ml/data/build_corpus_v5.py",
+  142,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/build_corpus_v5.py",
+  386,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/data/build_corpus_v5.py",
+  387,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/build_corpus_v5.py",
+  765,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/build_corpus_v5.py",
+  875,
+  "runtime",
+  "`.strip()` is called on a subscript without a None check"
+ ],
+ [
+  "ml/data/build_corpus_v5.py",
+  875,
+  "runtime",
+  "`.strip()` is called on a subscript without a None check"
+ ],
+ [
+  "ml/data/build_repair_corpus.py",
+  136,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/build_repair_corpus.py",
+  320,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/data/build_repair_corpus.py",
+  324,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/data/build_repair_corpus.py",
+  327,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/data/build_repair_corpus.py",
+  331,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/data/build_repair_corpus.py",
+  342,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/data/build_repair_corpus.py",
+  372,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/data/build_repair_corpus.py",
+  376,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/data/build_repair_corpus.py",
+  381,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/data/build_repair_corpus.py",
+  387,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/data/build_repair_corpus.py",
+  392,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/data/build_repair_corpus.py",
+  395,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/data/build_repair_corpus.py",
+  405,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/data/build_repair_corpus.py",
+  502,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/build_repair_v7.py",
+  267,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/build_repair_v7.py",
+  91,
+  "runtime",
+  "`.strip()` is called on a subscript without a None check"
+ ],
+ [
+  "ml/data/build_repair_v7.py",
+  91,
+  "runtime",
+  "`.strip()` is called on a subscript without a None check"
+ ],
+ [
+  "ml/data/build_repair_v7.py",
+  95,
+  "runtime",
+  "`.strip()` is called on a subscript without a None check"
+ ],
+ [
+  "ml/data/build_repair_v7.py",
+  95,
+  "runtime",
+  "`.strip()` is called on a subscript without a None check"
+ ],
+ [
+  "ml/data/import_defects4j_git.py",
+  107,
+  "runtime",
+  "Index beyond what split() guarantees"
+ ],
+ [
+  "ml/data/import_defects4j_git.py",
+  107,
+  "runtime",
+  "Index beyond what split() guarantees"
+ ],
+ [
+  "ml/data/merge_v6_classification.py",
+  112,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/raw/QuixBugs/correct_python_programs/kheapsort.py",
+  11,
+  "logic",
+  "`while` condition on ['heap'] never changes, so the loop cannot end"
+ ],
+ [
+  "ml/data/raw/QuixBugs/correct_python_programs/lis.py",
+  8,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/raw/QuixBugs/correct_python_programs/minimum_spanning_tree.py",
+  10,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/raw/QuixBugs/correct_python_programs/minimum_spanning_tree.py",
+  10,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/raw/QuixBugs/correct_python_programs/minimum_spanning_tree.py",
+  11,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/raw/QuixBugs/correct_python_programs/minimum_spanning_tree.py",
+  12,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/raw/QuixBugs/correct_python_programs/minimum_spanning_tree.py",
+  12,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/raw/QuixBugs/correct_python_programs/next_permutation.py",
+  3,
+  "logic",
+  "`range(len(perm) - 2, -1, -1)` iterates over all but one element of `perm`"
+ ],
+ [
+  "ml/data/raw/QuixBugs/correct_python_programs/next_permutation.py",
+  5,
+  "logic",
+  "`range(len(perm) - 1, i, -1)` iterates over all but one element of `perm`"
+ ],
+ [
+  "ml/data/raw/QuixBugs/correct_python_programs/node.py",
+  2,
+  "logic",
+  "Mutable default argument"
+ ],
+ [
+  "ml/data/raw/QuixBugs/correct_python_programs/reverse_linked_list_test.py",
+  45,
+  "logic",
+  "Comparison to None with == instead of is"
+ ],
+ [
+  "ml/data/raw/QuixBugs/correct_python_programs/shortest_paths.py",
+  8,
+  "logic",
+  "`range(len(weight_by_node) - 1)` iterates over all but one element of `weight_by"
+ ],
+ [
+  "ml/data/raw/QuixBugs/correct_python_programs/shunting_yard.py",
+  16,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/raw/QuixBugs/python_programs/kheapsort.py",
+  10,
+  "logic",
+  "`while` condition on ['heap'] never changes, so the loop cannot end"
+ ],
+ [
+  "ml/data/raw/QuixBugs/python_programs/lis.py",
+  8,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/raw/QuixBugs/python_programs/minimum_spanning_tree.py",
+  10,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/raw/QuixBugs/python_programs/minimum_spanning_tree.py",
+  10,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/raw/QuixBugs/python_programs/minimum_spanning_tree.py",
+  11,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/raw/QuixBugs/python_programs/minimum_spanning_tree.py",
+  12,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/raw/QuixBugs/python_programs/minimum_spanning_tree.py",
+  12,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/raw/QuixBugs/python_programs/next_permutation.py",
+  3,
+  "logic",
+  "`range(len(perm) - 2, -1, -1)` iterates over all but one element of `perm`"
+ ],
+ [
+  "ml/data/raw/QuixBugs/python_programs/next_permutation.py",
+  5,
+  "logic",
+  "`range(len(perm) - 1, i, -1)` iterates over all but one element of `perm`"
+ ],
+ [
+  "ml/data/raw/QuixBugs/python_programs/node.py",
+  2,
+  "logic",
+  "Mutable default argument"
+ ],
+ [
+  "ml/data/raw/QuixBugs/python_programs/reverse_linked_list_test.py",
+  45,
+  "logic",
+  "Comparison to None with == instead of is"
+ ],
+ [
+  "ml/data/raw/QuixBugs/python_programs/shortest_paths.py",
+  8,
+  "logic",
+  "`range(len(weight_by_node) - 1)` iterates over all but one element of `weight_by"
+ ],
+ [
+  "ml/data/raw/QuixBugs/python_programs/shunting_yard.py",
+  16,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/raw/QuixBugs/python_testcases/node.py",
+  2,
+  "logic",
+  "Mutable default argument"
+ ],
+ [
+  "ml/data/raw/QuixBugs/tester.py",
+  20,
+  "logic",
+  "Bare exception handler"
+ ],
+ [
+  "ml/data/raw/QuixBugs/tester.py",
+  56,
+  "logic",
+  "Bare exception handler"
+ ],
+ [
+  "ml/data/raw/QuixBugs/tester.py",
+  67,
+  "logic",
+  "Bare exception handler"
+ ],
+ [
+  "ml/data/raw/QuixBugs/tester.py",
+  99,
+  "logic",
+  "Bare exception handler"
+ ],
+ [
+  "ml/data/synthesise_v3plus.py",
+  331,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/data/synthesise_v3plus.py",
+  380,
+  "runtime",
+  "`.split()` is called on a subscript without a None check"
+ ],
+ [
+  "ml/evaluation/evaluate.py",
+  63,
+  "runtime",
+  "`.strip()` is called on a subscript without a None check"
+ ],
+ [
+  "ml/evaluation/evaluate_classifier.py",
+  172,
+  "security",
+  "Dynamic code execution through eval()"
+ ],
+ [
+  "ml/evaluation/evaluate_classifier.py",
+  51,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/evaluation/evaluate_classifier.py",
+  56,
+  "runtime",
+  "Possible division by zero for an empty collection"
+ ],
+ [
+  "ml/evaluation/evaluate_classifier.py",
+  116,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/evaluation/evaluate_classifier.py",
+  118,
+  "runtime",
+  "Possible division by zero for an empty collection"
+ ],
+ [
+  "ml/evaluation/evaluate_classifier.py",
+  119,
+  "runtime",
+  "Possible division by zero for an empty collection"
+ ],
+ [
+  "ml/evaluation/evaluate_explanations.py",
+  65,
+  "runtime",
+  "`.strip()` is called on a subscript without a None check"
+ ],
+ [
+  "ml/evaluation/evaluate_probes.py",
+  61,
+  "security",
+  "Dynamic code execution through eval()"
+ ],
+ [
+  "ml/evaluation/evaluate_probes.py",
+  82,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/evaluation/evaluate_probes.py",
+  87,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/evaluation/evaluate_repair.py",
+  179,
+  "security",
+  "Dynamic code execution through eval()"
+ ],
+ [
+  "ml/evaluation/evaluate_repair.py",
+  224,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/evaluation/evaluate_repair.py",
+  226,
+  "runtime",
+  "Possible division by zero for an empty collection"
+ ],
+ [
+  "ml/evaluation/evaluate_repair.py",
+  227,
+  "runtime",
+  "Possible division by zero for an empty collection"
+ ],
+ [
+  "ml/evaluation/evaluate_repair.py",
+  228,
+  "runtime",
+  "Possible division by zero for an empty collection"
+ ],
+ [
+  "ml/evaluation/evaluate_repair.py",
+  243,
+  "runtime",
+  "Possible division by zero for an empty collection"
+ ],
+ [
+  "ml/evaluation/evaluate_v2.py",
+  39,
+  "security",
+  "Dynamic code execution through eval()"
+ ],
+ [
+  "ml/evaluation/verify_probe_set.py",
+  225,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/evaluation/verify_probe_set.py",
+  231,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/evaluation/verify_probe_set.py",
+  231,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/inference/inference.py",
+  18,
+  "security",
+  "Dynamic code execution through eval()"
+ ],
+ [
+  "ml/inference/inference.py",
+  39,
+  "security",
+  "Dynamic code execution through eval()"
+ ],
+ [
+  "ml/preprocessing/preprocess.py",
+  114,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/training/finetune_lora.py",
+  325,
+  "runtime",
+  "Dictionary key is not validated"
+ ],
+ [
+  "ml/training/smoke_inference.py",
+  81,
+  "security",
+  "Dynamic code execution through eval()"
+ ],
+ [
+  "ml/training/smoke_inference.py",
+  91,
+  "security",
+  "Dynamic code execution through eval()"
+ ],
+ [
+  "ml/training/train_codebert_lowmem.py",
+  86,
+  "security",
+  "Dynamic code execution through eval()"
+ ],
+ [
+  "ml/training/train_codebert_lowmem.py",
+  119,
+  "runtime",
+  "Possible division by zero for an empty collection"
+ ],
+ [
+  "ml/training/train_codebert_lowmem.py",
+  120,
+  "runtime",
+  "Possible division by zero for an empty collection"
+ ],
+ [
+  "ml/training/train_codebert_lowmem.py",
+  121,
+  "runtime",
+  "Possible division by zero for an empty collection"
+ ],
+ [
+  "ml/training/tune_decision.py",
+  90,
+  "security",
+  "Dynamic code execution through eval()"
+ ],
+ [
+  "ml/training/tune_decision.py",
+  50,
+  "runtime",
+  "Possible division by zero for an empty collection"
+ ],
+ [
+  "ml/training/tune_decision.py",
+  50,
+  "runtime",
+  "Possible division by zero for an empty collection"
+ ],
+ [
+  "ml/training/tune_decision.py",
+  135,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/training/tune_decision.py",
+  135,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/training/tune_decision.py",
+  184,
+  "logic",
+  "`best[scalar_bias_for_reference] = best[bias]` overwrites one element without pr"
+ ],
+ [
+  "ml/training/tune_decision.py",
+  196,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/training/tune_decision.py",
+  197,
+  "runtime",
+  "Dictionary key is not present"
+ ],
+ [
+  "ml/training/tune_decision.py",
+  198,
+  "runtime",
+  "Dictionary key is not present"
+ ]
+]

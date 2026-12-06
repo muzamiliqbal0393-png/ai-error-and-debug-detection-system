@@ -1,0 +1,58 @@
+[
+  {
+    "source_id": "train-444",
+    "language": "java",
+    "buggy_code": "public void METHOD_1 ( TYPE_1 VAR_1 ) { VAR_1 . set ( STRING_1 , file . METHOD_2 ( ) ) ; } \n",
+    "reference": "public void METHOD_1 ( TYPE_1 VAR_1 ) { VAR_1 . set ( STRING_1 , ( ( file ) != null ? file . METHOD_2 ( ) : null ) ) ; } \n",
+    "generated": "public void METHOD_1 ( TYPE_1 VAR_1 ) { VAR_1 . set ( STRING_1 , file . METHOD_2 ( ) ) ; } \n"
+  },
+  {
+    "source_id": "train-1698",
+    "language": "java",
+    "buggy_code": "public void METHOD_1 ( TYPE_1 VAR_1 ) { TYPE_2 . METHOD_2 ( VAR_1 ) ; TYPE_2 . METHOD_3 ( ( ! ( VAR_2 . METHOD_4 ( VAR_1 . METHOD_5 ( ) ) ) ) ) ; VAR_2 . put ( VAR_1 . METHOD_5 ( ) , VAR_1 ) ; } \n",
+    "reference": "public void METHOD_1 ( TYPE_1 VAR_1 ) { TYPE_2 . METHOD_2 ( VAR_1 ) ; VAR_2 . put ( VAR_1 . METHOD_5 ( ) , VAR_1 ) ; } \n",
+    "generated": "public void METHOD_1 ( TYPE_1 VAR_1 ) { TYPE_2 . METHOD_2 ( VAR_1 ) ; TYPE_2 . METHOD_3 ( ( ! ( VAR_2 . METHOD_4 ( VAR_1 . METHOD_5 ( ) ) ) ) ) ; VAR_2 . put ( VAR_1 . METHOD_5 ( ) , VAR_1 ) ; } \n"
+  },
+  {
+    "source_id": "train-1503",
+    "language": "java",
+    "buggy_code": "public void METHOD_1 ( ) { VAR_1 . METHOD_1 ( ) ; if ( ( this . VAR_2 ) != null ) TYPE_1 . METHOD_2 ( ) . METHOD_3 ( this ) ; super . METHOD_1 ( ) ; } \n",
+    "reference": "public void METHOD_1 ( ) { super . METHOD_1 ( ) ; VAR_1 . METHOD_1 ( ) ; if ( ( this . VAR_2 ) != null ) TYPE_1 . METHOD_2 ( ) . METHOD_3 ( this ) ; } \n",
+    "generated": "public void METHOD_1 ( ) { VAR_1 . METHOD_1 ( ) ; if ( ( this . VAR_2 ) != null ) TYPE_1 . METHOD_2 ( ) . METHOD_3 ( this ) ; super . METHOD_1 ( ) ; } \n"
+  },
+  {
+    "source_id": "train-1857",
+    "language": "java",
+    "buggy_code": "public TYPE_1 METHOD_1 ( java.util.Collection < TYPE_2 > VAR_1 ) { this . VAR_1 = VAR_1 . METHOD_2 ( ) . METHOD_3 ( TYPE_3 : : new ) . METHOD_4 ( TYPE_4 . METHOD_5 ( ) ) ; } \n",
+    "reference": "public TYPE_1 METHOD_1 ( java.util.Collection < TYPE_2 > VAR_1 ) { this . VAR_1 = VAR_1 . METHOD_2 ( ) . METHOD_3 ( TYPE_3 : : new ) . METHOD_4 ( TYPE_4 . METHOD_5 ( ) ) ; return this ; } \n",
+    "generated": "public TYPE_1 METHOD_1 ( java.util.Collection < TYPE_2 > VAR_1 ) { this . VAR_1 = VAR_1 . METHOD_2 ( ) . METHOD_3 ( TYPE_3 : : new ) . METHOD_4 ( TYPE_4 . METHOD_5 ( ) ) ; } \n"
+  },
+  {
+    "source_id": "train-151",
+    "language": "java",
+    "buggy_code": "public TYPE_1 < TYPE_2 , java.lang.Integer > METHOD_1 ( byte [ ] message ) { return this . VAR_1 . METHOD_2 ( message ) ; } \n",
+    "reference": "public TYPE_1 < TYPE_2 , java.lang.Integer > METHOD_1 ( byte [ ] message ) { return this . VAR_1 . METHOD_1 ( message ) ; } \n",
+    "generated": "public TYPE_1 < TYPE_2 , java.lang.Integer > METHOD_1 ( byte [ ] message ) { return this . VAR_1 . METHOD_2 ( message ) ; } \n"
+  },
+  {
+    "source_id": "train-1944",
+    "language": "java",
+    "buggy_code": "public boolean METHOD_1 ( TYPE_1 VAR_1 ) { return VAR_1 != ( VAR_2 ) ; } \n",
+    "reference": "public boolean METHOD_1 ( TYPE_1 VAR_1 ) { return VAR_1 == ( VAR_2 ) ; } \n",
+    "generated": "public boolean METHOD_1 ( TYPE_1 VAR_1 ) { return VAR_1 != ( VAR_2 ) ; } \n"
+  },
+  {
+    "source_id": "Java/SHORTEST_PATHS",
+    "language": "java",
+    "buggy_code": "package java_programs;\nimport java.util.*;\nimport java.lang.Math.*;\n\n/**\n *\n * @author Angela Chen\n */\npublic class SHORTEST_PATHS {\n\n    // Define Infinite as a large enough value. This value will be used\n    // for vertices not connected to each other\n    final static int INF = 99999;\n\n\n    public static Map<String, Integer> shortest_paths(String source, Map<List<String>,Integer> weight_by_edge)",
+    "reference": "package correct_java_programs;\nimport java.util.*;\n\nimport java_programs.Node;\nimport java_programs.WeightedEdge;\n\nimport java.lang.Math.*;\n\n/**\n *\n * @author Angela Chen\n */\npublic class SHORTEST_PATHS {\n\n    // Define Infinite as a large enough value. This value will be used\n    // for vertices not connected to each other\n    final static int INF = 99999;\n\n\n    public static Map<String, Integer>",
+    "generated": "package java_programs;\nimport java.util.*;\nimport java.lang.Math.*;\nimport java.lang.Math.*;\nimport java.lang.Math.*;\n/**\n *\n * @author Angela Chen\n */\npublic class SHORTEST_PATHS {\n   "
+  },
+  {
+    "source_id": "train-1672",
+    "language": "java",
+    "buggy_code": "public java.lang.String METHOD_1 ( ) { for ( TYPE_1 VAR_1 : VAR_2 ) { if ( ( VAR_1 . getId ( ) . length ( ) ) > 0 ) return VAR_1 . getId ( ) ; } return null ; } \n",
+    "reference": "public java.lang.String METHOD_1 ( ) { for ( TYPE_1 VAR_1 : VAR_2 ) { if ( ( VAR_1 . getId ( ) ) != null ) return VAR_1 . getId ( ) ; } return null ; } \n",
+    "generated": "public java.lang.String METHOD_1 ( ) { for ( TYPE_1 VAR_1 : VAR_2 ) { if ( ( VAR_1 . getId ( ) . length ( ) ) > 0 ) return VAR_1 . getId ( ) ; } return null ; } \n"
+  }
+]

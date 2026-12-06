@@ -1,0 +1,13 @@
+# Transformer inference (CodeBERT classifier + CodeT5 repair). Separate from requirements.txt
+# because these pull ~800 MB of wheels and are only needed when DEBUG_AI_ENABLED=true.
+#
+# Install on a CPU-only host:
+#   pip install -r requirements-ml.txt --extra-index-url https://download.pytorch.org/whl/cpu
+#
+# Verified on 2026-11-07 with torch 2.15.0+cpu, transformers 5.26.0, peft 0.22.0.
+# No GPU is required. Peak RSS for one resident adapter is ~500 MB, which is why the runtime
+# evicts one model before loading the other (see ai_runtime._evict_other).
+torch>=2.4,<3.0
+transformers>=4.45,<6.0
+peft>=0.13,<1.0
+safetensors>=0.4,<1.0

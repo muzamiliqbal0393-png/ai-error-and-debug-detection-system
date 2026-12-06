@@ -1,0 +1,312 @@
+{
+  "records": 432,
+  "accuracy": 0.7546,
+  "precision_macro": 0.6125,
+  "recall_macro": 0.5926,
+  "f1_macro": 0.5866,
+  "precision_weighted": 0.7738,
+  "recall_weighted": 0.7546,
+  "f1_weighted": 0.7508,
+  "cohens_kappa": 0.662,
+  "per_class": {
+    "syntax": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 2,
+      "true_positives": 0,
+      "false_positives": 0
+    },
+    "runtime": {
+      "precision": 0.9926,
+      "recall": 1.0,
+      "f1": 0.9963,
+      "support": 134,
+      "true_positives": 134,
+      "false_positives": 1
+    },
+    "logic": {
+      "precision": 0.5492,
+      "recall": 0.859,
+      "f1": 0.67,
+      "support": 78,
+      "true_positives": 67,
+      "false_positives": 55
+    },
+    "security": {
+      "precision": 0.8421,
+      "recall": 0.5,
+      "f1": 0.6275,
+      "support": 64,
+      "true_positives": 32,
+      "false_positives": 6
+    },
+    "no_error": {
+      "precision": 0.6788,
+      "recall": 0.6039,
+      "f1": 0.6392,
+      "support": 154,
+      "true_positives": 93,
+      "false_positives": 44
+    }
+  },
+  "clean_specificity": 0.6039,
+  "clean_false_positive_rate": 0.3961,
+  "defect_recall": 0.8417,
+  "majority_class_baseline": {
+    "label": "no_error",
+    "accuracy": 0.3565
+  },
+  "confusion_matrix": {
+    "syntax": {
+      "syntax": 0,
+      "runtime": 1,
+      "logic": 0,
+      "security": 0,
+      "no_error": 1
+    },
+    "runtime": {
+      "syntax": 0,
+      "runtime": 134,
+      "logic": 0,
+      "security": 0,
+      "no_error": 0
+    },
+    "logic": {
+      "syntax": 0,
+      "runtime": 0,
+      "logic": 67,
+      "security": 0,
+      "no_error": 11
+    },
+    "security": {
+      "syntax": 0,
+      "runtime": 0,
+      "logic": 0,
+      "security": 32,
+      "no_error": 32
+    },
+    "no_error": {
+      "syntax": 0,
+      "runtime": 0,
+      "logic": 55,
+      "security": 6,
+      "no_error": 93
+    }
+  },
+  "confusion_matrix_percent": {
+    "syntax": {
+      "syntax": 0.0,
+      "runtime": 50.0,
+      "logic": 0.0,
+      "security": 0.0,
+      "no_error": 50.0
+    },
+    "runtime": {
+      "syntax": 0.0,
+      "runtime": 100.0,
+      "logic": 0.0,
+      "security": 0.0,
+      "no_error": 0.0
+    },
+    "logic": {
+      "syntax": 0.0,
+      "runtime": 0.0,
+      "logic": 85.9,
+      "security": 0.0,
+      "no_error": 14.1
+    },
+    "security": {
+      "syntax": 0.0,
+      "runtime": 0.0,
+      "logic": 0.0,
+      "security": 50.0,
+      "no_error": 50.0
+    },
+    "no_error": {
+      "syntax": 0.0,
+      "runtime": 0.0,
+      "logic": 35.7,
+      "security": 3.9,
+      "no_error": 60.4
+    }
+  },
+  "classes_present": [
+    "syntax",
+    "runtime",
+    "logic",
+    "security",
+    "no_error"
+  ],
+  "split": "test",
+  "data_dir": "ml/data/processed/corpus_v5/classification",
+  "adapter": "ml/checkpoints/codebert-v5/adapter",
+  "base_model": "microsoft/codebert-base",
+  "by_dataset": {
+    "DebugMind-runtime-executed": {
+      "records": 134,
+      "accuracy": 1.0,
+      "clean_specificity": null
+    },
+    "DebugMind-security-twin": {
+      "records": 88,
+      "accuracy": 0.9318,
+      "clean_specificity": 0.9318
+    },
+    "ManySStuBs4J": {
+      "records": 72,
+      "accuracy": 0.8472,
+      "clean_specificity": null
+    },
+    "DebugMind-security-pair": {
+      "records": 64,
+      "accuracy": 0.5,
+      "clean_specificity": null
+    },
+    "ManySStuBs4J-twin": {
+      "records": 64,
+      "accuracy": 0.1719,
+      "clean_specificity": 0.1719
+    },
+    "QuixBugs": {
+      "records": 6,
+      "accuracy": 1.0,
+      "clean_specificity": null
+    },
+    "QuixBugs-twin": {
+      "records": 2,
+      "accuracy": 0.0,
+      "clean_specificity": 0.0
+    },
+    "DebugMind-syntax-cpp": {
+      "records": 1,
+      "accuracy": 0.0,
+      "clean_specificity": null
+    },
+    "DebugMind-syntax-python": {
+      "records": 1,
+      "accuracy": 0.0,
+      "clean_specificity": null
+    }
+  },
+  "by_language": {
+    "java": {
+      "records": 202,
+      "accuracy": 0.6832,
+      "clean_specificity": 0.1719
+    },
+    "cpp": {
+      "records": 153,
+      "accuracy": 0.7451,
+      "clean_specificity": 0.9318
+    },
+    "python": {
+      "records": 77,
+      "accuracy": 0.961,
+      "clean_specificity": 0.0
+    }
+  },
+  "by_label_source": {
+    "curated_clean_twin": {
+      "records": 88,
+      "accuracy": 0.9318,
+      "clean_specificity": 0.9318
+    },
+    "dataset_pair": {
+      "records": 78,
+      "accuracy": 0.859,
+      "clean_specificity": null
+    },
+    "fixed_side_of_verified_pair": {
+      "records": 66,
+      "accuracy": 0.1667,
+      "clean_specificity": 0.1667
+    },
+    "curated_vulnerable_pattern": {
+      "records": 64,
+      "accuracy": 0.5,
+      "clean_specificity": null
+    },
+    "executed_exception:ZeroDivisionError": {
+      "records": 19,
+      "accuracy": 1.0,
+      "clean_specificity": null
+    },
+    "executed_exception:ClassCastException": {
+      "records": 16,
+      "accuracy": 1.0,
+      "clean_specificity": null
+    },
+    "executed_exception:ValueError": {
+      "records": 14,
+      "accuracy": 1.0,
+      "clean_specificity": null
+    },
+    "executed_exception:IndexOutOfBoundsException": {
+      "records": 12,
+      "accuracy": 1.0,
+      "clean_specificity": null
+    },
+    "executed_exception:ArrayIndexOutOfBoundsException": {
+      "records": 12,
+      "accuracy": 1.0,
+      "clean_specificity": null
+    },
+    "executed_exception:NumberFormatException": {
+      "records": 11,
+      "accuracy": 1.0,
+      "clean_specificity": null
+    },
+    "executed_exception:KeyError": {
+      "records": 11,
+      "accuracy": 1.0,
+      "clean_specificity": null
+    },
+    "executed_exception:ArithmeticException": {
+      "records": 11,
+      "accuracy": 1.0,
+      "clean_specificity": null
+    },
+    "executed_exception:IndexError": {
+      "records": 11,
+      "accuracy": 1.0,
+      "clean_specificity": null
+    },
+    "executed_exception:AttributeError": {
+      "records": 8,
+      "accuracy": 1.0,
+      "clean_specificity": null
+    },
+    "executed_exception:TypeError": {
+      "records": 5,
+      "accuracy": 1.0,
+      "clean_specificity": null
+    },
+    "executed_exception:NullPointerException": {
+      "records": 4,
+      "accuracy": 1.0,
+      "clean_specificity": null
+    },
+    "compiler_verified_failure": {
+      "records": 1,
+      "accuracy": 0.0,
+      "clean_specificity": null
+    },
+    "parser_verified_failure": {
+      "records": 1,
+      "accuracy": 0.0,
+      "clean_specificity": null
+    }
+  },
+  "decision": {
+    "target_class": "no_error",
+    "bias": 0.8,
+    "objective": "macro_f1",
+    "tuned_on": "validation",
+    "rows_used": 430,
+    "validation_macro_f1": 0.5666,
+    "validation_balanced_accuracy": 0.5856,
+    "validation_clean_recall": 0.4545,
+    "note": "A single additive bias on the no_error logit, chosen on the validation split. It makes a false 'defect' claim less likely; it cannot invent signal."
+  }
+}

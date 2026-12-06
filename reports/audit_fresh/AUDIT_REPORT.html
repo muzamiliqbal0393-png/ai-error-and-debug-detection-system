@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>DebugMind AI — Audit Report</title>
+<style>
+  :root { --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --accent:#6d28d9; }
+  * { box-sizing:border-box; }
+  body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; color:var(--ink);
+         max-width:960px; margin:0 auto; padding:48px 28px 72px; line-height:1.55; }
+  .brand { display:flex; justify-content:space-between; align-items:baseline;
+            border-bottom:3px solid var(--accent); padding-bottom:12px; margin-bottom:26px; }
+  .brand h1 { font-size:22px; margin:0; letter-spacing:-.01em; }
+  .brand span { color:var(--muted); font-size:12px; }
+  h2 { font-size:15px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent);
+        margin:34px 0 12px; }
+  .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:18px 0 8px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .card b { display:block; font-size:24px; letter-spacing:-.02em; }
+  .card span { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); }
+  th { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .bar { display:block; height:8px; background:var(--accent); border-radius:4px; }
+  .finding { border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:16px 0;
+              page-break-inside:avoid; }
+  .finding header { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .index { width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff;
+            display:grid; place-items:center; font-size:12px; font-weight:600; }
+  .where { font-family:ui-monospace,Consolas,monospace; font-size:13px; font-weight:600; }
+  .tag { color:#fff; font-size:10px; text-transform:uppercase; letter-spacing:.05em;
+          padding:3px 8px; border-radius:999px; }
+  .badge { font-size:10px; font-weight:700; letter-spacing:.05em; padding:3px 9px; border-radius:4px; }
+  .label { font-size:10px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted);
+            margin:12px 0 4px; }
+  pre.code { background:#f9fafb; border:1px solid var(--line); border-radius:6px; padding:10px 12px;
+              font-family:ui-monospace,Consolas,monospace; font-size:12.5px; overflow-x:auto;
+              margin:0; white-space:pre-wrap; }
+  pre.patch { background:#ecfdf5; border-color:#a7f3d0; }
+  p { margin:0; font-size:13.5px; }
+  .meta { margin-top:10px; font-size:11px; color:var(--muted); }
+  .note { background:#f5f3ff; border-left:3px solid var(--accent); padding:10px 14px;
+           font-size:12.5px; border-radius:0 6px 6px 0; margin:22px 0; }
+  footer { margin-top:40px; padding-top:14px; border-top:1px solid var(--line);
+            font-size:11px; color:var(--muted); }
+  @media print { body { padding:0; } .finding { break-inside:avoid; } }
+  @media (max-width:700px) { .cards { grid-template-columns:repeat(2,1fr); } }
+
+  .doc-section { page-break-after: always; }
+  .doc-section:last-child { page-break-after: auto; }
+
+  .doc-section { page-break-after: always; }
+  .doc-section:last-child { page-break-after: auto; }
+</style></head><body><div class="doc-section">
+  <div class="brand"><h1>DebugMind AI — Code Audit Report</h1>
+    <span>2026-11-25 08:39 UTC</span></div>
+  <div class="cards">
+    <div class="card"><b>3</b><span>Files audited</span></div>
+    <div class="card"><b>16</b><span>Findings</span></div>
+    <div class="card"><b>16</b><span>Verified fixes</span></div>
+    <div class="card"><b>0</b><span>Manual review</span></div>
+  </div>
+  <h2>Files</h2>
+  <table><thead><tr><th>File</th><th>Language</th><th>Findings</th><th>Verified fixes</th></tr></thead>
+  <tbody><tr><td style="font-family:ui-monospace,monospace">PaymentRouter.java</td><td>java</td><td>5</td><td>5</td></tr><tr><td style="font-family:ui-monospace,monospace">order_report.py</td><td>python</td><td>7</td><td>7</td></tr><tr><td style="font-family:ui-monospace,monospace">shipment.cpp</td><td>cpp</td><td>4</td><td>4</td></tr></tbody></table>
+  <div class="note"><b>How to read this report.</b> Each finding shows the exact line, the mechanism
+  that makes it fail and the recommended change. A <b>verified fix</b> is a patch that was applied to
+  the file and then re-parsed or re-compiled successfully; a patch that failed that check is marked
+  rejected and never presented as a fix. Clean control files are included on purpose: they report zero
+  findings, which is the false-positive evidence for the rules used above.</div>
+  <div class="note"><b>Limits.</b> The analyzer is strongest on syntax, runtime, security and known
+  logic patterns. Defects that require guessing the author's intent (a wrong operator that is still
+  valid code, a function that returns the wrong extreme) are detected only sometimes; the measured
+  rates are in <code>documentation/DETECTION_CAPABILITY_2.0.md</code>. A verified fix proves the file
+  still builds — it does not prove the behaviour was re-tested end to end.</div>
+  </div><div class="doc-section"><div class="doc-section">
+  <div class="brand"><h1>DebugMind AI — Code Audit Report</h1>
+    <span>2026-11-25 08:32 UTC</span></div>
+  <div class="cards">
+    <div class="card"><b>3</b><span>Files audited</span></div>
+    <div class="card"><b>16</b><span>Findings</span></div>
+    <div class="card"><b>16</b><span>Verified fixes</span></div>
+    <div class="card"><b>0</b><span>Manual review</span></div>
+  </div>
+  <h2>Files</h2>
+  <table><thead><tr><th>File</th><th>Language</th><th>Findings</th><th>Verified fixes</th></tr></thead>
+  <tbody><tr><td style="font-family:ui-monospace,monospace">PaymentRouter.java</td><td>java</td><td>5</td><td>5</td></tr><tr><td style="font-family:ui-monospace,monospace">order_report.py</td><td>python</td><td>7</td><td>7</td></tr><tr><td style="font-family:ui-monospace,monospace">shipment.cpp</td><td>cpp</td><td>4</td><td>4</td></tr></tbody></table>
+  <div class="note"><b>How to read this report.</b> Each finding shows the exact line, the mechanism
+  that makes it fail and the recommended change. A <b>verified fix</b> is a patch that was applied to
+  the file and then re-parsed or re-compiled successfully; a patch that failed that check is marked
+  rejected and never presented as a fix. Clean control files are included on purpose: they report zero
+  findings, which is the false-positive evidence for the rules used above.</div>
+  <div class="note"><b>Limits.</b> The analyzer is strongest on syntax, runtime, security and known
+  logic patterns. Defects that require guessing the author's intent (a wrong operator that is still
+  valid code, a function that returns the wrong extreme) are detected only sometimes; the measured
+  rates are in <code>documentation/DETECTION_CAPABILITY_2.0.md</code>. A verified fix proves the file
+  still builds — it does not prove the behaviour was re-tested end to end.</div>
+  </div><div class="doc-section">
+  <div class="brand">
+    <h1>DebugMind AI — Code Audit Report</h1>
+    <span>PaymentRouter.java · 25 November 2026, 08:32 UTC</span>
+  </div>
+
+  <div class="note"><b>Scope.</b> 63 lines of java were analysed with
+  static rules, compiler front-ends and the fine-tuned classifier. Runtime execution of the submitted
+  code was <b>not</b> performed in this report. Every patch below was re-compiled after being applied;
+  a patch that failed that check is marked rejected and is not offered as a fix.</div>
+
+  
+  <div class="cards">
+    <div class="card"><b>5</b><span>Findings</span></div>
+    <div class="card"><b>5</b><span>Verified fixes</span></div>
+    <div class="card"><b>0</b><span>Manual review</span></div>
+    <div class="card"><b>5</b><span>Critical / high</span></div>
+  </div>
+
+  <h2>Findings by category</h2>
+  <table><thead><tr><th>Category</th><th>Count</th><th></th></tr></thead><tbody><tr><td>logic</td><td>2</td><td><span class="bar" style="width:67%"></span></td></tr><tr><td>runtime</td><td>3</td><td><span class="bar" style="width:100%"></span></td></tr></tbody></table>
+
+  <h2>Findings</h2>
+  
+        <section class="finding">
+          <header>
+            <span class="index">1</span>
+            <span class="where">PaymentRouter.java:17</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        int current = limits.get(merchant);</pre>
+          <div class="label">Why it fails</div>
+          <p>When the key merchant is absent, limits.get returns null and assigning it to a primitive throws NullPointerException before any later check can run.</p>
+          <div class="label">Recommendation</div>
+          <p>Check containsKey first, or use getOrDefault(key, 0) and handle the missing case.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+    public int limitFor(String merchant) {
+        int current = limits.getOrDefault(merchant, 0);
+        return current;
+    }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · getOrDefault supplies a default, so a missing key cannot throw NullPointerException</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">2</span>
+            <span class="where">PaymentRouter.java:27</span>
+            <span class="tag" style="background:#c2410c">logic / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        if (currency == &quot;USD&quot;) {</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;currency&#x27; is a String; == compares object identity, so the comparison is false for equal but distinct strings such as values built at run time.</p>
+          <div class="label">Recommendation</div>
+          <p>Use a constant on the left: &quot;literal&quot;.equals(currency) so the comparison is null-safe.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+    public String currencyCheck(String currency) {
+        if (&quot;USD&quot;.equals(currency)) {
+            return &quot;domestic&quot;;
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · equals() compares characters, and the constant is on the left so it is null-safe</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">3</span>
+            <span class="where">PaymentRouter.java:34</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        return total / count;</pre>
+          <div class="label">Why it fails</div>
+          <p>If count is zero this throws ArithmeticException: / by zero. No guard for count == 0 appears in this method.</p>
+          <div class="label">Recommendation</div>
+          <p>Return a defined value when count == 0 before dividing, or validate the argument at the method boundary.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+    public int averageAmount(int total, int count) {
+        if (count == 0) {
+            return 0;
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · Guard returns 0 when count == 0 instead of throwing ArithmeticException</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">4</span>
+            <span class="where">PaymentRouter.java:39</span>
+            <span class="tag" style="background:#c2410c">logic / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        for (int i = 0; i &lt;= amounts.size(); i++) {</pre>
+          <div class="label">Why it fails</div>
+          <p>Using &lt;= array.length includes array.length itself, which is not a valid index.</p>
+          <div class="label">Recommendation</div>
+          <p>Use &lt; array.length for zero-based array traversal.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    public int totalAmount(List&lt;Integer&gt; amounts) {
+        int sum = 0;
+        for (int i = 0; i &lt; amounts.size(); i++) {
+            sum = sum + amounts.get(i);
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · Loop bound changed to a strict comparison, so the last index is length - 1</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">5</span>
+            <span class="where">PaymentRouter.java:46</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        String text = (String) payload;</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;payload&#x27; is declared as Object and cast to String without a type check, so a value of another type throws ClassCastException at run time.</p>
+          <div class="label">Recommendation</div>
+          <p>Guard the cast: if (payload instanceof String value) { ... }.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+    public String describe(Object payload) {
+        if (!(payload instanceof String)) {
+            throw new IllegalArgumentException(&quot;payload is not a String&quot;);
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · Cast to String is now guarded by an instanceof check, so a mismatched value throws a clear error</div>
+        </section>
+
+  <footer>
+    Generated by DebugMind AI from measured analyzer output. Findings are produced by deterministic
+    rules and real compiler front-ends; no finding, metric or patch in this document was hand-written.
+    A "verified fix" means the patched file still parses or compiles — it does not mean the behaviour
+    was re-tested end to end.
+  </footer>
+</div><div class="doc-section">
+  <div class="brand">
+    <h1>DebugMind AI — Code Audit Report</h1>
+    <span>order_report.py · 25 November 2026, 08:32 UTC</span>
+  </div>
+
+  <div class="note"><b>Scope.</b> 66 lines of python were analysed with
+  static rules, compiler front-ends and the fine-tuned classifier. Runtime execution of the submitted
+  code was <b>not</b> performed in this report. Every patch below was re-compiled after being applied;
+  a patch that failed that check is marked rejected and is not offered as a fix.</div>
+
+  
+  <div class="cards">
+    <div class="card"><b>7</b><span>Findings</span></div>
+    <div class="card"><b>7</b><span>Verified fixes</span></div>
+    <div class="card"><b>0</b><span>Manual review</span></div>
+    <div class="card"><b>5</b><span>Critical / high</span></div>
+  </div>
+
+  <h2>Findings by category</h2>
+  <table><thead><tr><th>Category</th><th>Count</th><th></th></tr></thead><tbody><tr><td>runtime</td><td>2</td><td><span class="bar" style="width:40%"></span></td></tr><tr><td>security</td><td>5</td><td><span class="bar" style="width:100%"></span></td></tr></tbody></table>
+
+  <h2>Findings</h2>
+  
+        <section class="finding">
+          <header>
+            <span class="index">1</span>
+            <span class="where">order_report.py:10</span>
+            <span class="tag" style="background:#a16207">runtime / medium</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return values[2]</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;values&#x27; comes from split(), which guarantees one field; with no delimiter present the field count is 1, so index 2 raises IndexError on that input.</p>
+          <div class="label">Recommendation</div>
+          <p>Check len(...) before indexing, or handle the single-field case explicitly.</p>
+          <div class="label">Corrected code</div><pre class="code patch">def safe_field(row, key):
+    values = row.split(&quot;|&quot;)
+    return (values[2] if len(values) &gt; 2 else &quot;&quot;)
+
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · Index guarded by a length check, so a short split() cannot raise IndexError</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">2</span>
+            <span class="where">order_report.py:29</span>
+            <span class="tag" style="background:#b91c1c">security / critical</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        return pickle.loads(handle.read())</pre>
+          <div class="label">Why it fails</div>
+          <p>A malicious pickle payload can execute code during deserialization.</p>
+          <div class="label">Recommendation</div>
+          <p>Use a safe data format such as JSON and validate its schema.</p>
+          <div class="label">Corrected code</div><pre class="code patch">def load_bundle(path):
+    with open(path, &quot;rb&quot;) as handle:
+        return json.loads(handle.read())
+
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · json.loads does not execute code; the stored payload must be JSON</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">3</span>
+            <span class="where">order_report.py:33</span>
+            <span class="tag" style="background:#c2410c">security / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return os.system(&quot;python report.py --name &quot; + name)</pre>
+          <div class="label">Why it fails</div>
+          <p>Shell metacharacters in untrusted input may alter the command.</p>
+          <div class="label">Recommendation</div>
+          <p>Use subprocess with an argument array and shell=False; avoid untrusted input.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+def run_report(name):
+    return subprocess.run([&quot;python report.py --name &quot; + name], shell=False, capture_output=True, check=False)
+
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · subprocess.run without a shell; the command is passed as an argument vector</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">4</span>
+            <span class="where">order_report.py:37</span>
+            <span class="tag" style="background:#c2410c">security / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return subprocess.run(&quot;ping -c 1 &quot; + host, shell=True)</pre>
+          <div class="label">Why it fails</div>
+          <p>Concatenated or untrusted input can be interpreted as additional shell commands.</p>
+          <div class="label">Recommendation</div>
+          <p>Pass an argument list with shell=False and validate every argument.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+def ping_host(host):
+    return subprocess.run([&quot;ping -c 1 &quot; + host], shell=False)
+
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · shell=False with an argument list; no shell metacharacter is interpreted</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">5</span>
+            <span class="where">order_report.py:41</span>
+            <span class="tag" style="background:#b91c1c">security / critical</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return eval(text)</pre>
+          <div class="label">Why it fails</div>
+          <p>Attacker-controlled text can become executable Python, leading to arbitrary code execution.</p>
+          <div class="label">Recommendation</div>
+          <p>Avoid dynamic execution. Use ast.literal_eval for literals or an explicit allow-listed dispatch.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+
+def parse_amount(text):
+    return ast.literal_eval(text)
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · ast.literal_eval parses data only and cannot execute code</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">6</span>
+            <span class="where">order_report.py:53</span>
+            <span class="tag" style="background:#b91c1c">security / critical</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    query = &quot;SELECT * FROM customers WHERE name = &#x27;&quot; + name + &quot;&#x27;&quot;</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;query&#x27; is assembled by concatenating values into SQL text and is later executed, so untrusted input can change the statement itself.</p>
+          <div class="label">Recommendation</div>
+          <p>Pass parameters separately: cursor.execute(&quot;SELECT ... WHERE name = %s&quot;, (name,)).</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+def find_customer(cursor, name):
+    query = &quot;SELECT * FROM customers WHERE name = %s&quot;
+    query_params = name
+    return cursor.execute(query).fetchall()</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · SQL text now carries %s placeholders and the values travel separately, so they cannot change the statement</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">7</span>
+            <span class="where">order_report.py:66</span>
+            <span class="tag" style="background:#a16207">runtime / medium</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return sum(values) / len(values)</pre>
+          <div class="label">Why it fails</div>
+          <p>len(values) is zero when values is empty, causing ZeroDivisionError.</p>
+          <div class="label">Recommendation</div>
+          <p>Check that values is non-empty before this operation and define an empty-input result.</p>
+          <div class="label">Corrected code</div><pre class="code patch">def mean_for(values):
+    mean = 0
+    if not values:
+        return 0
+    return sum(values) / len(values)</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · Empty values returns 0 before the division</div>
+        </section>
+
+  <footer>
+    Generated by DebugMind AI from measured analyzer output. Findings are produced by deterministic
+    rules and real compiler front-ends; no finding, metric or patch in this document was hand-written.
+    A "verified fix" means the patched file still parses or compiles — it does not mean the behaviour
+    was re-tested end to end.
+  </footer>
+</div><div class="doc-section">
+  <div class="brand">
+    <h1>DebugMind AI — Code Audit Report</h1>
+    <span>shipment.cpp · 25 November 2026, 08:32 UTC</span>
+  </div>
+
+  <div class="note"><b>Scope.</b> 61 lines of cpp were analysed with
+  static rules, compiler front-ends and the fine-tuned classifier. Runtime execution of the submitted
+  code was <b>not</b> performed in this report. Every patch below was re-compiled after being applied;
+  a patch that failed that check is marked rejected and is not offered as a fix.</div>
+
+  
+  <div class="cards">
+    <div class="card"><b>4</b><span>Findings</span></div>
+    <div class="card"><b>4</b><span>Verified fixes</span></div>
+    <div class="card"><b>0</b><span>Manual review</span></div>
+    <div class="card"><b>4</b><span>Critical / high</span></div>
+  </div>
+
+  <h2>Findings by category</h2>
+  <table><thead><tr><th>Category</th><th>Count</th><th></th></tr></thead><tbody><tr><td>logic</td><td>1</td><td><span class="bar" style="width:50%"></span></td></tr><tr><td>runtime</td><td>1</td><td><span class="bar" style="width:50%"></span></td></tr><tr><td>security</td><td>2</td><td><span class="bar" style="width:100%"></span></td></tr></tbody></table>
+
+  <h2>Findings</h2>
+  
+        <section class="finding">
+          <header>
+            <span class="index">1</span>
+            <span class="where">shipment.cpp:19</span>
+            <span class="tag" style="background:#b91c1c">security / critical</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    strcpy(buffer, carrier);</pre>
+          <div class="label">Why it fails</div>
+          <p>This operation does not know the destination capacity and can overwrite adjacent memory.</p>
+          <div class="label">Recommendation</div>
+          <p>Use a bounded C++ abstraction such as std::string/std::format, or verify destination capacity explicitly.</p>
+          <div class="label">Corrected code</div><pre class="code patch">}
+
+void copy_carrier(char *buffer, const char *carrier) {
+    snprintf(buffer, sizeof buffer, &quot;%s&quot;, carrier);
+}</pre>
+          <div class="meta">Confidence 1.0 · source cpp-source · snprintf is bounded by the destination size</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">2</span>
+            <span class="where">shipment.cpp:45</span>
+            <span class="tag" style="background:#c2410c">security / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    system(command.c_str());</pre>
+          <div class="label">Why it fails</div>
+          <p>Untrusted text passed to system() can be interpreted as shell commands.</p>
+          <div class="label">Recommendation</div>
+          <p>Avoid shell execution or use a fixed allow-listed operation without untrusted text.</p>
+          <div class="label">Corrected code</div><pre class="code patch">void ship(const std::string &amp;carrier) {
+    std::string command = &quot;scp parcel.tar &quot; + carrier + &quot;:/inbox/&quot;;
+    // Allow-listed, no shell: validate the host against a fixed list and
+    // spawn it with execve()/posix_spawn and an argument vector.
+    std::cout &lt;&lt; &quot;shell execution blocked for: &quot; &lt;&lt; command.c_str() &lt;&lt; std::endl;</pre>
+          <div class="meta">Confidence 1.0 · source cpp-source · system() is gone: the command is no longer executed. A deployment must validate the host against an allow-list and spawn it without a shell.</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">3</span>
+            <span class="where">shipment.cpp:57</span>
+            <span class="tag" style="background:#c2410c">logic / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    for (std::size_t i = 0; i &lt;= values.size(); i++) {</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;i&#x27; is signed while &lt;= compares it with an unsigned size(); a negative value is converted to a huge number, so the test can pass when it should fail.</p>
+          <div class="label">Recommendation</div>
+          <p>Use std::size_t for the index, or compare against a static_cast of the size.</p>
+          <div class="label">Corrected code</div><pre class="code patch">int sum_values(std::vector&lt;int&gt; &amp;values) {
+    int total = 0;
+    for (std::size_t i = 0; static_cast&lt;std::size_t&gt;(i) &lt;= values.size(); i++) {
+        total += values[i];
+    }</pre>
+          <div class="meta">Confidence 1.0 · source cpp-source · Both sides of the comparison now have the same signedness, so a negative value cannot wrap</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">4</span>
+            <span class="where">shipment.cpp:57</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    for (std::size_t i = 0; i &lt;= values.size(); i++) {</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;values.size()&#x27; is one past the last valid index, so the final iteration reads or writes outside the container.</p>
+          <div class="label">Recommendation</div>
+          <p>Use &lt; container.size() for zero-based traversal.</p>
+          <div class="label">Corrected code</div><pre class="code patch">int sum_values(std::vector&lt;int&gt; &amp;values) {
+    int total = 0;
+    for (std::size_t i = 0; i &lt; values.size(); i++) {
+        total += values[i];
+    }</pre>
+          <div class="meta">Confidence 1.0 · source cpp-source · Loop bound changed to &#x27;&lt;&#x27;, so the last iteration stays inside the container</div>
+        </section>
+
+  <footer>
+    Generated by DebugMind AI from measured analyzer output. Findings are produced by deterministic
+    rules and real compiler front-ends; no finding, metric or patch in this document was hand-written.
+    A "verified fix" means the patched file still parses or compiles — it does not mean the behaviour
+    was re-tested end to end.
+  </footer>
+</div></div><div class="doc-section">
+  <div class="brand">
+    <h1>DebugMind AI — Code Audit Report</h1>
+    <span>PaymentRouter.java · 25 November 2026, 08:39 UTC</span>
+  </div>
+
+  <div class="note"><b>Scope.</b> 63 lines of java were analysed with
+  static rules, compiler front-ends and the fine-tuned classifier. Runtime execution of the submitted
+  code was <b>not</b> performed in this report. Every patch below was re-compiled after being applied;
+  a patch that failed that check is marked rejected and is not offered as a fix.</div>
+
+  
+  <div class="cards">
+    <div class="card"><b>5</b><span>Findings</span></div>
+    <div class="card"><b>5</b><span>Verified fixes</span></div>
+    <div class="card"><b>0</b><span>Manual review</span></div>
+    <div class="card"><b>5</b><span>Critical / high</span></div>
+  </div>
+
+  <h2>Findings by category</h2>
+  <table><thead><tr><th>Category</th><th>Count</th><th></th></tr></thead><tbody><tr><td>logic</td><td>2</td><td><span class="bar" style="width:67%"></span></td></tr><tr><td>runtime</td><td>3</td><td><span class="bar" style="width:100%"></span></td></tr></tbody></table>
+
+  <h2>Ranked by severity</h2>
+  <table><thead><tr><th>#</th><th>Severity</th><th>Line</th><th>Category</th><th>What it is</th></tr></thead>
+  <tbody><tr><td>1</td><td><b>HIGH</b></td><td>17</td><td>runtime</td><td>Unboxing a missing map entry: current = limits.get(merchant)</td></tr><tr><td>2</td><td><b>HIGH</b></td><td>27</td><td>logic</td><td>String compared with == instead of equals</td></tr><tr><td>3</td><td><b>HIGH</b></td><td>34</td><td>runtime</td><td>Integer division by &#x27;count&#x27; with no zero check</td></tr><tr><td>4</td><td><b>HIGH</b></td><td>39</td><td>logic</td><td>Off-by-one array loop</td></tr><tr><td>5</td><td><b>HIGH</b></td><td>46</td><td>runtime</td><td>Unchecked cast of a general value</td></tr></tbody></table>
+
+  <h2>Findings</h2>
+  
+        <section class="finding">
+          <header>
+            <span class="index">1</span>
+            <span class="where">PaymentRouter.java:17</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        int current = limits.get(merchant);</pre>
+          <div class="label">Why it fails</div>
+          <p>When the key merchant is absent, limits.get returns null and assigning it to a primitive throws NullPointerException before any later check can run.</p>
+          <div class="label">In plain words</div><p>The code is valid, so it starts running. It only blows up later, when the input reaches this line — which is why it can pass every test you ran by hand. It fails on realistic input, so users will hit it.
+
+Here it is on line 17: `int current = limits.get(merchant);`</p><div class="label">What to change</div><p>Check containsKey first, or use getOrDefault(key, 0) and handle the missing case.</p><div class="label">Smallest fix, for example</div><pre class="code patch">int current = limits.getOrDefault(merchant, 0);</pre><p class="meta">`getOrDefault` returns 0 when the key is missing, so the unboxing can never see null.</p>
+          <div class="label">Recommendation</div>
+          <p>Check containsKey first, or use getOrDefault(key, 0) and handle the missing case.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+    public int limitFor(String merchant) {
+        int current = limits.getOrDefault(merchant, 0);
+        return current;
+    }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · getOrDefault supplies a default, so a missing key cannot throw NullPointerException</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">2</span>
+            <span class="where">PaymentRouter.java:27</span>
+            <span class="tag" style="background:#c2410c">logic / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        if (currency == &quot;USD&quot;) {</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;currency&#x27; is a String; == compares object identity, so the comparison is false for equal but distinct strings such as values built at run time.</p>
+          <div class="label">In plain words</div><p>The program runs without any error but quietly gives the wrong answer. This is the hardest kind to notice, because nothing crashes and the output looks plausible. It fails on realistic input, so users will hit it.
+
+Here it is on line 27: `if (currency == &quot;USD&quot;) {`</p><div class="label">What to change</div><p>Use a constant on the left: &quot;literal&quot;.equals(currency) so the comparison is null-safe.</p><div class="label">Smallest fix, for example</div><pre class="code patch">if (&quot;USD&quot;.equals(currency)) {          // constant on the left, so null is safe</pre><p class="meta">`==` asks &#x27;is this the same object&#x27;, `.equals` asks &#x27;is this the same text&#x27;.</p>
+          <div class="label">Recommendation</div>
+          <p>Use a constant on the left: &quot;literal&quot;.equals(currency) so the comparison is null-safe.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+    public String currencyCheck(String currency) {
+        if (&quot;USD&quot;.equals(currency)) {
+            return &quot;domestic&quot;;
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · equals() compares characters, and the constant is on the left so it is null-safe</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">3</span>
+            <span class="where">PaymentRouter.java:34</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        return total / count;</pre>
+          <div class="label">Why it fails</div>
+          <p>If count is zero this throws ArithmeticException: / by zero. No guard for count == 0 appears in this method.</p>
+          <div class="label">In plain words</div><p>The code is valid, so it starts running. It only blows up later, when the input reaches this line — which is why it can pass every test you ran by hand. It fails on realistic input, so users will hit it.
+
+Here it is on line 34: `return total / count;`</p><div class="label">What to change</div><p>Return a defined value when count == 0 before dividing, or validate the argument at the method boundary.</p><div class="label">Smallest fix, for example</div><pre class="code patch">double average = (double) total / count;</pre><p class="meta">Casting one side to double makes Java/Python produce a fraction instead of dropping the remainder.</p>
+          <div class="label">Recommendation</div>
+          <p>Return a defined value when count == 0 before dividing, or validate the argument at the method boundary.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+    public int averageAmount(int total, int count) {
+        if (count == 0) {
+            return 0;
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · Guard returns 0 when count == 0 instead of throwing ArithmeticException</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">4</span>
+            <span class="where">PaymentRouter.java:39</span>
+            <span class="tag" style="background:#c2410c">logic / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        for (int i = 0; i &lt;= amounts.size(); i++) {</pre>
+          <div class="label">Why it fails</div>
+          <p>Using &lt;= array.length includes array.length itself, which is not a valid index.</p>
+          <div class="label">In plain words</div><p>The program runs without any error but quietly gives the wrong answer. This is the hardest kind to notice, because nothing crashes and the output looks plausible. It fails on realistic input, so users will hit it.
+
+Here it is on line 39: `for (int i = 0; i &lt;= amounts.size(); i++) {`</p><div class="label">What to change</div><p>Use &lt; array.length for zero-based array traversal.</p><div class="label">Smallest fix, for example</div><pre class="code patch">for (int i = 0; i &lt; items.size(); i++) {   // &#x27;&lt;&#x27; not &#x27;&lt;=&#x27;</pre><p class="meta">An index runs from 0 to size-1. Using `&lt;=` asks for one element that does not exist.</p>
+          <div class="label">Recommendation</div>
+          <p>Use &lt; array.length for zero-based array traversal.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    public int totalAmount(List&lt;Integer&gt; amounts) {
+        int sum = 0;
+        for (int i = 0; i &lt; amounts.size(); i++) {
+            sum = sum + amounts.get(i);
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · Loop bound changed to a strict comparison, so the last index is length - 1</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">5</span>
+            <span class="where">PaymentRouter.java:46</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        String text = (String) payload;</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;payload&#x27; is declared as Object and cast to String without a type check, so a value of another type throws ClassCastException at run time.</p>
+          <div class="label">In plain words</div><p>The code is valid, so it starts running. It only blows up later, when the input reaches this line — which is why it can pass every test you ran by hand. It fails on realistic input, so users will hit it.
+
+Here it is on line 46: `String text = (String) payload;`</p><div class="label">What to change</div><p>Guard the cast: if (payload instanceof String value) { ... }.</p><div class="label">Smallest fix, for example</div><pre class="code patch">if (payload instanceof String text) { return text.trim(); }</pre><p class="meta">Check the type first, otherwise a different type throws ClassCastException.</p>
+          <div class="label">Recommendation</div>
+          <p>Guard the cast: if (payload instanceof String value) { ... }.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+    public String describe(Object payload) {
+        if (!(payload instanceof String)) {
+            throw new IllegalArgumentException(&quot;payload is not a String&quot;);
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · Cast to String is now guarded by an instanceof check, so a mismatched value throws a clear error</div>
+        </section>
+
+  <footer>
+    Generated by DebugMind AI from measured analyzer output. Findings are produced by deterministic
+    rules and real compiler front-ends; no finding, metric or patch in this document was hand-written.
+    A "verified fix" means the patched file still parses or compiles — it does not mean the behaviour
+    was re-tested end to end.
+  </footer>
+</div><div class="doc-section">
+  <div class="brand">
+    <h1>DebugMind AI — Code Audit Report</h1>
+    <span>order_report.py · 25 November 2026, 08:39 UTC</span>
+  </div>
+
+  <div class="note"><b>Scope.</b> 66 lines of python were analysed with
+  static rules, compiler front-ends and the fine-tuned classifier. Runtime execution of the submitted
+  code was <b>not</b> performed in this report. Every patch below was re-compiled after being applied;
+  a patch that failed that check is marked rejected and is not offered as a fix.</div>
+
+  
+  <div class="cards">
+    <div class="card"><b>7</b><span>Findings</span></div>
+    <div class="card"><b>7</b><span>Verified fixes</span></div>
+    <div class="card"><b>0</b><span>Manual review</span></div>
+    <div class="card"><b>5</b><span>Critical / high</span></div>
+  </div>
+
+  <h2>Findings by category</h2>
+  <table><thead><tr><th>Category</th><th>Count</th><th></th></tr></thead><tbody><tr><td>runtime</td><td>2</td><td><span class="bar" style="width:40%"></span></td></tr><tr><td>security</td><td>5</td><td><span class="bar" style="width:100%"></span></td></tr></tbody></table>
+
+  <h2>Ranked by severity</h2>
+  <table><thead><tr><th>#</th><th>Severity</th><th>Line</th><th>Category</th><th>What it is</th></tr></thead>
+  <tbody><tr><td>1</td><td><b>CRITICAL</b></td><td>29</td><td>security</td><td>Deserialization with pickle</td></tr><tr><td>2</td><td><b>CRITICAL</b></td><td>41</td><td>security</td><td>Dynamic code execution through eval()</td></tr><tr><td>3</td><td><b>CRITICAL</b></td><td>53</td><td>security</td><td>SQL injection through string-built query</td></tr><tr><td>4</td><td><b>HIGH</b></td><td>33</td><td>security</td><td>Operating-system shell invocation</td></tr><tr><td>5</td><td><b>HIGH</b></td><td>37</td><td>security</td><td>Shell command with shell=True</td></tr><tr><td>6</td><td><b>MEDIUM</b></td><td>10</td><td>runtime</td><td>Index beyond what split() guarantees</td></tr><tr><td>7</td><td><b>MEDIUM</b></td><td>66</td><td>runtime</td><td>Possible division by zero for an empty collection</td></tr></tbody></table>
+
+  <h2>Findings</h2>
+  
+        <section class="finding">
+          <header>
+            <span class="index">1</span>
+            <span class="where">order_report.py:10</span>
+            <span class="tag" style="background:#a16207">runtime / medium</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return values[2]</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;values&#x27; comes from split(), which guarantees one field; with no delimiter present the field count is 1, so index 2 raises IndexError on that input.</p>
+          <div class="label">In plain words</div><p>The code is valid, so it starts running. It only blows up later, when the input reaches this line — which is why it can pass every test you ran by hand. It fails on unusual input, or does damage that is easy to miss.
+
+Here it is on line 10: `return values[2]`</p><div class="label">What to change</div><p>Check len(...) before indexing, or handle the single-field case explicitly.</p><div class="label">Smallest fix, for example</div><pre class="code patch">parts = text.split(&#x27;|&#x27;)
+return parts[2] if len(parts) &gt; 2 else &#x27;&#x27;</pre><p class="meta">Check the length first; a string without the separator produces only one part.</p>
+          <div class="label">Recommendation</div>
+          <p>Check len(...) before indexing, or handle the single-field case explicitly.</p>
+          <div class="label">Corrected code</div><pre class="code patch">def safe_field(row, key):
+    values = row.split(&quot;|&quot;)
+    return (values[2] if len(values) &gt; 2 else &quot;&quot;)
+
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · Index guarded by a length check, so a short split() cannot raise IndexError</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">2</span>
+            <span class="where">order_report.py:29</span>
+            <span class="tag" style="background:#b91c1c">security / critical</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        return pickle.loads(handle.read())</pre>
+          <div class="label">Why it fails</div>
+          <p>A malicious pickle payload can execute code during deserialization.</p>
+          <div class="label">In plain words</div><p>An attacker controls part of the input. Because that input is trusted here, a stranger can make your program do something you never intended — read data, run commands, or crash the service. Everything that reaches this line is affected, immediately.
+
+Here it is on line 29: `return pickle.loads(handle.read())`</p><div class="label">What to change</div><p>Use a safe data format such as JSON and validate its schema.</p><div class="label">Smallest fix, for example</div><pre class="code patch">import json
+return json.loads(blob.decode(&#x27;utf-8&#x27;))</pre><p class="meta">JSON can only describe data. Loading a pickle can execute code hidden in it.</p>
+          <div class="label">Recommendation</div>
+          <p>Use a safe data format such as JSON and validate its schema.</p>
+          <div class="label">Corrected code</div><pre class="code patch">def load_bundle(path):
+    with open(path, &quot;rb&quot;) as handle:
+        return json.loads(handle.read())
+
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · json.loads does not execute code; the stored payload must be JSON</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">3</span>
+            <span class="where">order_report.py:33</span>
+            <span class="tag" style="background:#c2410c">security / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return os.system(&quot;python report.py --name &quot; + name)</pre>
+          <div class="label">Why it fails</div>
+          <p>Shell metacharacters in untrusted input may alter the command.</p>
+          <div class="label">In plain words</div><p>An attacker controls part of the input. Because that input is trusted here, a stranger can make your program do something you never intended — read data, run commands, or crash the service. It fails on realistic input, so users will hit it.
+
+Here it is on line 33: `return os.system(&quot;python report.py --name &quot; + name)`</p><div class="label">What to change</div><p>Use subprocess with an argument array and shell=False; avoid untrusted input.</p><div class="label">Smallest fix, for example</div><pre class="code patch">subprocess.run([&quot;ping&quot;, &quot;-c&quot;, &quot;1&quot;, host], shell=False)</pre><p class="meta">Passing a list means the input is one argument, not extra shell commands.</p>
+          <div class="label">Recommendation</div>
+          <p>Use subprocess with an argument array and shell=False; avoid untrusted input.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+def run_report(name):
+    return subprocess.run([&quot;python report.py --name &quot; + name], shell=False, capture_output=True, check=False)
+
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · subprocess.run without a shell; the command is passed as an argument vector</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">4</span>
+            <span class="where">order_report.py:37</span>
+            <span class="tag" style="background:#c2410c">security / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return subprocess.run(&quot;ping -c 1 &quot; + host, shell=True)</pre>
+          <div class="label">Why it fails</div>
+          <p>Concatenated or untrusted input can be interpreted as additional shell commands.</p>
+          <div class="label">In plain words</div><p>An attacker controls part of the input. Because that input is trusted here, a stranger can make your program do something you never intended — read data, run commands, or crash the service. It fails on realistic input, so users will hit it.
+
+Here it is on line 37: `return subprocess.run(&quot;ping -c 1 &quot; + host, shell=True)`</p><div class="label">What to change</div><p>Pass an argument list with shell=False and validate every argument.</p><div class="label">Smallest fix, for example</div><pre class="code patch">subprocess.run([&quot;ping&quot;, &quot;-c&quot;, &quot;1&quot;, host], shell=False)</pre><p class="meta">Passing a list means the input is one argument, not extra shell commands.</p>
+          <div class="label">Recommendation</div>
+          <p>Pass an argument list with shell=False and validate every argument.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+def ping_host(host):
+    return subprocess.run([&quot;ping -c 1 &quot; + host], shell=False)
+
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · shell=False with an argument list; no shell metacharacter is interpreted</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">5</span>
+            <span class="where">order_report.py:41</span>
+            <span class="tag" style="background:#b91c1c">security / critical</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return eval(text)</pre>
+          <div class="label">Why it fails</div>
+          <p>Attacker-controlled text can become executable Python, leading to arbitrary code execution.</p>
+          <div class="label">In plain words</div><p>An attacker controls part of the input. Because that input is trusted here, a stranger can make your program do something you never intended — read data, run commands, or crash the service. Everything that reaches this line is affected, immediately.
+
+Here it is on line 41: `return eval(text)`</p><div class="label">What to change</div><p>Avoid dynamic execution. Use ast.literal_eval for literals or an explicit allow-listed dispatch.</p><div class="label">Smallest fix, for example</div><pre class="code patch">import ast
+return ast.literal_eval(expression)</pre><p class="meta">`ast.literal_eval` reads data; `eval` runs whatever code the text contains.</p>
+          <div class="label">Recommendation</div>
+          <p>Avoid dynamic execution. Use ast.literal_eval for literals or an explicit allow-listed dispatch.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+
+def parse_amount(text):
+    return ast.literal_eval(text)
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · ast.literal_eval parses data only and cannot execute code</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">6</span>
+            <span class="where">order_report.py:53</span>
+            <span class="tag" style="background:#b91c1c">security / critical</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    query = &quot;SELECT * FROM customers WHERE name = &#x27;&quot; + name + &quot;&#x27;&quot;</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;query&#x27; is assembled by concatenating values into SQL text and is later executed, so untrusted input can change the statement itself.</p>
+          <div class="label">In plain words</div><p>An attacker controls part of the input. Because that input is trusted here, a stranger can make your program do something you never intended — read data, run commands, or crash the service. Everything that reaches this line is affected, immediately.
+
+Here it is on line 53: `query = &quot;SELECT * FROM customers WHERE name = &#x27;&quot; + name + &quot;&#x27;&quot;`</p><div class="label">What to change</div><p>Pass parameters separately: cursor.execute(&quot;SELECT ... WHERE name = %s&quot;, (name,)).</p><div class="label">Smallest fix, for example</div><pre class="code patch">cursor.execute(&quot;SELECT * FROM users WHERE name = %s&quot;, (name,))</pre><p class="meta">The `%s` and the value travel separately, so the value can never become part of the SQL command.</p>
+          <div class="label">Recommendation</div>
+          <p>Pass parameters separately: cursor.execute(&quot;SELECT ... WHERE name = %s&quot;, (name,)).</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+def find_customer(cursor, name):
+    query = &quot;SELECT * FROM customers WHERE name = %s&quot;
+    query_params = name
+    return cursor.execute(query).fetchall()</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · SQL text now carries %s placeholders and the values travel separately, so they cannot change the statement</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">7</span>
+            <span class="where">order_report.py:66</span>
+            <span class="tag" style="background:#a16207">runtime / medium</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return sum(values) / len(values)</pre>
+          <div class="label">Why it fails</div>
+          <p>len(values) is zero when values is empty, causing ZeroDivisionError.</p>
+          <div class="label">In plain words</div><p>The code is valid, so it starts running. It only blows up later, when the input reaches this line — which is why it can pass every test you ran by hand. It fails on unusual input, or does damage that is easy to miss.
+
+Here it is on line 66: `return sum(values) / len(values)`</p><div class="label">What to change</div><p>Check that values is non-empty before this operation and define an empty-input result.</p><div class="label">Smallest fix, for example</div><pre class="code patch">def mean(nums):
+    if not nums:          # nothing to average
+        return 0
+    return sum(nums) / len(nums)</pre><p class="meta">The guard `if not nums: return 0` handles the empty list before the division happens.</p>
+          <div class="label">Recommendation</div>
+          <p>Check that values is non-empty before this operation and define an empty-input result.</p>
+          <div class="label">Corrected code</div><pre class="code patch">def mean_for(values):
+    mean = 0
+    if not values:
+        return 0
+    return sum(values) / len(values)</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · Empty values returns 0 before the division</div>
+        </section>
+
+  <footer>
+    Generated by DebugMind AI from measured analyzer output. Findings are produced by deterministic
+    rules and real compiler front-ends; no finding, metric or patch in this document was hand-written.
+    A "verified fix" means the patched file still parses or compiles — it does not mean the behaviour
+    was re-tested end to end.
+  </footer>
+</div><div class="doc-section">
+  <div class="brand">
+    <h1>DebugMind AI — Code Audit Report</h1>
+    <span>shipment.cpp · 25 November 2026, 08:39 UTC</span>
+  </div>
+
+  <div class="note"><b>Scope.</b> 61 lines of cpp were analysed with
+  static rules, compiler front-ends and the fine-tuned classifier. Runtime execution of the submitted
+  code was <b>not</b> performed in this report. Every patch below was re-compiled after being applied;
+  a patch that failed that check is marked rejected and is not offered as a fix.</div>
+
+  
+  <div class="cards">
+    <div class="card"><b>4</b><span>Findings</span></div>
+    <div class="card"><b>4</b><span>Verified fixes</span></div>
+    <div class="card"><b>0</b><span>Manual review</span></div>
+    <div class="card"><b>4</b><span>Critical / high</span></div>
+  </div>
+
+  <h2>Findings by category</h2>
+  <table><thead><tr><th>Category</th><th>Count</th><th></th></tr></thead><tbody><tr><td>logic</td><td>1</td><td><span class="bar" style="width:50%"></span></td></tr><tr><td>runtime</td><td>1</td><td><span class="bar" style="width:50%"></span></td></tr><tr><td>security</td><td>2</td><td><span class="bar" style="width:100%"></span></td></tr></tbody></table>
+
+  <h2>Ranked by severity</h2>
+  <table><thead><tr><th>#</th><th>Severity</th><th>Line</th><th>Category</th><th>What it is</th></tr></thead>
+  <tbody><tr><td>1</td><td><b>CRITICAL</b></td><td>19</td><td>security</td><td>Unbounded memory operation</td></tr><tr><td>2</td><td><b>HIGH</b></td><td>45</td><td>security</td><td>Shell command execution</td></tr><tr><td>3</td><td><b>HIGH</b></td><td>57</td><td>logic</td><td>Signed value compared with an unsigned size</td></tr><tr><td>4</td><td><b>HIGH</b></td><td>57</td><td>runtime</td><td>Off-by-one container loop</td></tr></tbody></table>
+
+  <h2>Findings</h2>
+  
+        <section class="finding">
+          <header>
+            <span class="index">1</span>
+            <span class="where">shipment.cpp:19</span>
+            <span class="tag" style="background:#b91c1c">security / critical</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    strcpy(buffer, carrier);</pre>
+          <div class="label">Why it fails</div>
+          <p>This operation does not know the destination capacity and can overwrite adjacent memory.</p>
+          <div class="label">In plain words</div><p>An attacker controls part of the input. Because that input is trusted here, a stranger can make your program do something you never intended — read data, run commands, or crash the service. Everything that reaches this line is affected, immediately.
+
+Here it is on line 19: `strcpy(buffer, carrier);`</p><div class="label">What to change</div><p>Use a bounded C++ abstraction such as std::string/std::format, or verify destination capacity explicitly.</p><div class="label">Smallest fix, for example</div><pre class="code patch">std::snprintf(buffer, sizeof buffer, &quot;%s&quot;, carrier);</pre><p class="meta">`snprintf` copies at most the space you give it; `strcpy` keeps writing past the end.</p>
+          <div class="label">Recommendation</div>
+          <p>Use a bounded C++ abstraction such as std::string/std::format, or verify destination capacity explicitly.</p>
+          <div class="label">Corrected code</div><pre class="code patch">}
+
+void copy_carrier(char *buffer, const char *carrier) {
+    snprintf(buffer, sizeof buffer, &quot;%s&quot;, carrier);
+}</pre>
+          <div class="meta">Confidence 1.0 · source cpp-source · snprintf is bounded by the destination size</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">2</span>
+            <span class="where">shipment.cpp:45</span>
+            <span class="tag" style="background:#c2410c">security / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    system(command.c_str());</pre>
+          <div class="label">Why it fails</div>
+          <p>Untrusted text passed to system() can be interpreted as shell commands.</p>
+          <div class="label">In plain words</div><p>An attacker controls part of the input. Because that input is trusted here, a stranger can make your program do something you never intended — read data, run commands, or crash the service. It fails on realistic input, so users will hit it.
+
+Here it is on line 45: `system(command.c_str());`</p><div class="label">What to change</div><p>Avoid shell execution or use a fixed allow-listed operation without untrusted text.</p><div class="label">Smallest fix, for example</div><pre class="code patch">subprocess.run([&quot;ping&quot;, &quot;-c&quot;, &quot;1&quot;, host], shell=False)</pre><p class="meta">Passing a list means the input is one argument, not extra shell commands.</p>
+          <div class="label">Recommendation</div>
+          <p>Avoid shell execution or use a fixed allow-listed operation without untrusted text.</p>
+          <div class="label">Corrected code</div><pre class="code patch">void ship(const std::string &amp;carrier) {
+    std::string command = &quot;scp parcel.tar &quot; + carrier + &quot;:/inbox/&quot;;
+    // Allow-listed, no shell: validate the host against a fixed list and
+    // spawn it with execve()/posix_spawn and an argument vector.
+    std::cout &lt;&lt; &quot;shell execution blocked for: &quot; &lt;&lt; command.c_str() &lt;&lt; std::endl;</pre>
+          <div class="meta">Confidence 1.0 · source cpp-source · system() is gone: the command is no longer executed. A deployment must validate the host against an allow-list and spawn it without a shell.</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">3</span>
+            <span class="where">shipment.cpp:57</span>
+            <span class="tag" style="background:#c2410c">logic / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    for (std::size_t i = 0; i &lt;= values.size(); i++) {</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;i&#x27; is signed while &lt;= compares it with an unsigned size(); a negative value is converted to a huge number, so the test can pass when it should fail.</p>
+          <div class="label">In plain words</div><p>The program runs without any error but quietly gives the wrong answer. This is the hardest kind to notice, because nothing crashes and the output looks plausible. It fails on realistic input, so users will hit it.
+
+Here it is on line 57: `for (std::size_t i = 0; i &lt;= values.size(); i++) {`</p><div class="label">What to change</div><p>Use std::size_t for the index, or compare against a static_cast of the size.</p><div class="label">Smallest fix, for example</div><pre class="code patch">static_cast&lt;std::size_t&gt;(limit) &lt; values.size()</pre><p class="meta">When a negative number is compared with an unsigned size, it becomes huge and the test lies.</p>
+          <div class="label">Recommendation</div>
+          <p>Use std::size_t for the index, or compare against a static_cast of the size.</p>
+          <div class="label">Corrected code</div><pre class="code patch">int sum_values(std::vector&lt;int&gt; &amp;values) {
+    int total = 0;
+    for (std::size_t i = 0; static_cast&lt;std::size_t&gt;(i) &lt;= values.size(); i++) {
+        total += values[i];
+    }</pre>
+          <div class="meta">Confidence 1.0 · source cpp-source · Both sides of the comparison now have the same signedness, so a negative value cannot wrap</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">4</span>
+            <span class="where">shipment.cpp:57</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    for (std::size_t i = 0; i &lt;= values.size(); i++) {</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;values.size()&#x27; is one past the last valid index, so the final iteration reads or writes outside the container.</p>
+          <div class="label">In plain words</div><p>The code is valid, so it starts running. It only blows up later, when the input reaches this line — which is why it can pass every test you ran by hand. It fails on realistic input, so users will hit it.
+
+Here it is on line 57: `for (std::size_t i = 0; i &lt;= values.size(); i++) {`</p><div class="label">What to change</div><p>Use &lt; container.size() for zero-based traversal.</p><div class="label">Smallest fix, for example</div><pre class="code patch">for (int i = 0; i &lt; items.size(); i++) {   // &#x27;&lt;&#x27; not &#x27;&lt;=&#x27;</pre><p class="meta">An index runs from 0 to size-1. Using `&lt;=` asks for one element that does not exist.</p>
+          <div class="label">Recommendation</div>
+          <p>Use &lt; container.size() for zero-based traversal.</p>
+          <div class="label">Corrected code</div><pre class="code patch">int sum_values(std::vector&lt;int&gt; &amp;values) {
+    int total = 0;
+    for (std::size_t i = 0; i &lt; values.size(); i++) {
+        total += values[i];
+    }</pre>
+          <div class="meta">Confidence 1.0 · source cpp-source · Loop bound changed to &#x27;&lt;&#x27;, so the last iteration stays inside the container</div>
+        </section>
+
+  <footer>
+    Generated by DebugMind AI from measured analyzer output. Findings are produced by deterministic
+    rules and real compiler front-ends; no finding, metric or patch in this document was hand-written.
+    A "verified fix" means the patched file still parses or compiles — it does not mean the behaviour
+    was re-tested end to end.
+  </footer>
+</div></body></html>

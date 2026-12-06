@@ -1,0 +1,211 @@
+{
+  "records": 268,
+  "accuracy": 0.6306,
+  "precision_macro": 0.5825,
+  "recall_macro": 0.5755,
+  "f1_macro": 0.4861,
+  "precision_weighted": 0.7425,
+  "recall_weighted": 0.6306,
+  "f1_weighted": 0.595,
+  "cohens_kappa": 0.5254,
+  "per_class": {
+    "syntax": {
+      "precision": 1.0,
+      "recall": 0.1905,
+      "f1": 0.32,
+      "support": 63,
+      "true_positives": 12,
+      "false_positives": 0
+    },
+    "runtime": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 23,
+      "true_positives": 0,
+      "false_positives": 0
+    },
+    "logic": {
+      "precision": 0.9277,
+      "recall": 0.7778,
+      "f1": 0.8462,
+      "support": 99,
+      "true_positives": 77,
+      "false_positives": 6
+    },
+    "security": {
+      "precision": 0.6849,
+      "recall": 1.0,
+      "f1": 0.813,
+      "support": 50,
+      "true_positives": 50,
+      "false_positives": 23
+    },
+    "no_error": {
+      "precision": 0.3,
+      "recall": 0.9091,
+      "f1": 0.4511,
+      "support": 33,
+      "true_positives": 30,
+      "false_positives": 70
+    }
+  },
+  "clean_specificity": 0.9091,
+  "clean_false_positive_rate": 0.0909,
+  "defect_recall": 0.7021,
+  "majority_class_baseline": {
+    "label": "logic",
+    "accuracy": 0.3694
+  },
+  "confusion_matrix": {
+    "syntax": {
+      "syntax": 12,
+      "runtime": 0,
+      "logic": 3,
+      "security": 0,
+      "no_error": 48
+    },
+    "runtime": {
+      "syntax": 0,
+      "runtime": 0,
+      "logic": 0,
+      "security": 23,
+      "no_error": 0
+    },
+    "logic": {
+      "syntax": 0,
+      "runtime": 0,
+      "logic": 77,
+      "security": 0,
+      "no_error": 22
+    },
+    "security": {
+      "syntax": 0,
+      "runtime": 0,
+      "logic": 0,
+      "security": 50,
+      "no_error": 0
+    },
+    "no_error": {
+      "syntax": 0,
+      "runtime": 0,
+      "logic": 3,
+      "security": 0,
+      "no_error": 30
+    }
+  },
+  "confusion_matrix_percent": {
+    "syntax": {
+      "syntax": 19.0,
+      "runtime": 0.0,
+      "logic": 4.8,
+      "security": 0.0,
+      "no_error": 76.2
+    },
+    "runtime": {
+      "syntax": 0.0,
+      "runtime": 0.0,
+      "logic": 0.0,
+      "security": 100.0,
+      "no_error": 0.0
+    },
+    "logic": {
+      "syntax": 0.0,
+      "runtime": 0.0,
+      "logic": 77.8,
+      "security": 0.0,
+      "no_error": 22.2
+    },
+    "security": {
+      "syntax": 0.0,
+      "runtime": 0.0,
+      "logic": 0.0,
+      "security": 100.0,
+      "no_error": 0.0
+    },
+    "no_error": {
+      "syntax": 0.0,
+      "runtime": 0.0,
+      "logic": 9.1,
+      "security": 0.0,
+      "no_error": 90.9
+    }
+  },
+  "classes_present": [
+    "syntax",
+    "runtime",
+    "logic",
+    "security",
+    "no_error"
+  ],
+  "split": "test",
+  "data_dir": "ml/data/processed/corpus_v7/classification",
+  "adapter": "ml/checkpoints/codebert-v7/adapter",
+  "base_model": "microsoft/codebert-base",
+  "by_dataset": {
+    "unknown": {
+      "records": 268,
+      "accuracy": 0.6306,
+      "clean_specificity": 0.9091
+    }
+  },
+  "by_language": {
+    "java": {
+      "records": 118,
+      "accuracy": 0.7119,
+      "clean_specificity": 0.9091
+    },
+    "cpp": {
+      "records": 79,
+      "accuracy": 0.481,
+      "clean_specificity": null
+    },
+    "python": {
+      "records": 71,
+      "accuracy": 0.662,
+      "clean_specificity": null
+    }
+  },
+  "by_label_source": {
+    "generated-logic-verified": {
+      "records": 99,
+      "accuracy": 0.7778,
+      "clean_specificity": null
+    },
+    "generated-syntax-verified": {
+      "records": 63,
+      "accuracy": 0.1905,
+      "clean_specificity": null
+    },
+    "generated-security-verified": {
+      "records": 50,
+      "accuracy": 1.0,
+      "clean_specificity": null
+    },
+    "generated-clean-verified": {
+      "records": 33,
+      "accuracy": 0.9091,
+      "clean_specificity": 0.9091
+    },
+    "generated-runtime-verified": {
+      "records": 23,
+      "accuracy": 0.0,
+      "clean_specificity": null
+    }
+  },
+  "decision": {
+    "target_class": "no_error",
+    "bias": 0.0,
+    "biases": {
+      "syntax": 1.75,
+      "no_error": 1.25
+    },
+    "objective": "macro_f1",
+    "tuned_on": "validation",
+    "rows_used": 283,
+    "validation_macro_f1": 0.7166,
+    "validation_balanced_accuracy": 0.7759,
+    "validation_clean_recall": 0.9492,
+    "note": "A single additive bias on the no_error logit, chosen on the validation split. It makes a false 'defect' claim less likely; it cannot invent signal."
+  }
+}

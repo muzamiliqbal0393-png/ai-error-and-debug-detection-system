@@ -1,0 +1,104 @@
+{
+  "version": "1.1",
+  "labels": [
+    "no_error",
+    "security"
+  ],
+  "languages": [
+    "python",
+    "java",
+    "cpp"
+  ],
+  "scope": "Three-language (Python, Java, C++) security vulnerability vs safe code classifier.",
+  "training_counts": {
+    "cpp/no_error": 90,
+    "cpp/security": 90,
+    "java/no_error": 90,
+    "java/security": 90,
+    "python/no_error": 90,
+    "python/security": 90
+  },
+  "metrics": {
+    "heldout_split": {
+      "records": 203,
+      "accuracy": 0.9163,
+      "precision_security": 0.9136,
+      "recall_security": 0.881,
+      "f1_security": 0.897,
+      "confusion": {
+        "tp": 74,
+        "tn": 112,
+        "fp": 7,
+        "fn": 10
+      },
+      "by_language": {
+        "python": {
+          "records": 10,
+          "accuracy": 0.9
+        },
+        "java": {
+          "records": 33,
+          "accuracy": 0.697
+        },
+        "cpp": {
+          "records": 160,
+          "accuracy": 0.9625
+        }
+      }
+    },
+    "unseen_probes_before_merge": {
+      "records": 25,
+      "accuracy": 0.8,
+      "precision_security": 0.875,
+      "recall_security": 0.6364,
+      "f1_security": 0.7368,
+      "confusion": {
+        "tp": 7,
+        "tn": 13,
+        "fp": 1,
+        "fn": 4
+      },
+      "by_language": {
+        "python": {
+          "records": 12,
+          "accuracy": 0.9167
+        },
+        "java": {
+          "records": 7,
+          "accuracy": 0.5714
+        },
+        "cpp": {
+          "records": 6,
+          "accuracy": 0.8333
+        }
+      }
+    },
+    "unseen_probes_final": {
+      "records": 25,
+      "accuracy": 0.92,
+      "precision_security": 0.9091,
+      "recall_security": 0.9091,
+      "f1_security": 0.9091,
+      "confusion": {
+        "tp": 10,
+        "tn": 13,
+        "fp": 1,
+        "fn": 1
+      },
+      "by_language": {
+        "python": {
+          "records": 12,
+          "accuracy": 1.0
+        },
+        "java": {
+          "records": 7,
+          "accuracy": 0.8571
+        },
+        "cpp": {
+          "records": 6,
+          "accuracy": 0.8333
+        }
+      }
+    }
+  }
+}

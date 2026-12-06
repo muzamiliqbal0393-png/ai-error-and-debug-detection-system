@@ -1,0 +1,29 @@
+# Overlay that enables real SpotBugs isolation.
+#
+# The backend container talks to the host Docker daemon (mounted socket) so the
+# SpotBugs worker can start a *throwaway* container per analysis. That throwaway
+# container has no network, a memory cap, a CPU cap and a pid cap — which is what
+# "never execute user code on the backend host" actually requires.
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.spotbugs.yml up -d
+#
+# Security note: mounting /var/run/docker.sock gives the backend container control of
+# the Docker daemon, which is effectively host root. Only use this overlay on a machine
+# you control; for a shared deployment use a dedicated sandbox service (gVisor, Firecracker
+# or a remote runner) instead.
+services:
+  backend:
+    environment:
+      DEBUG_SPOTBUGS_MODE: docker
+      # Built locally from the official release: ghcr.io/spotbugs/spotbugs answers "denied"
+      # for anonymous pulls from this environment. Build it with
+      #   docker build -t debugmind/spotbugs:4.8.6 docker/spotbugs
+      DEBUG_SPOTBUGS_COMMAND: debugmind/spotbugs:4.8.6
+      DEBUG_SPOTBUGS_TIMEOUT: "90"
+      DEBUG_SPOTBUGS_XMX: 512m
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    group_add:
+      # Match the docker group gid on the host so the socket is usable.
+      - "${DOCKER_GID:-999}"

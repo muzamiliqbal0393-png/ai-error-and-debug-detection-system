@@ -1,0 +1,7 @@
+{
+  "records": 236,
+  "exact_match": 0.0042,
+  "identity_output_rate": 0.0,
+  "decoding": "num_beams=4, num_return_sequences=4, first non-identity hypothesis",
+  "adapter": "ml/checkpoints/codet5-v3/adapter"
+}

@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-11-25T08:35:09.074263+00:00",
+  "files": [
+    {
+      "file": "CleanControl.java",
+      "language": "java",
+      "findings": 0,
+      "verified_fixes": 0
+    },
+    {
+      "file": "InventoryService.java",
+      "language": "java",
+      "findings": 19,
+      "verified_fixes": 19
+    },
+    {
+      "file": "InventoryServiceSyntaxError.java",
+      "language": "java",
+      "findings": 20,
+      "verified_fixes": 0
+    },
+    {
+      "file": "billing_service.py",
+      "language": "python",
+      "findings": 23,
+      "verified_fixes": 22
+    },
+    {
+      "file": "clean_control.cpp",
+      "language": "cpp",
+      "findings": 0,
+      "verified_fixes": 0
+    },
+    {
+      "file": "clean_control.py",
+      "language": "python",
+      "findings": 0,
+      "verified_fixes": 0
+    },
+    {
+      "file": "warehouse.cpp",
+      "language": "cpp",
+      "findings": 25,
+      "verified_fixes": 17
+    }
+  ],
+  "note": "verified fixes are patches that still compile after being applied"
+}

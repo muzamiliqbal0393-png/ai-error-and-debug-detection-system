@@ -1,0 +1,31 @@
+{
+  "split": "test",
+  "records": 236,
+  "adapter": "ml/checkpoints/codet5-v7/adapter",
+  "base_model": "Salesforce/codet5-small",
+  "exact_match": 0.0424,
+  "normalised_match": 0.0424,
+  "identity_output_rate": 0.7754,
+  "syntax_valid_rate": 0.0127,
+  "different_from_input_rate": 0.2246,
+  "plausible_patch_rate": 0.0,
+  "looks_copied_rate": 0.9534,
+  "degenerate_repetition_rate": 0.0085,
+  "median_edit_distance": 1,
+  "mean_edit_distance": 3.94,
+  "by_language": {
+    "java": {
+      "records": 232,
+      "plausible_patch_rate": 0.0,
+      "identity_rate": 0.7888,
+      "syntax_valid_rate": 0.0129
+    },
+    "python": {
+      "records": 4,
+      "plausible_patch_rate": 0.0,
+      "identity_rate": 0.0,
+      "syntax_valid_rate": 0.0
+    }
+  },
+  "note": "plausible_patch means 'tokens changed, still parses, and at least half of the tokens the real fix introduced are present'. Earlier versions used 'changed and still parses', which a whitespace reformat satisfied. It is NOT proof the bug is fixed: no generated patch is applied automatically, and none of these were verified against the reference behaviour."
+}

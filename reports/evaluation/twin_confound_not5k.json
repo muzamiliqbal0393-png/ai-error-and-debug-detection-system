@@ -1,0 +1,88 @@
+{
+  "purpose": "separate a vulnerability from its own corrected twin: same file, same template, same identifiers, only the defect differs. Nothing but real defect knowledge passes this.",
+  "data_dir": "ml/data/processed/juliet_pairs",
+  "counts": {
+    "train": 266,
+    "validation": 34,
+    "test": 34
+  },
+  "models": {
+    "tfidf": {
+      "meta": {
+        "fit_records": 266
+      },
+      "test": {
+        "records": 34,
+        "accuracy": 0.9412,
+        "precision_security": 0.8947,
+        "recall_security": 1.0,
+        "f1_security": 0.9444,
+        "confusion": {
+          "tp": 17,
+          "tn": 15,
+          "fp": 2,
+          "fn": 0
+        },
+        "majority_baseline": 0.5
+      },
+      "predictions": [
+        "security",
+        "no_error",
+        "security",
+        "no_error",
+        "security",
+        "no_error",
+        "security",
+        "no_error",
+        "security",
+        "no_error",
+        "security",
+        "no_error",
+        "security",
+        "no_error",
+        "security",
+        "no_error",
+        "security",
+        "no_error",
+        "security",
+        "security",
+        "security",
+        "no_error",
+        "security",
+        "no_error",
+        "security",
+        "no_error",
+        "security",
+        "no_error",
+        "security",
+        "no_error",
+        "security",
+        "security",
+        "security",
+        "no_error"
+      ]
+    },
+    "static": {
+      "meta": {
+        "security_rule_fired": 0
+      },
+      "test": {
+        "records": 34,
+        "accuracy": 0.0,
+        "precision_security": 0.0,
+        "recall_security": 0.0,
+        "f1_security": 0.0,
+        "confusion": {
+          "tp": 0,
+          "tn": 0,
+          "fp": 0,
+          "fn": 1
+        },
+        "majority_baseline": 0.5
+      },
+      "predictions": [
+        "no_error"
+      ]
+    }
+  }
+}

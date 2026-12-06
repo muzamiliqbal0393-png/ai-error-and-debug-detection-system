@@ -1,0 +1,71 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DEBUG_ENVIRONMENT: production
+      DEBUG_DATABASE_URL: sqlite:////data/debugmind.db
+      DEBUG_CORS_ORIGINS: http://localhost:5173
+      DEBUG_AI_ENABLED: "false"
+      DEBUG_SANDBOX_EXECUTION_ENABLED: "false"
+    volumes:
+      - debugmind-data:/data
+      - debugmind-reports:/app/reports
+      - debugmind-checkpoints:/app/ml/checkpoints
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    expose: ["8000"]
+    restart: unless-stopped
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on: [backend]
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+
+  # Persistent, inference-capable backend. The default `backend` service above keeps the
+  # serverless/limited profile (no ML deps, AI disabled); this profile is the one that can
+  # actually serve the trained checkpoints. Start it with:
+  #   docker compose --profile ml up backend-ml
+  backend-ml:
+    profiles: ["ml"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.ml
+    environment:
+      DEBUG_ENVIRONMENT: production
+      DEBUG_DATABASE_URL: ${DEBUG_DATABASE_URL:-sqlite:////data/debugmind.db}
+      DEBUG_CORS_ORIGINS: ${DEBUG_CORS_ORIGINS:-http://localhost:5173}
+      DEBUG_AI_ENABLED: "true"
+      DEBUG_SANDBOX_EXECUTION_ENABLED: "false"
+      DEBUG_EXECUTION_EVIDENCE_ENABLED: "true"
+      # Secrets stay in the host environment / compose `.env`; nothing is baked into the image.
+      DEBUG_SECRET_KEY: ${DEBUG_SECRET_KEY:?set DEBUG_SECRET_KEY in the environment}
+    ports:
+      - "8001:8000"
+    volumes:
+      - debugmind-data:/data
+      - debugmind-reports:/app/reports
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    mem_limit: 3g
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+
+volumes:
+  debugmind-data:
+  debugmind-reports:
+  debugmind-checkpoints:

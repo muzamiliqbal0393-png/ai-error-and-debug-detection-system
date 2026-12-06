@@ -1,0 +1,19 @@
+{
+  "evaluated_at": "2026-11-24T11:40:28.684527+00:00",
+  "records": 20,
+  "checkpoint": "ml/checkpoints/codet5-v3/adapter",
+  "base_model": "Salesforce/codet5-small",
+  "exact_match": 0.0,
+  "normalised_match": 0.0,
+  "changed_rate": 0.1,
+  "improvement_rate": 0.0,
+  "identity_output_rate": 0.9,
+  "python_syntax_validity": null,
+  "java_compile_success": 0.0,
+  "decode_settings": {
+    "num_beams": 2,
+    "max_new_tokens": 96,
+    "max_input_length": 96
+  },
+  "honest_assessment": "This adapter was trained on a deliberately small subset because the reference machine has 2 vCPU / ~2 GB RAM and no GPU. Generation quality is therefore low; the numbers below are the real measurements and the model must not be presented as a production repair engine."
+}

@@ -1,0 +1,9 @@
+e2e
+test-results
+playwright-report
+playwright.config.js
+.env
+.env.*
+!.env.example
+Dockerfile
+nginx.conf

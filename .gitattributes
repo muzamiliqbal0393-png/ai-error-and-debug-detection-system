@@ -1,0 +1,8 @@
+# Keep a fresh clone honest about line endings on Windows (the project ships a .bat launcher).
+* text=auto
+*.bat text eol=crlf
+*.sh  text eol=lf
+*.safetensors binary
+*.png binary
+*.webp binary
+*.webm binary

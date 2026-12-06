@@ -1,0 +1,47 @@
+{
+  "model_type": "codet5",
+  "pretrained_model": "Salesforce/codet5-small",
+  "fine_tuning_method": "LoRA (r=8, alpha=16) on q,v",
+  "prompt_format": "repair {language}: {code}",
+  "trainable_params": 294912,
+  "total_params": 60787200,
+  "tokenizer_source": "ml/checkpoints/codet5-v7/adapter",
+  "tokenizer_errors": [
+    "Salesforce/codet5-small: TypeError: Input must be a List[Union[str, AddedToken]]"
+  ],
+  "train_records": 63,
+  "epochs": 4,
+  "max_input_length": 256,
+  "max_target_length": 256,
+  "learning_rate": 0.0005,
+  "training_seconds": 9.5,
+  "hardware": {
+    "device": "cpu",
+    "torch": "2.14.1+cu130",
+    "cpu_count": 2
+  },
+  "data_dir": "ml/data/processed/repair_v6_verified",
+  "completed_at": "2026-12-06T04:51:33.496789+00:00",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 5.3639,
+      "seconds": 2.1
+    },
+    {
+      "epoch": 2,
+      "train_loss": 4.2124,
+      "seconds": 1.5
+    },
+    {
+      "epoch": 3,
+      "train_loss": 3.0426,
+      "seconds": 1.5
+    },
+    {
+      "epoch": 4,
+      "train_loss": 2.3658,
+      "seconds": 1.5
+    }
+  ]
+}

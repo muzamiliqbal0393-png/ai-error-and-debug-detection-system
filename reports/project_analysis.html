@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>DebugMind AI — Project Analysis Report</title>
+<style>
+:root{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1c1827;background:#f8f7fc}
+body{margin:0 auto;max-width:1080px;padding:38px 26px 70px;line-height:1.6}
+h1{font-size:30px;letter-spacing:-.03em;margin:0 0 6px}
+h2{font-size:20px;margin:38px 0 14px;letter-spacing:-.02em}
+h3{font-size:16px;margin:6px 0 4px}
+.sub{color:#6a6279;font-size:13px;margin:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 30px}
+.tile{background:#fff;border:1px solid #e6dff0;border-radius:14px;padding:15px 17px;box-shadow:0 6px 22px rgba(47,29,83,.05)}
+.tile span{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#7c7390;font-weight:700}
+.tile strong{display:block;font-size:26px;letter-spacing:-.03em;margin-top:4px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e6dff0;border-radius:12px;overflow:hidden;font-size:12.5px}
+th{text-align:left;background:#f7f4fb;color:#6a6279;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;padding:10px 12px;border-bottom:1px solid #e6dff0}
+td{padding:10px 12px;border-bottom:1px solid #eee9f6;vertical-align:top}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:.04em}
+.sev-critical .pill,.sev-critical .sev{background:#fff0f2;color:#b8344a;border:1px solid #f0c2cb}
+.sev-high .pill,.sev-high .sev{background:#fff4ea;color:#9d4a15;border:1px solid #eccfb4}
+.sev-medium .pill,.sev-medium .sev{background:#fff8e5;color:#7f5206;border:1px solid #e6d3a2}
+.sev-low .pill,.sev-low .sev{background:#ebf8f2;color:#0f6e51;border:1px solid #b5dfce}
+.finding{background:#fff;border:1px solid #e6dff0;border-left:4px solid #b8344a;border-radius:12px;padding:16px 18px;margin:14px 0;box-shadow:0 5px 18px rgba(47,29,83,.04)}
+.finding.sev-high{border-left-color:#d07a2a}.finding.sev-medium{border-left-color:#c9a227}.finding.sev-low{border-left-color:#159b71}
+.finding header{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sev{font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px}
+.cat{font-size:10px;font-weight:700;color:#5c526e;background:#f3eff9;border:1px solid #e2d9ee;padding:2px 8px;border-radius:20px}
+.verify{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:#f3eff9;color:#6a6279;border:1px solid #e2d9ee}
+.verify.ok{background:#ebf8f2;color:#0f6e51;border-color:#b5dfce}
+.loc{font-size:12px;color:#6a6279;margin:2px 0 0}
+.finding h3{flex-basis:100%;margin:6px 0 0}
+.finding p{font-size:13px;margin:8px 0 0}
+.plain{background:#f4f0ff;border:1px solid #ded2f6;border-radius:9px;padding:10px 13px;font-size:12.5px}
+pre{margin:9px 0 0;padding:11px 13px;border-radius:9px;font-size:12px;overflow-x:auto;white-space:pre-wrap}
+pre.bad{background:#fff5f6;border:1px solid #f2ccd2;color:#a63a4b}
+pre.diff{background:#f2fbf7;border:1px solid #bfe4d3;color:#136b52}
+.by{font-size:11px;color:#8a8199;margin-top:10px}
+.ok{color:#0f6e51;font-weight:700}
+.limits{background:#fff8ec;border:1px solid #eadfc2;border-radius:12px;padding:16px 20px}
+.limits li{font-size:13px;margin:7px 0;color:#6b5a33}
+</style></head><body>
+<h1>DebugMind AI — Project Analysis Report</h1>
+<p class="sub">newproject.zip · generated 2026-11-25 10:51 UTC ·
+code never executed (static analysis only)</p>
+
+<div class="grid">
+  <div class="tile"><span>Files analysed</span><strong>3</strong></div>
+  <div class="tile"><span>Findings</span><strong>9</strong></div>
+  <div class="tile"><span>Fixes verified</span><strong>9/9</strong></div>
+  <div class="tile"><span>Critical</span><strong>3</strong></div>
+</div>
+
+<h2>Findings, ranked by severity</h2>
+<table><thead><tr><th>#</th><th>File</th><th>Line</th><th>Severity</th><th>Category</th>
+<th>Finding</th><th>Applied fix</th><th>Verified</th></tr></thead><tbody>
+<tr><td>1</td><td><code>src/buffer_ops.cpp</code></td><td>6</td><td><span class='pill sev-critical'>CRITICAL</span></td><td>security</td><td>Unbounded memory operation</td><td>snprintf is bounded by the destination size</td><td class='ok'>compiles</td></tr>
+<tr><td>2</td><td><code>src/inventory.py</code></td><td>7</td><td><span class='pill sev-critical'>CRITICAL</span></td><td>security</td><td>Deserialization with pickle</td><td>json.loads does not execute code; the stored payload must be JSON</td><td class='ok'>parses</td></tr>
+<tr><td>3</td><td><code>src/inventory.py</code></td><td>22</td><td><span class='pill sev-critical'>CRITICAL</span></td><td>security</td><td>SQL injection through string-built query</td><td>SQL text now carries %s placeholders and the values travel separately, so they cannot change the statement</td><td class='ok'>parses</td></tr>
+<tr><td>4</td><td><code>src/Billing.java</code></td><td>14</td><td><span class='pill sev-high'>HIGH</span></td><td>runtime</td><td>Unchecked cast of a general value</td><td>Cast to String is now guarded by an instanceof check, so a mismatched value throws a clear error</td><td class='ok'>compiles</td></tr>
+<tr><td>5</td><td><code>src/Billing.java</code></td><td>22</td><td><span class='pill sev-high'>HIGH</span></td><td>runtime</td><td>Division by &#x27;values.size()&#x27; with no empty-collection guard</td><td>Guard returns a defined value when values.size() is empty/zero instead of throwing ArithmeticException</td><td class='ok'>compiles</td></tr>
+<tr><td>6</td><td><code>src/buffer_ops.cpp</code></td><td>14</td><td><span class='pill sev-high'>HIGH</span></td><td>runtime</td><td>Division by &#x27;count&#x27; with no zero guard</td><td>returns 0.0 when count == 0 instead of dividing by zero</td><td class='ok'>compiles</td></tr>
+<tr><td>7</td><td><code>src/buffer_ops.cpp</code></td><td>18</td><td><span class='pill sev-high'>HIGH</span></td><td>runtime</td><td>printf &quot;%s&quot; given a std::string &#x27;text&#x27;</td><td>passes .c_str(), so %s receives a real const char* instead of the object&#x27;s bytes</td><td class='ok'>compiles</td></tr>
+<tr><td>8</td><td><code>src/inventory.py</code></td><td>15</td><td><span class='pill sev-high'>HIGH</span></td><td>logic</td><td>Off-by-one loop boundary</td><td>Loop bound no longer includes the length itself</td><td class='ok'>parses</td></tr>
+<tr><td>9</td><td><code>src/inventory.py</code></td><td>11</td><td><span class='pill sev-medium'>MEDIUM</span></td><td>runtime</td><td>Possible division by zero for an empty collection</td><td>Empty prices returns 0 before the division</td><td class='ok'>parses</td></tr>
+</tbody></table>
+
+<h2>Detail and applied fixes</h2>
+
+    <article class="finding sev-critical">
+      <header>
+        <span class="sev">CRITICAL</span>
+        <span class="cat">security</span>
+        <span class="verify ok">compiles</span>
+        <h3>1. Unbounded memory operation</h3>
+        <p class="loc">src/buffer_ops.cpp · line 6 · C++
+        · CWE CWE-120</p>
+      </header>
+      <p class="plain"><b>In plain words:</b> An attacker controls part of the input. Because that input is trusted here, a stranger can make your program do something you never intended — read data, run commands, or crash the service. Everything that reaches this line is affected, immediately.
+
+Here it is on line 6: `strcpy(destination, source);`</p>
+      <p><b>Why it is wrong:</b> This operation does not know the destination capacity and can overwrite adjacent memory.</p>
+      <p><b>What to change:</b> Use a bounded C++ abstraction such as std::string/std::format, or verify destination capacity explicitly.</p>
+      <pre class="bad">strcpy(destination, source);</pre>
+      <pre class="diff">+ #include &lt;cstdio&gt;
++     snprintf(destination, sizeof destination, &quot;%s&quot;, source);</pre>
+      <p class="by">Detected by cpp-source</p>
+    </article>
+    <article class="finding sev-critical">
+      <header>
+        <span class="sev">CRITICAL</span>
+        <span class="cat">security</span>
+        <span class="verify ok">parses</span>
+        <h3>2. Deserialization with pickle</h3>
+        <p class="loc">src/inventory.py · line 7 · Python
+        · CWE CWE-502</p>
+      </header>
+      <p class="plain"><b>In plain words:</b> An attacker controls part of the input. Because that input is trusted here, a stranger can make your program do something you never intended — read data, run commands, or crash the service. Everything that reaches this line is affected, immediately.
+
+Here it is on line 7: `return pickle.loads(blob)`</p>
+      <p><b>Why it is wrong:</b> A malicious pickle payload can execute code during deserialization.</p>
+      <p><b>What to change:</b> Use a safe data format such as JSON and validate its schema.</p>
+      <pre class="bad">return pickle.loads(blob)</pre>
+      <pre class="diff">+ import json
++     return json.loads(blob)</pre>
+      <p class="by">Detected by python-ast</p>
+    </article>
+    <article class="finding sev-critical">
+      <header>
+        <span class="sev">CRITICAL</span>
+        <span class="cat">security</span>
+        <span class="verify ok">parses</span>
+        <h3>3. SQL injection through string-built query</h3>
+        <p class="loc">src/inventory.py · line 22 · Python
+        · CWE CWE-89</p>
+      </header>
+      <p class="plain"><b>In plain words:</b> An attacker controls part of the input. Because that input is trusted here, a stranger can make your program do something you never intended — read data, run commands, or crash the service. Everything that reaches this line is affected, immediately.
+
+Here it is on line 22: `query = &quot;SELECT * FROM stock WHERE sku = &#x27;&quot; + sku + &quot;&#x27;&quot;`</p>
+      <p><b>Why it is wrong:</b> &#x27;query&#x27; is assembled by concatenating values into SQL text and is later executed, so untrusted input can change the statement itself.</p>
+      <p><b>What to change:</b> Pass parameters separately: cursor.execute(&quot;SELECT ... WHERE name = %s&quot;, (name,)).</p>
+      <pre class="bad">query = &quot;SELECT * FROM stock WHERE sku = &#x27;&quot; + sku + &quot;&#x27;&quot;</pre>
+      <pre class="diff">+     query = &quot;SELECT * FROM stock WHERE sku = %s&quot;
++     query_params = sku</pre>
+      <p class="by">Detected by python-ast</p>
+    </article>
+    <article class="finding sev-high">
+      <header>
+        <span class="sev">HIGH</span>
+        <span class="cat">runtime</span>
+        <span class="verify ok">compiles</span>
+        <h3>4. Unchecked cast of a general value</h3>
+        <p class="loc">src/Billing.java · line 14 · Java
+        </p>
+      </header>
+      <p class="plain"><b>In plain words:</b> The code is valid, so it starts running. It only blows up later, when the input reaches this line — which is why it can pass every test you ran by hand. It fails on realistic input, so users will hit it.
+
+Here it is on line 14: `return (String) value;`</p>
+      <p><b>Why it is wrong:</b> &#x27;value&#x27; is declared as Object and cast to String without a type check, so a value of another type throws ClassCastException at run time.</p>
+      <p><b>What to change:</b> Guard the cast: if (value instanceof String value) { ... }.</p>
+      <pre class="bad">return (String) value;</pre>
+      <pre class="diff">+         if (!(value instanceof String)) {
++             throw new IllegalArgumentException(&quot;value is not a String&quot;);</pre>
+      <p class="by">Detected by java-source</p>
+    </article>
+    <article class="finding sev-high">
+      <header>
+        <span class="sev">HIGH</span>
+        <span class="cat">runtime</span>
+        <span class="verify ok">compiles</span>
+        <h3>5. Division by &#x27;values.size()&#x27; with no empty-collection guard</h3>
+        <p class="loc">src/Billing.java · line 22 · Java
+        </p>
+      </header>
+      <p class="plain"><b>In plain words:</b> The code is valid, so it starts running. It only blows up later, when the input reaches this line — which is why it can pass every test you ran by hand. It fails on realistic input, so users will hit it.
+
+Here it is on line 22: `return sum / values.size();`</p>
+      <p><b>Why it is wrong:</b> values.size() is 0 when the collection is empty, and this line divides by it. That throws ArithmeticException: / by zero for an empty input, which is a common production failure because the empty case is rarely tested.</p>
+      <p><b>What to change:</b> Return a defined value before dividing, for example `if (values.isEmpty()) return 0;`.</p>
+      <pre class="bad">return sum / values.size();</pre>
+      <pre class="diff">+         if (values.isEmpty()) {
++             return 0;</pre>
+      <p class="by">Detected by java-source</p>
+    </article>
+    <article class="finding sev-high">
+      <header>
+        <span class="sev">HIGH</span>
+        <span class="cat">runtime</span>
+        <span class="verify ok">compiles</span>
+        <h3>6. Division by &#x27;count&#x27; with no zero guard</h3>
+        <p class="loc">src/buffer_ops.cpp · line 14 · C++
+        </p>
+      </header>
+      <p class="plain"><b>In plain words:</b> The code is valid, so it starts running. It only blows up later, when the input reaches this line — which is why it can pass every test you ran by hand. It fails on realistic input, so users will hit it.
+
+Here it is on line 14: `return total / count;`</p>
+      <p><b>Why it is wrong:</b> &#x27;count&#x27; is a parameter or local that nothing checks before this division. A caller passing 0 makes this undefined behaviour in C++ (and in practice a crash or inf/nan result).</p>
+      <p><b>What to change:</b> Return a defined value before dividing, for example `if (count == 0) return 0.0;`.</p>
+      <pre class="bad">return total / count;</pre>
+      <pre class="diff">+     if (count == 0) {
++         return 0.0;</pre>
+      <p class="by">Detected by cpp-source</p>
+    </article>
+    <article class="finding sev-high">
+      <header>
+        <span class="sev">HIGH</span>
+        <span class="cat">runtime</span>
+        <span class="verify ok">compiles</span>
+        <h3>7. printf &quot;%s&quot; given a std::string &#x27;text&#x27;</h3>
+        <p class="loc">src/buffer_ops.cpp · line 18 · C++
+        </p>
+      </header>
+      <p class="plain"><b>In plain words:</b> The code is valid, so it starts running. It only blows up later, when the input reaches this line — which is why it can pass every test you ran by hand. It fails on realistic input, so users will hit it.
+
+Here it is on line 18: `printf(&quot;%s\n&quot;, text);`</p>
+      <p><b>Why it is wrong:</b> &#x27;text&#x27; is a std::string, not a const char*. Passing it to a %s conversion makes printf read the object&#x27;s raw bytes as a C string, which is undefined behaviour: typically garbage output or a crash.</p>
+      <p><b>What to change:</b> Pass the character data explicitly: printf(&quot;%s\n&quot;, text.c_str()); or use std::cout &lt;&lt; text &lt;&lt; &#x27;\n&#x27;;</p>
+      <pre class="bad">printf(&quot;%s\n&quot;, text);</pre>
+      <pre class="diff">+     printf(&quot;%s\n&quot;, text.c_str());</pre>
+      <p class="by">Detected by cpp-source</p>
+    </article>
+    <article class="finding sev-high">
+      <header>
+        <span class="sev">HIGH</span>
+        <span class="cat">logic</span>
+        <span class="verify ok">parses</span>
+        <h3>8. Off-by-one loop boundary</h3>
+        <p class="loc">src/inventory.py · line 15 · Python
+        </p>
+      </header>
+      <p class="plain"><b>In plain words:</b> The program runs without any error but quietly gives the wrong answer. This is the hardest kind to notice, because nothing crashes and the output looks plausible. It fails on realistic input, so users will hit it.
+
+Here it is on line 15: `for index in range(len(records) + 1):`</p>
+      <p><b>Why it is wrong:</b> range(len(collection) + 1) yields the collection length as its final index, which is out of bounds.</p>
+      <p><b>What to change:</b> Use range(len(collection)) or iterate over the collection directly.</p>
+      <pre class="bad">for index in range(len(records) + 1):</pre>
+      <pre class="diff">+     for index in range(len(records)):</pre>
+      <p class="by">Detected by python-ast</p>
+    </article>
+    <article class="finding sev-medium">
+      <header>
+        <span class="sev">MEDIUM</span>
+        <span class="cat">runtime</span>
+        <span class="verify ok">parses</span>
+        <h3>9. Possible division by zero for an empty collection</h3>
+        <p class="loc">src/inventory.py · line 11 · Python
+        </p>
+      </header>
+      <p class="plain"><b>In plain words:</b> The code is valid, so it starts running. It only blows up later, when the input reaches this line — which is why it can pass every test you ran by hand. It fails on unusual input, or does damage that is easy to miss.
+
+Here it is on line 11: `return sum(prices) / len(prices)`</p>
+      <p><b>Why it is wrong:</b> len(prices) is zero when prices is empty, causing ZeroDivisionError.</p>
+      <p><b>What to change:</b> Check that prices is non-empty before this operation and define an empty-input result.</p>
+      <pre class="bad">return sum(prices) / len(prices)</pre>
+      <pre class="diff">+     if not prices:
++         return 0</pre>
+      <p class="by">Detected by python-ast</p>
+    </article>
+
+<h2>Honest limits</h2>
+<div class="limits"><ul>
+<li>Analysis is static. Nothing was compiled into a binary or executed on the host.</li>
+<li>A parse/compile check proves the patch is syntactically valid — not that the program is correct for every input.</li>
+<li>Fixes stay review-only: they become training data only after a reviewer approves them.</li>
+</ul></div>
+</body></html>

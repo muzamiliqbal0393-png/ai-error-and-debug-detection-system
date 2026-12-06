@@ -1,0 +1,12 @@
+# Vercel par ye cheezein upload nahi honi chahiye: model weights, data, browser runtime
+ml/checkpoints/
+ml/data/raw/
+ml/data/processed/
+browser/
+backups/
+frontend/node_modules/
+**/__pycache__/
+**/*.pyc
+reports/screenshots/
+logs/
+documentation/

@@ -1,0 +1,13 @@
+{
+  "data_dir": "ml/data/processed/corpus_v5/classification",
+  "output_dir": "ml/checkpoints/codebert-v14",
+  "base_model": "microsoft/codebert-base",
+  "epochs": 4,
+  "max_train_records": 12000,
+  "max_eval_records": 2000,
+  "max_length": 256,
+  "learning_rate": 3e-05,
+  "grad_accum": 8,
+  "lora_r": 8,
+  "seed": 42
+}

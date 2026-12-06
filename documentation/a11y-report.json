@@ -1,0 +1,29 @@
+{
+  "requirement": "NFR-11",
+  "tool": "axe-core",
+  "standard": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa"
+  ],
+  "browser": "chromium (playwright)",
+  "audited_pages": [
+    "landing",
+    "login",
+    "register",
+    "forgot-password",
+    "dashboard",
+    "analyzer",
+    "history",
+    "settings",
+    "about"
+  ],
+  "serious_or_critical_violations": [],
+  "minor_violations": [],
+  "checks_passed": 13,
+  "checks_failed": 0,
+  "revision": "f3f1af5",
+  "generated_at": "2026-12-02T10:25:43.468Z",
+  "reproducible_with": "node e2e/accessibility.mjs <url-of-running-server>"
+}

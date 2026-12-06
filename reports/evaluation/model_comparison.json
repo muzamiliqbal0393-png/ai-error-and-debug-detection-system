@@ -1,0 +1,200 @@
+{
+  "generated": "2026-11-07",
+  "purpose": "Side-by-side of every classifier measured in this session, on identical splits. No number here was transcribed from memory; each carries its source file.",
+  "runs": [
+    {
+      "model": "codebert-v2-balanced (shipped)",
+      "kind": "LoRA fine-tuned transformer",
+      "split": "corpus_v2/classification/test.jsonl (283 records)",
+      "epochs": 1,
+      "train_records": 2252,
+      "accuracy": 0.5689,
+      "f1_macro": 0.4422,
+      "f1_weighted": 0.4411,
+      "source": "reports/evaluation/codebert_metrics.json",
+      "note": "Predicted 'security' for 191 of 283 records; never predicted syntax or no_error (F1 0.0 both)."
+    },
+    {
+      "model": "TF-IDF + logistic regression (baseline)",
+      "kind": "bag-of-words, class_weight=balanced",
+      "split": "corpus_v2/classification/test.jsonl (283 records)",
+      "fit_seconds": 3.5,
+      "accuracy": 0.5724,
+      "f1_macro": 0.5585,
+      "f1_weighted": 0.5671,
+      "source": "reports/evaluation/tfidf_baseline_v2.json",
+      "note": "Beats the shipped transformer on all three metrics."
+    },
+    {
+      "model": "codebert-v5 (probe set)",
+      "kind": "LoRA fine-tuned transformer",
+      "split": "ml/evaluation/probe_set.py (56 hand-written, language-balanced probes)",
+      "correct": 13,
+      "total": 56,
+      "accuracy": 0.2321,
+      "source": "reports/evaluation/v5/probe_results.json",
+      "note": "syntax 0/10, logic 0/11, no_error 3/14."
+    },
+    {
+      "model": "codebert-v8-clean (trained this session)",
+      "kind": "LoRA fine-tuned transformer, cleaned corpus",
+      "split": "corpus_v3plus_clean/classification/test.jsonl (800 evaluated)",
+      "epochs": 1,
+      "train_records": 759,
+      "training_seconds": 362.3,
+      "accuracy": 0.485,
+      "f1_macro": 0.4224,
+      "f1_weighted": 0.3229,
+      "clean_specificity": 0.0,
+      "source": "reports/evaluation/v8clean/classifier_metrics.json/metrics_test.json",
+      "note": "defect_recall 1.0 but clean_specificity 0.0: predicts a defect for every input."
+    },
+    {
+      "model": "codebert-v8-clean (probe set)",
+      "kind": "LoRA fine-tuned transformer, cleaned corpus",
+      "split": "56 probes",
+      "correct": 13,
+      "total": 56,
+      "accuracy": 0.2321,
+      "source": "reports/evaluation/v8clean/probe_results.json",
+      "note": "Identical 13/56 as before retraining: cleaner data did not change generalisation."
+    },
+    {
+      "model": "TF-IDF + logistic regression (baseline, probes)",
+      "kind": "bag-of-words, class_weight=balanced",
+      "split": "56 probes",
+      "correct": 12,
+      "total": 56,
+      "accuracy": 0.2143,
+      "source": "reports/evaluation/tfidf_probes.json",
+      "note": "Corpus macro-F1 0.8559 collapses to 0.2143 on probes: it learned language, not defects."
+    },
+    {
+      "model": "TF-IDF + logistic regression (baseline, cleaned corpus)",
+      "kind": "bag-of-words, class_weight=balanced",
+      "split": "corpus_v3plus_clean/classification/test.jsonl (3266 records)",
+      "accuracy": 0.6892,
+      "f1_macro": 0.8559,
+      "f1_weighted": 0.6912,
+      "source": "reports/evaluation/tfidf_baseline_v3plus_clean.json",
+      "note": "Macro-F1 0.8559 is inflated by class/language overlap; see MODEL_COMPARISON.md section 4."
+    }
+  ],
+  "conclusion": "No classifier in this project generalises to unseen, language-balanced code. Corpus-level macro-F1 as high as 0.8559 coexists with probe accuracy of 0.21-0.23, because classes are separable by language rather than by defect. The static analyzers remain the reliable detection path; the AI layer is honestly reported as weak and is never presented as the primary detector.",
+  "product_vs_model": {
+    "measured": "2026-11-07",
+    "probe_set": "ml/evaluation/probe_set.py - 56 hand-written, language-balanced, unseen probes",
+    "adapter": "ml/checkpoints/codebert-v8-clean/adapter",
+    "results": {
+      "model_only": {
+        "correct": 13,
+        "total": 56,
+        "accuracy": 0.2321,
+        "note": "checkpoint with no static layer"
+      },
+      "hybrid_rule": {
+        "correct": 21,
+        "total": 56,
+        "accuracy": 0.375,
+        "note": "static syntax gate then model; AI may override a non-static verdict"
+      },
+      "shipped_engine": {
+        "correct": 55,
+        "total": 56,
+        "accuracy": 0.9821,
+        "note": "the rule the product actually ships: static findings are kept and AI never overrides them"
+      }
+    },
+    "engine_by_class": {
+      "syntax": "10/10",
+      "runtime": "10/10",
+      "logic": "11/11",
+      "security": "10/11",
+      "no_error": "14/14"
+    },
+    "source": "reports/evaluation/v8clean/hybrid_probes.json",
+    "why_it_matters": "The model number (0.2321) is the right number for a claim about CodeBERT. It is the WRONG number for a claim about the product. In the shipped pipeline a parser finds syntax errors and AI only adds a finding when it agrees with a static category or clears a confidence threshold, so the static layer carries detection and the model cannot override it. The product classifies unseen language-balanced code at 98.2%; the model alone manages 23.2%.",
+    "single_failure": {
+      "probe": "jv-sec-2",
+      "expected": "security",
+      "got": "runtime",
+      "explanation": "MD5 password hashing. The Java analyzer emits BOTH a security 'Weak cryptographic hash' (medium) and a runtime NullPointerException-on-parameter (high). Severity ranking puts high first, so the top finding is runtime. Both findings are in the report; only the top-ranked category differs. This is a ranking policy, not a detection miss."
+    }
+  },
+  "round_2": {
+    "date": "2026-11-07 (second round)",
+    "why": "first round used one epoch on 759 rows because that was all the host survived",
+    "codebert_v9": {
+      "training": {
+        "epochs": 3,
+        "train_records": 2000,
+        "max_length": 96,
+        "grad_accum": 8,
+        "learning_rate": 5e-05,
+        "seconds": 3037.5,
+        "data_dir": "ml/data/processed/corpus_v3plus_clean/classification"
+      },
+      "held_out_800": {
+        "accuracy": 0.525,
+        "f1_macro": 0.6291,
+        "f1_weighted": 0.506,
+        "clean_specificity": 0.31,
+        "defect_recall": 0.7425,
+        "source": "reports/evaluation/v9/classifier_metrics.json/metrics_test.json"
+      },
+      "probes": {
+        "correct": 16,
+        "total": 56,
+        "accuracy": 0.2857,
+        "by_class": {
+          "syntax": "9/10",
+          "runtime": "5/10",
+          "logic": "1/11",
+          "security": "0/11",
+          "no_error": "1/14"
+        },
+        "source": "reports/evaluation/v9/probe_results.json"
+      },
+      "vs_previous": {
+        "f1_macro": "0.4224 -> 0.6291",
+        "clean_specificity": "0.0 -> 0.31",
+        "probes": "13/56 -> 16/56"
+      },
+      "milestone": "first time a transformer in this project beats the TF-IDF baseline (12/56) on unseen language-balanced probes"
+    },
+    "shipped_engine_unchanged": {
+      "correct": 55,
+      "total": 56,
+      "accuracy": 0.9821,
+      "source": "reports/evaluation/v9/hybrid_probes.json"
+    },
+    "codet5_attempts": [
+      {
+        "adapter": "codet5-v6-real",
+        "data": "406 raw diff pairs",
+        "epochs": 2,
+        "exact_match": 0.0,
+        "identity_output": 0.122,
+        "syntax_valid": 0.049
+      },
+      {
+        "adapter": "codet5-v6long",
+        "data": "406 raw diff pairs",
+        "epochs": 8,
+        "exact_match": 0.049,
+        "identity_output": 0.463,
+        "syntax_valid": 0.0
+      },
+      {
+        "adapter": "codet5-v6py",
+        "data": "81 compile-verified pairs",
+        "epochs": 10,
+        "exact_match": 0.0,
+        "identity_output": 0.091,
+        "syntax_valid": 0.091
+      }
+    ],
+    "codet5_conclusion": "does not work as a repair engine at this scale. 63-324 pairs cannot teach seq2seq code editing, and more epochs overfit rather than generalise. The product's repairs come from the deterministic registry, which validates every patch with a real parser or compiler.",
+    "measurement_fix": "ml/data/clean_repair_fragments.py: diff hunks start mid-comment or mid-block, so whole-file parsing reported 'invalid' for a reason unrelated to the model. 406 pairs -> 301 cleaned -> 81 verified (76 python, 5 java)."
+  }
+}

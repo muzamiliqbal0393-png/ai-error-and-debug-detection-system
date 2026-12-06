@@ -1,0 +1,25 @@
+{
+  "model_type": "codebert",
+  "pretrained_model": "microsoft/codebert-base",
+  "task": "sequence_classification",
+  "labels": [
+    "syntax",
+    "runtime",
+    "logic",
+    "security",
+    "no_error"
+  ],
+  "epochs": 2,
+  "batch_size": 16,
+  "learning_rate": 3e-05,
+  "max_length": 192,
+  "warmup_ratio": 0.06,
+  "gradient_clip_norm": 1.0,
+  "selection_metric": "validation_f1_macro",
+  "seed": 42,
+  "version": 3,
+  "data": "ml/data/processed/corpus_v3/classification",
+  "notes": "corpus v3: 67k verified Java bug/fix pairs (ManySStuBs4J), 27k Devign C functions, 800 executed Python runtime labels, compiler-verified syntax pairs",
+  "max_train_records": 20000,
+  "class_balance": "sqrt_inverse_frequency"
+}

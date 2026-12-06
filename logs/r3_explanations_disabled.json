@@ -1,0 +1,137 @@
+{
+  "probes": 5,
+  "by_mode": {
+    "model": 0,
+    "timeout": 0,
+    "fallback": 5
+  },
+  "all_four_sections": 0,
+  "line_echoed": 2,
+  "with_invented_identifiers": 5,
+  "mean_seconds_by_mode": {
+    "model": 0.0,
+    "timeout": 0.0,
+    "fallback": 0.0
+  },
+  "labels_present": {
+    "model_generated_flag": 0,
+    "requirement_notes": 0
+  },
+  "rows": [
+    {
+      "id": "py-ok-1",
+      "language": "python",
+      "class": "no_error",
+      "mode": "fallback",
+      "source": "rule_based_fallback",
+      "seconds": 0.0,
+      "model_generated": false,
+      "sections": {
+        "why": false,
+        "where": false,
+        "fix": false,
+        "example": false
+      },
+      "line_echoed": true,
+      "invented_identifiers": [
+        "issue",
+        "reported",
+        "stated"
+      ],
+      "requirement_note": null,
+      "text": "parses; clamp(5,1,3)==3, clamp(0,1,3)==1 Correct the reported issue at the stated line."
+    },
+    {
+      "id": "py-syn-1",
+      "language": "python",
+      "class": "syntax",
+      "mode": "fallback",
+      "source": "rule_based_fallback",
+      "seconds": 0.0,
+      "model_generated": false,
+      "sections": {
+        "why": false,
+        "where": false,
+        "fix": false,
+        "example": false
+      },
+      "line_echoed": false,
+      "invented_identifiers": [
+        "issue",
+        "reported",
+        "stated"
+      ],
+      "requirement_note": null,
+      "text": "second call is over-indented relative to the first: IndentationError Correct the reported issue at the stated line."
+    },
+    {
+      "id": "py-rt-1",
+      "language": "python",
+      "class": "runtime",
+      "mode": "fallback",
+      "source": "rule_based_fallback",
+      "seconds": 0.0,
+      "model_generated": false,
+      "sections": {
+        "why": false,
+        "where": false,
+        "fix": false,
+        "example": false
+      },
+      "line_echoed": false,
+      "invented_identifiers": [
+        "issue",
+        "reported",
+        "stated"
+      ],
+      "requirement_note": null,
+      "text": "executes and raises ZeroDivisionError on empty input Correct the reported issue at the stated line."
+    },
+    {
+      "id": "py-log-1",
+      "language": "python",
+      "class": "logic",
+      "mode": "fallback",
+      "source": "rule_based_fallback",
+      "seconds": 0.0,
+      "model_generated": false,
+      "sections": {
+        "why": false,
+        "where": false,
+        "fix": false,
+        "example": false
+      },
+      "line_echoed": true,
+      "invented_identifiers": [
+        "issue",
+        "reported",
+        "stated"
+      ],
+      "requirement_note": null,
+      "text": "returns 7 for 3x4; the area is 12 Correct the reported issue at the stated line."
+    },
+    {
+      "id": "py-sec-1",
+      "language": "python",
+      "class": "security",
+      "mode": "fallback",
+      "source": "rule_based_fallback",
+      "seconds": 0.0,
+      "model_generated": false,
+      "sections": {
+        "why": false,
+        "where": false,
+        "fix": false,
+        "example": false
+      },
+      "line_echoed": false,
+      "invented_identifiers": [
+        "issue",
+        "reported",
+        "stated"
+      ],
+      "requirement_note": null,
+      "text": "pickle.loads on untrusted input executes arbitrary code Correct the reported issue at the stated line."
+    }
+  ]
+}

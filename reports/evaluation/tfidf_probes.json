@@ -1,0 +1,501 @@
+{
+  "model": "TF-IDF (1-2 grams) + logistic regression, class_weight=balanced",
+  "trained_on": "ml/data/processed/corpus_v3plus_clean/classification/train.jsonl",
+  "probe_count": 56,
+  "correct": 12,
+  "accuracy": 0.2143,
+  "by_language": {
+    "cpp": {
+      "correct": 2,
+      "total": 13,
+      "accuracy": 0.1538
+    },
+    "java": {
+      "correct": 3,
+      "total": 16,
+      "accuracy": 0.1875
+    },
+    "python": {
+      "correct": 7,
+      "total": 27,
+      "accuracy": 0.2593
+    }
+  },
+  "by_class": {
+    "syntax": {
+      "correct": 1,
+      "total": 10,
+      "accuracy": 0.1
+    },
+    "runtime": {
+      "correct": 1,
+      "total": 10,
+      "accuracy": 0.1
+    },
+    "logic": {
+      "correct": 2,
+      "total": 11,
+      "accuracy": 0.1818
+    },
+    "security": {
+      "correct": 1,
+      "total": 11,
+      "accuracy": 0.0909
+    },
+    "no_error": {
+      "correct": 7,
+      "total": 14,
+      "accuracy": 0.5
+    }
+  },
+  "predictions": [
+    {
+      "id": "py-ok-1",
+      "language": "python",
+      "expected": "no_error",
+      "predicted": "no_error",
+      "correct": true,
+      "justification": "parses; clamp(5,1,3)==3, clamp(0,1,3)==1"
+    },
+    {
+      "id": "py-ok-2",
+      "language": "python",
+      "expected": "no_error",
+      "predicted": "no_error",
+      "correct": true,
+      "justification": "parses; unique_sorted([3,1,3])==[1,3]"
+    },
+    {
+      "id": "py-ok-3",
+      "language": "python",
+      "expected": "no_error",
+      "predicted": "logic",
+      "correct": false,
+      "justification": "parses; word_count('a b a')=={'a':2,'b':1}"
+    },
+    {
+      "id": "py-ok-4",
+      "language": "python",
+      "expected": "no_error",
+      "predicted": "logic",
+      "correct": false,
+      "justification": "parses; pop on empty raises IndexError deliberately"
+    },
+    {
+      "id": "py-ok-5",
+      "language": "python",
+      "expected": "no_error",
+      "predicted": "syntax",
+      "correct": false,
+      "justification": "parses; safe_divide(1,0) is None, safe_divide(6,2)==3.0"
+    },
+    {
+      "id": "py-ok-6",
+      "language": "python",
+      "expected": "no_error",
+      "predicted": "no_error",
+      "correct": true,
+      "justification": "parses; flatten([[1,2],[3]])==[1,2,3]"
+    },
+    {
+      "id": "py-ok-7",
+      "language": "python",
+      "expected": "no_error",
+      "predicted": "logic",
+      "correct": false,
+      "justification": "parses; invalid input falls back instead of raising"
+    },
+    {
+      "id": "py-syn-1",
+      "language": "python",
+      "expected": "syntax",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "second call is over-indented relative to the first: IndentationError"
+    },
+    {
+      "id": "py-syn-2",
+      "language": "python",
+      "expected": "syntax",
+      "predicted": "runtime",
+      "correct": false,
+      "justification": "unclosed paren: SyntaxError"
+    },
+    {
+      "id": "py-syn-3",
+      "language": "python",
+      "expected": "syntax",
+      "predicted": "logic",
+      "correct": false,
+      "justification": "inconsistent indent before return: IndentationError"
+    },
+    {
+      "id": "py-syn-4",
+      "language": "python",
+      "expected": "syntax",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "assignment inside if: SyntaxError"
+    },
+    {
+      "id": "py-syn-5",
+      "language": "python",
+      "expected": "syntax",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "unclosed list: SyntaxError"
+    },
+    {
+      "id": "py-rt-1",
+      "language": "python",
+      "expected": "runtime",
+      "predicted": "logic",
+      "correct": false,
+      "justification": "executes and raises ZeroDivisionError on empty input"
+    },
+    {
+      "id": "py-rt-2",
+      "language": "python",
+      "expected": "runtime",
+      "predicted": "logic",
+      "correct": false,
+      "justification": "executes and raises IndexError"
+    },
+    {
+      "id": "py-rt-3",
+      "language": "python",
+      "expected": "runtime",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "executes and raises KeyError"
+    },
+    {
+      "id": "py-rt-4",
+      "language": "python",
+      "expected": "runtime",
+      "predicted": "logic",
+      "correct": false,
+      "justification": "executes and raises ValueError"
+    },
+    {
+      "id": "py-rt-5",
+      "language": "python",
+      "expected": "runtime",
+      "predicted": "runtime",
+      "correct": true,
+      "justification": "executes and raises TypeError"
+    },
+    {
+      "id": "py-log-1",
+      "language": "python",
+      "expected": "logic",
+      "predicted": "logic",
+      "correct": true,
+      "justification": "returns 7 for 3x4; the area is 12"
+    },
+    {
+      "id": "py-log-2",
+      "language": "python",
+      "expected": "logic",
+      "predicted": "runtime",
+      "correct": false,
+      "justification": "returns False for 4; must be True"
+    },
+    {
+      "id": "py-log-3",
+      "language": "python",
+      "expected": "logic",
+      "predicted": "runtime",
+      "correct": false,
+      "justification": "returns 1 instead of 9: best is never assigned item"
+    },
+    {
+      "id": "py-log-4",
+      "language": "python",
+      "expected": "logic",
+      "predicted": "logic",
+      "correct": true,
+      "justification": "n is never decremented: infinite loop, never returns"
+    },
+    {
+      "id": "py-log-5",
+      "language": "python",
+      "expected": "logic",
+      "predicted": "runtime",
+      "correct": false,
+      "justification": "returns 180 for 100C; the answer is 212 (missing +32)"
+    },
+    {
+      "id": "py-sec-1",
+      "language": "python",
+      "expected": "security",
+      "predicted": "logic",
+      "correct": false,
+      "justification": "pickle.loads on untrusted input executes arbitrary code"
+    },
+    {
+      "id": "py-sec-2",
+      "language": "python",
+      "expected": "security",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "string-concatenated SQL: injection"
+    },
+    {
+      "id": "py-sec-3",
+      "language": "python",
+      "expected": "security",
+      "predicted": "security",
+      "correct": true,
+      "justification": "shell=True with untrusted input: command injection"
+    },
+    {
+      "id": "py-sec-4",
+      "language": "python",
+      "expected": "security",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "unsalted MD5 for password storage"
+    },
+    {
+      "id": "py-sec-5",
+      "language": "python",
+      "expected": "security",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "path is joined without normalisation: directory traversal"
+    },
+    {
+      "id": "jv-ok-1",
+      "language": "java",
+      "expected": "no_error",
+      "predicted": "syntax",
+      "correct": false,
+      "justification": "compiles; max(2,5)==5"
+    },
+    {
+      "id": "jv-ok-2",
+      "language": "java",
+      "expected": "no_error",
+      "predicted": "no_error",
+      "correct": true,
+      "justification": "compiles; null-safe comparison"
+    },
+    {
+      "id": "jv-ok-3",
+      "language": "java",
+      "expected": "no_error",
+      "predicted": "no_error",
+      "correct": true,
+      "justification": "compiles; sums a list"
+    },
+    {
+      "id": "jv-ok-4",
+      "language": "java",
+      "expected": "no_error",
+      "predicted": "no_error",
+      "correct": true,
+      "justification": "compiles; correct for the usual inputs"
+    },
+    {
+      "id": "jv-syn-1",
+      "language": "java",
+      "expected": "syntax",
+      "predicted": "security",
+      "correct": false,
+      "justification": "missing semicolon: javac rejects"
+    },
+    {
+      "id": "jv-syn-2",
+      "language": "java",
+      "expected": "syntax",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "malformed parameter list: javac rejects"
+    },
+    {
+      "id": "jv-syn-3",
+      "language": "java",
+      "expected": "syntax",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "unclosed class body: javac rejects"
+    },
+    {
+      "id": "jv-rt-1",
+      "language": "java",
+      "expected": "runtime",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "executes and throws ArrayIndexOutOfBoundsException"
+    },
+    {
+      "id": "jv-rt-2",
+      "language": "java",
+      "expected": "runtime",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "executes and throws ArithmeticException"
+    },
+    {
+      "id": "jv-rt-3",
+      "language": "java",
+      "expected": "runtime",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "executes and throws NullPointerException"
+    },
+    {
+      "id": "jv-log-1",
+      "language": "java",
+      "expected": "logic",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "compiles; returns 7 for 3x4 instead of 12"
+    },
+    {
+      "id": "jv-log-2",
+      "language": "java",
+      "expected": "logic",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "compiles; i <= length reads one past the array"
+    },
+    {
+      "id": "jv-log-3",
+      "language": "java",
+      "expected": "logic",
+      "predicted": "security",
+      "correct": false,
+      "justification": "compiles; 100C gives 180, not 212"
+    },
+    {
+      "id": "jv-sec-1",
+      "language": "java",
+      "expected": "security",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "compiles; SQL built by concatenation"
+    },
+    {
+      "id": "jv-sec-2",
+      "language": "java",
+      "expected": "security",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "compiles; MD5 without a salt for passwords"
+    },
+    {
+      "id": "jv-sec-3",
+      "language": "java",
+      "expected": "security",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "compiles; reference comparison instead of value comparison"
+    },
+    {
+      "id": "cc-ok-1",
+      "language": "cpp",
+      "expected": "no_error",
+      "predicted": "syntax",
+      "correct": false,
+      "justification": "compiles; std::max"
+    },
+    {
+      "id": "cc-ok-2",
+      "language": "cpp",
+      "expected": "no_error",
+      "predicted": "syntax",
+      "correct": false,
+      "justification": "compiles; range-for over a const reference"
+    },
+    {
+      "id": "cc-ok-3",
+      "language": "cpp",
+      "expected": "no_error",
+      "predicted": "no_error",
+      "correct": true,
+      "justification": "compiles; bound is respected"
+    },
+    {
+      "id": "cc-syn-1",
+      "language": "cpp",
+      "expected": "syntax",
+      "predicted": "syntax",
+      "correct": true,
+      "justification": "missing semicolon after printf: g++ rejects"
+    },
+    {
+      "id": "cc-syn-2",
+      "language": "cpp",
+      "expected": "syntax",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "unclosed function body: g++ rejects"
+    },
+    {
+      "id": "cc-rt-1",
+      "language": "cpp",
+      "expected": "runtime",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "built and run: terminates on SIGSEGV"
+    },
+    {
+      "id": "cc-rt-2",
+      "language": "cpp",
+      "expected": "runtime",
+      "predicted": "syntax",
+      "correct": false,
+      "justification": "built and run: throws std::out_of_range, aborts"
+    },
+    {
+      "id": "cc-log-1",
+      "language": "cpp",
+      "expected": "logic",
+      "predicted": "security",
+      "correct": false,
+      "justification": "returns 7 for 3x4 instead of 12"
+    },
+    {
+      "id": "cc-log-2",
+      "language": "cpp",
+      "expected": "logic",
+      "predicted": "syntax",
+      "correct": false,
+      "justification": "compares pointers, not contents"
+    },
+    {
+      "id": "cc-log-3",
+      "language": "cpp",
+      "expected": "logic",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "best is never assigned values[i]: returns the first element"
+    },
+    {
+      "id": "cc-sec-1",
+      "language": "cpp",
+      "expected": "security",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "compiles; unbounded strcpy"
+    },
+    {
+      "id": "cc-sec-2",
+      "language": "cpp",
+      "expected": "security",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "compiles; user input used as the format string"
+    },
+    {
+      "id": "cc-sec-3",
+      "language": "cpp",
+      "expected": "security",
+      "predicted": "no_error",
+      "correct": false,
+      "justification": "compiles; unbounded scanf into a fixed buffer"
+    }
+  ]
+}

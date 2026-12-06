@@ -1,0 +1,17 @@
+{
+  "test": 82,
+  "held_out_cwes": [
+    "CWE-369",
+    "CWE-477",
+    "CWE-572",
+    "CWE-617"
+  ],
+  "train": 252,
+  "tfidf": {
+    "accuracy": 0.8659,
+    "tp": 41,
+    "tn": 30,
+    "fp": 11,
+    "fn": 0
+  }
+}

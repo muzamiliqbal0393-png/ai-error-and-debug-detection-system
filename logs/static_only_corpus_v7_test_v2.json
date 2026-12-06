@@ -1,0 +1,48 @@
+{
+  "rows": 120,
+  "exact_label_and_clean": 91,
+  "exact_rate": 0.7583,
+  "category_present": 78,
+  "category_present_rate": 0.65,
+  "by_language": {
+    "python": {
+      "n": 40,
+      "hit": 22,
+      "match": 22
+    },
+    "java": {
+      "n": 40,
+      "hit": 31,
+      "match": 18
+    },
+    "cpp": {
+      "n": 40,
+      "hit": 38,
+      "match": 38
+    }
+  },
+  "clean_fp": {
+    "no_error": 13
+  },
+  "confusion": {
+    "syntax": {
+      "has_syntax": 30,
+      "clean": 2
+    },
+    "logic": {
+      "has_logic": 22,
+      "clean": 16
+    },
+    "security": {
+      "clean": 11,
+      "has_security": 13
+    },
+    "no_error": {
+      "clean": 13
+    },
+    "runtime": {
+      "has_runtime": 13
+    }
+  },
+  "seconds": 64.3
+}

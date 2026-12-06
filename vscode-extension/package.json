@@ -1,0 +1,94 @@
+{
+  "name": "debugmind-ai",
+  "displayName": "DebugMind AI",
+  "description": "Find, explain and fix bugs in Python, Java and C++ from the existing DebugMind AI FastAPI backend.",
+  "version": "1.0.0",
+  "publisher": "debugmind",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters",
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "debugging",
+    "static analysis",
+    "python",
+    "java",
+    "cpp",
+    "bugs"
+  ],
+  "activationEvents": [
+    "onLanguage:python",
+    "onLanguage:java",
+    "onLanguage:cpp"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "debugmind.analyzeFile",
+        "title": "Analyze Current File",
+        "category": "DebugMind"
+      },
+      {
+        "command": "debugmind.applyFix",
+        "title": "Preview and Apply Fix at Cursor",
+        "category": "DebugMind"
+      },
+      {
+        "command": "debugmind.clearDiagnostics",
+        "title": "Clear Diagnostics",
+        "category": "DebugMind"
+      },
+      {
+        "command": "debugmind.checkConnection",
+        "title": "Check API Connection",
+        "category": "DebugMind"
+      }
+    ],
+    "configuration": {
+      "title": "DebugMind AI",
+      "properties": {
+        "debugmind.apiUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8000",
+          "description": "Base URL of the DebugMind FastAPI backend (no trailing slash).",
+          "scope": "machine-overridable"
+        },
+        "debugmind.apiToken": {
+          "type": "string",
+          "default": "",
+          "description": "Bearer token, only needed when the backend runs with authentication enabled (DEBUG_AUTH_ENABLED=true).",
+          "scope": "machine-overridable"
+        },
+        "debugmind.timeoutMs": {
+          "type": "number",
+          "default": 45000,
+          "description": "Request timeout in milliseconds."
+        },
+        "debugmind.includeAi": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ask the backend for AI classification when a model checkpoint is actually loaded. Static rules always run."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile",
+    "lint": "tsc --noEmit -p ./",
+    "smoke": "node smoke.js",
+    "test": "npm run compile && npm run smoke"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
+}

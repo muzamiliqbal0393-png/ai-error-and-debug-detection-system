@@ -1,0 +1,41 @@
+# Build context hygiene. Keep this in step with the two image layers we actually build:
+# the slim image needs requirements.txt + backend/ + ml/ (code only) + reports/, the ML image
+# additionally needs the checkpoints, which are re-added with an explicit COPY.
+.git
+.github
+.venv
+.env
+**/__pycache__
+.pytest_cache
+**/.pytest_cache
+frontend/node_modules
+frontend/dist
+frontend/test-results
+frontend/e2e
+backend/*.db
+*.db
+*.sqlite3
+logs
+
+# Raw and processed datasets: 94 MB, never used at runtime, rebuilt with ml/preprocessing.
+ml/data/raw
+ml/data/processed
+
+# Base-model weights, adapters for training runs, datasets and caches. The *shipped* adapters are
+# small (5-7 MB each) and are copied explicitly by backend/Dockerfile.ml, so they are not needed here.
+ml/checkpoints/*/optimizer.pt
+ml/checkpoints/*/scheduler.pt
+ml/checkpoints/*/rng_state.pth
+ml/checkpoints/*/*.bin
+ml/checkpoints/*/*.ckpt
+ml/data/raw
+**/HF_HOME
+**/.cache/huggingface
+
+reports/screenshots
+reports/fix_backups
+reports/audit
+reports/audit_fresh
+backups
+prompts
+**/*.log

@@ -1,0 +1,822 @@
+{
+  "total": 42,
+  "detected": 36,
+  "located": 36,
+  "detection_rate": 0.8571,
+  "line_accuracy": 1.0,
+  "per_category": {
+    "syntax": {
+      "n": 10,
+      "det": 9
+    },
+    "runtime": {
+      "n": 14,
+      "det": 9
+    },
+    "logic": {
+      "n": 6,
+      "det": 6
+    },
+    "security": {
+      "n": 8,
+      "det": 8
+    },
+    "no_error": {
+      "n": 4,
+      "det": 4
+    }
+  },
+  "rows": [
+    {
+      "id": "py-syntax-1",
+      "language": "python",
+      "expected": "syntax",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 1,
+      "found_lines": [
+        1
+      ],
+      "found_categories": [
+        "syntax"
+      ],
+      "severity": [
+        "critical"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "py-syntax-2",
+      "language": "python",
+      "expected": "syntax",
+      "detected": false,
+      "line_ok": true,
+      "expected_line": 3,
+      "found_lines": [
+        3
+      ],
+      "found_categories": [
+        "logic",
+        "runtime"
+      ],
+      "severity": [
+        "high"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 2
+    },
+    {
+      "id": "py-syntax-3",
+      "language": "python",
+      "expected": "syntax",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 1,
+      "found_lines": [
+        1
+      ],
+      "found_categories": [
+        "syntax"
+      ],
+      "severity": [
+        "critical"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "py-syntax-4",
+      "language": "python",
+      "expected": "syntax",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 2,
+      "found_lines": [
+        2
+      ],
+      "found_categories": [
+        "syntax"
+      ],
+      "severity": [
+        "critical"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "py-zerodiv",
+      "language": "python",
+      "expected": "runtime",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 4,
+      "found_lines": [
+        4
+      ],
+      "found_categories": [
+        "runtime"
+      ],
+      "severity": [
+        "medium"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "py-nameerror",
+      "language": "python",
+      "expected": "runtime",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 2,
+      "found_lines": [
+        2
+      ],
+      "found_categories": [
+        "runtime"
+      ],
+      "severity": [
+        "high"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "py-index",
+      "language": "python",
+      "expected": "runtime",
+      "detected": false,
+      "line_ok": false,
+      "expected_line": 3,
+      "found_lines": [],
+      "found_categories": [],
+      "severity": [],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 0
+    },
+    {
+      "id": "py-keyerror",
+      "language": "python",
+      "expected": "runtime",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 2,
+      "found_lines": [
+        2
+      ],
+      "found_categories": [
+        "runtime"
+      ],
+      "severity": [
+        "high"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "py-attr",
+      "language": "python",
+      "expected": "runtime",
+      "detected": false,
+      "line_ok": false,
+      "expected_line": 3,
+      "found_lines": [],
+      "found_categories": [],
+      "severity": [],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 0
+    },
+    {
+      "id": "py-typeerror",
+      "language": "python",
+      "expected": "runtime",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 2,
+      "found_lines": [
+        2
+      ],
+      "found_categories": [
+        "runtime"
+      ],
+      "severity": [
+        "high"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "py-intconv",
+      "language": "python",
+      "expected": "runtime",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 2,
+      "found_lines": [
+        2
+      ],
+      "found_categories": [
+        "runtime"
+      ],
+      "severity": [
+        "high"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "py-mutable-default",
+      "language": "python",
+      "expected": "logic",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 1,
+      "found_lines": [
+        1
+      ],
+      "found_categories": [
+        "logic"
+      ],
+      "severity": [
+        "medium"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "py-bare-except",
+      "language": "python",
+      "expected": "logic",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 3,
+      "found_lines": [
+        3
+      ],
+      "found_categories": [
+        "logic"
+      ],
+      "severity": [
+        "low"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "py-eq-vs-is",
+      "language": "python",
+      "expected": "logic",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 2,
+      "found_lines": [
+        2
+      ],
+      "found_categories": [
+        "logic"
+      ],
+      "severity": [
+        "low"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "py-shadow",
+      "language": "python",
+      "expected": "logic",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 1,
+      "found_lines": [
+        1,
+        3
+      ],
+      "found_categories": [
+        "logic"
+      ],
+      "severity": [
+        "low"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 2
+    },
+    {
+      "id": "py-unreachable",
+      "language": "python",
+      "expected": "logic",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 3,
+      "found_lines": [
+        3
+      ],
+      "found_categories": [
+        "logic"
+      ],
+      "severity": [
+        "medium"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "py-sqli",
+      "language": "python",
+      "expected": "security",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 3,
+      "found_lines": [
+        3
+      ],
+      "found_categories": [
+        "runtime",
+        "security"
+      ],
+      "severity": [
+        "critical",
+        "high"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 2
+    },
+    {
+      "id": "py-sqli-f",
+      "language": "python",
+      "expected": "security",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 2,
+      "found_lines": [
+        2
+      ],
+      "found_categories": [
+        "security"
+      ],
+      "severity": [
+        "critical"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "py-eval",
+      "language": "python",
+      "expected": "security",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 2,
+      "found_lines": [
+        2
+      ],
+      "found_categories": [
+        "security"
+      ],
+      "severity": [
+        "critical"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "py-secret",
+      "language": "python",
+      "expected": "security",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 1,
+      "found_lines": [
+        1
+      ],
+      "found_categories": [
+        "security"
+      ],
+      "severity": [
+        "high"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "py-pickle",
+      "language": "python",
+      "expected": "security",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 3,
+      "found_lines": [
+        3
+      ],
+      "found_categories": [
+        "security"
+      ],
+      "severity": [
+        "critical"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "py-shell",
+      "language": "python",
+      "expected": "security",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 3,
+      "found_lines": [
+        3
+      ],
+      "found_categories": [
+        "security"
+      ],
+      "severity": [
+        "high"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "py-no-error",
+      "language": "python",
+      "expected": "no_error",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 0,
+      "found_lines": [],
+      "found_categories": [],
+      "severity": [],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 0
+    },
+    {
+      "id": "java-syntax-1",
+      "language": "java",
+      "expected": "syntax",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 3,
+      "found_lines": [
+        3
+      ],
+      "found_categories": [
+        "syntax"
+      ],
+      "severity": [
+        "critical"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "java-syntax-2",
+      "language": "java",
+      "expected": "syntax",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 3,
+      "found_lines": [
+        3
+      ],
+      "found_categories": [
+        "syntax"
+      ],
+      "severity": [
+        "critical"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "java-syntax-3",
+      "language": "java",
+      "expected": "syntax",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 1,
+      "found_lines": [
+        1
+      ],
+      "found_categories": [
+        "syntax"
+      ],
+      "severity": [
+        "critical"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "java-bounds",
+      "language": "java",
+      "expected": "runtime",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 4,
+      "found_lines": [
+        4
+      ],
+      "found_categories": [
+        "runtime"
+      ],
+      "severity": [
+        "high"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "java-npe",
+      "language": "java",
+      "expected": "runtime",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 4,
+      "found_lines": [
+        4
+      ],
+      "found_categories": [
+        "runtime"
+      ],
+      "severity": [
+        "high"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "java-divzero",
+      "language": "java",
+      "expected": "runtime",
+      "detected": false,
+      "line_ok": false,
+      "expected_line": 4,
+      "found_lines": [],
+      "found_categories": [],
+      "severity": [],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 0
+    },
+    {
+      "id": "java-cast",
+      "language": "java",
+      "expected": "runtime",
+      "detected": false,
+      "line_ok": false,
+      "expected_line": 4,
+      "found_lines": [],
+      "found_categories": [],
+      "severity": [],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 0
+    },
+    {
+      "id": "java-static-field-null",
+      "language": "java",
+      "expected": "no_error",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 0,
+      "found_lines": [],
+      "found_categories": [],
+      "severity": [],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 0
+    },
+    {
+      "id": "java-no-error",
+      "language": "java",
+      "expected": "no_error",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 1,
+      "found_lines": [],
+      "found_categories": [],
+      "severity": [],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 0
+    },
+    {
+      "id": "cpp-syntax-1",
+      "language": "cpp",
+      "expected": "syntax",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 4,
+      "found_lines": [
+        4
+      ],
+      "found_categories": [
+        "syntax"
+      ],
+      "severity": [
+        "critical"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "cpp-syntax-2",
+      "language": "cpp",
+      "expected": "syntax",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 2,
+      "found_lines": [
+        2
+      ],
+      "found_categories": [
+        "syntax"
+      ],
+      "severity": [
+        "critical"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "cpp-syntax-3",
+      "language": "cpp",
+      "expected": "syntax",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 1,
+      "found_lines": [
+        1
+      ],
+      "found_categories": [
+        "syntax"
+      ],
+      "severity": [
+        "critical"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "cpp-bounds",
+      "language": "cpp",
+      "expected": "runtime",
+      "detected": false,
+      "line_ok": false,
+      "expected_line": 5,
+      "found_lines": [],
+      "found_categories": [],
+      "severity": [],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 0
+    },
+    {
+      "id": "cpp-null",
+      "language": "cpp",
+      "expected": "runtime",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 4,
+      "found_lines": [
+        4
+      ],
+      "found_categories": [
+        "runtime"
+      ],
+      "severity": [
+        "critical"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "cpp-divzero",
+      "language": "cpp",
+      "expected": "runtime",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 4,
+      "found_lines": [
+        4
+      ],
+      "found_categories": [
+        "runtime"
+      ],
+      "severity": [
+        "high"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "cpp-strcmp",
+      "language": "cpp",
+      "expected": "logic",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 4,
+      "found_lines": [
+        4
+      ],
+      "found_categories": [
+        "logic"
+      ],
+      "severity": [
+        "high"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "cpp-gets",
+      "language": "cpp",
+      "expected": "security",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 4,
+      "found_lines": [
+        4
+      ],
+      "found_categories": [
+        "security",
+        "syntax"
+      ],
+      "severity": [
+        "critical"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 2
+    },
+    {
+      "id": "cpp-system",
+      "language": "cpp",
+      "expected": "security",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 3,
+      "found_lines": [
+        3
+      ],
+      "found_categories": [
+        "security"
+      ],
+      "severity": [
+        "high"
+      ],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 1
+    },
+    {
+      "id": "cpp-no-error",
+      "language": "cpp",
+      "expected": "no_error",
+      "detected": true,
+      "line_ok": true,
+      "expected_line": 1,
+      "found_lines": [],
+      "found_categories": [],
+      "severity": [],
+      "ai_label": null,
+      "execution_confirmed": false,
+      "count": 0
+    }
+  ]
+}

@@ -1,0 +1,2126 @@
+[
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    engine.execute(query)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    engine.execute(query).dumpToString()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    engine.execute(query).toString()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    locations.isDefined()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    locations.isDefined()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    !locations.isDefined()\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "public boolean equals ( java.lang.Object y ) { return toString ( ) . equals ( y ) ; }",
+  "syntax_valid": true,
+  "reference": "public boolean equals ( java.lang.Object y ) { if ( y == null ) return false ; return toString ( ) . equals ( y . toString ( ) ) ; } \n",
+  "buggy": "public boolean equals ( java.lang.Object y ) { return toString ( ) . equals ( y . toString ( ) ) ; } \n",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new GatherSettersAndSetterProperties(compiler)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new GatherGetterAndSetterProperties(compiler)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new GatherGettersAndSetterProperties(compiler)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Preconditions.checkNotNull(host)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Preconditions.checkNotNull(hostname,\"hostname\")\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Preconditions.checkNotNull(hostname)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    List<String>\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    List<String>\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Collection<String>\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    CalciteTests.createMockSystemSchema(druidSchema,walker,druidSchema,walker)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    CalciteTests.createMockSystemSchema(druidSchema,walker,plannerConfig)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    CalciteTests.createMockSystemSchema(druidSchema,walker)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new IllegalArgumentException(e.getMessage())\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new IllegalArgumentException(\"Could not parse '\" + input + \"'\",e)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new IllegalArgumentException(e)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    graphHeight / 2\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    graphHeight / 2\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    graphWidth / 2\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    testSame(\"yz();\",\"function yz() {}\",VarCheck.NAME_REFERENCE_IN_EXTERNS_ERROR,false)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    testSame(\"yz();\",\"function yz() {}\",VarCheck.NAME_REFERENCE_IN_EXTERNS_ERROR)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    testSame(\"yz();\",\"function yz() {}\",VarCheck.NAME_REFERENCE_IN_EXTERNS_ERROR,true)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    protected BlockBuilder getBlock()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    protected abstract Block getBlock();\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    protected abstract BlockBuilder getBlock();\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertEquals(actualPlan,expectedPlan)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertPlanEquals(expectedPlan,actualPlan)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertEquals(expectedPlan,actualPlan)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    textProto.charAt(0) == UTF8_BOM_CODE || textProto.charAt(0) == UTF8_BOM_CODE\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    !textProto.isEmpty() && textProto.charAt(0) == UTF8_BOM_CODE\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    textProto.charAt(0) == UTF8_BOM_CODE\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    future.get(60,TimeUnit.SECONDS)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    future.get(120,TimeUnit.SECONDS)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    future.get(30,TimeUnit.SECONDS)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "package java_programs;\nimport java.util.*;\nimport java.lang.Math.*;\n/*\n * To change this template, choose Tools | Templates\n * and open the template in the editor.\n */\n\n/**\n *\n * @author Angela Chen\n */\npublic class SHORTEST_PATH_LENGTHS {\n    // Define Infinite as a large enough value for vertices not connected to each other",
+  "syntax_valid": false,
+  "reference": "package correct_java_programs;\nimport java.util.*;\nimport java.lang.Math.*;\n/*\n * To change this template, choose Tools | Templates\n * and open the template in the editor.\n */\n\n/**\n *\n * @author Angela Chen\n */\npublic class SHORTEST_PATH_LENGTHS {\n    // Define Infinite as a large enough value. This value will be used\n    // for vertices not connected to each other\n    final static int INF = 99999;\n    public static Map<List<Integer>,Integer> shortest_path_lengths(int numNodes, Map<List<Integer>,Integer> length_by_edge) {\n        Map<List<Integer>,Integer> length_by_path = new HashMap<>();\n        for (int i = 0; i < numNodes; i++) {\n            for (int j =0; j < numNodes; j++) {\n                List<Integer> edge = new ArrayList<>(Arrays.asList(i,j));\n                if (i == j) {\n                    length_by_path.put(edge, 0);\n                }\n                else if (length_by_edge.containsKey(edge) ) {\n                    length_by_path.put(edge, length_by_edge.get(edge));\n                } else {\n                    length_by_path.put(edge, INF);\n                }\n            }\n        }\n        for (int k = 0; k < numNodes; k++) {\n            for (int i = 0; i < numNodes; i++) {\n                for (int j = 0; j < numNodes; j++) {\n                    int update_length = Math.min(length_by_path.get(Arrays.asList(i,j)),\n                                                 sumLengths(length_by_path.get(Arrays.asList(i,k)),\n                                                            length_by_path.get(Arrays.asList(k,j))));\n\n                    length_by_path.put(Arrays.asList(i,j), update_length);\n                }\n            }\n        }\n        return length_by_path;\n    }\n\n    static private int sumLengths(int a, int b) {\n        if(a == INF || b == INF) {\n            return INF;\n        }\n        return a + b;\n    }\n\n}\n",
+  "buggy": "package java_programs;\nimport java.util.*;\nimport java.lang.Math.*;\n/*\n * To change this template, choose Tools | Templates\n * and open the template in the editor.\n */\n\n/**\n *\n * @author Angela Chen\n */\npublic class SHORTEST_PATH_LENGTHS {\n    // Define Infinite as a large enough value. This value will be used\n    // for vertices not connected to each other\n    final static int INF = 99999;\n    public static Map<List<Integer>,Integer> shortest_path_lengths(int numNodes, Map<List<Integer>,Integer> length_by_edge) {\n        Map<List<Integer>,Integer> length_by_path = new HashMap<>();\n        for (int i = 0; i < numNodes; i++) {\n            for (int j =0; j < numNodes; j++) {\n                List<Integer> edge = new ArrayList<>(Arrays.asList(i,j));\n                if (i == j) {\n                    length_by_path.put(edge, 0);\n                }\n                else if (length_by_edge.containsKey(edge) ) {\n                    length_by_path.put(edge, length_by_edge.get(edge));\n                } else {\n                    length_by_path.put(edge, INF);\n                }\n            }\n        }\n        for (int k = 0; k < numNodes; k++) {\n            for (int i = 0; i < numNodes; i++) {\n                for (int j = 0; j < numNodes; j++) {\n                    int update_length = Math.min(length_by_path.get(Arrays.asList(i,j)),\n                                                 sumLengths(length_by_path.get(Arrays.asList(i,k)),\n                                                            length_by_path.get(Arrays.asList(j,k))));\n                    length_by_path.put(Arrays.asList(i,j), update_length);\n                }\n            }\n        }\n        return length_by_path;\n    }\n\n    static private int sumLengths(int a, int b) {\n        if(a == INF || b == INF) {\n            return INF;\n        }\n        return a + b;\n    }\n\n}\n",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    args.length == 1\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    args == null || args.length == 0\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    args.length == 0\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    headerFilterStrategy.applyFilterToCamelHeaders(entry.getKey(),entry.getValue())\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    headerFilterStrategy.applyFilterToExternalHeaders(entry.getKey(),entry.getValue(),camelExchange)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    headerFilterStrategy.applyFilterToCamelHeaders(entry.getKey(),entry.getValue(),camelExchange)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    logger.debug(\"Item not found while generating chart.\")\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    logger.error(\"Item not found error while generating chart.\",e)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    logger.debug(\"Item not found error while generating chart.\")\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    16\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    25\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    24\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    id=15836\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    id=10835\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    id=15835\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    NUMBER_OF_IDS_PER_THREAD=200001\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    NUMBER_OF_IDS_PER_THREAD=40000\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    NUMBER_OF_IDS_PER_THREAD=400001\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new SctpMessage(streamIdentifier,protocolIdentifier,unordered,msg.retain()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new SctpMessage(protocolIdentifier,streamIdentifier,unordered,msg.retain())\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new SctpMessage(streamIdentifier,protocolIdentifier,unordered,msg.retain())\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Color.fromRGB(0xF0F0F0,0xF0F0)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Color.fromRGB(0x1E1B1B)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Color.fromRGB(0xF0F0F0)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "python",
+  "output": "def next_palindrome(digit_list):\n    high_mid = len(digit_list) - 1) // 2\n    while high_mid < len(digit_list) and low_mid >= 0:\n        if digit_list[high_mid] == 9:\n                digit_list[low_mid] = 0\n                high_mid -= 1\n        else:\n                digit_list[high_mid]",
+  "syntax_valid": false,
+  "reference": "def next_palindrome(digit_list):\n    high_mid = len(digit_list) // 2\n    low_mid = (len(digit_list) - 1) // 2\n    while high_mid < len(digit_list) and low_mid >= 0:\n        if digit_list[high_mid] == 9:\n            digit_list[high_mid] = 0\n            digit_list[low_mid] = 0\n            high_mid += 1\n            low_mid -= 1\n        else:\n            digit_list[high_mid] += 1\n            if low_mid != high_mid:\n                digit_list[low_mid] += 1\n            return digit_list\n    return [1] + (len(digit_list) - 1) * [0] + [1]\n",
+  "buggy": "def next_palindrome(digit_list):\n    high_mid = len(digit_list) // 2\n    low_mid = (len(digit_list) - 1) // 2\n    while high_mid < len(digit_list) and low_mid >= 0:\n        if digit_list[high_mid] == 9:\n            digit_list[high_mid] = 0\n            digit_list[low_mid] = 0\n            high_mid += 1\n            low_mid -= 1\n        else:\n            digit_list[high_mid] += 1\n            if low_mid != high_mid:\n                digit_list[low_mid] += 1\n            return digit_list\n    return [1] + (len(digit_list)) * [0] + [1]\n\n\"\"\"\nFinds the next palindromic integer when given the current integer\nIntegers are stored as arrays of base 10 digits from most significant to least significant\n\nInput:\n    digit_list: An array representing the current palindrome\n\nOutput:\n    An array which represents the next palindrome\n\nPreconditions:\n    The initial input array represents a palindrome\n\nExample\n    >>> next_palindrome([1,4,9,4,1])\n    [1,5,0,5,1]\n\"\"\"\n",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    10\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    -100\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    100\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    168\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    202\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    138\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    worldVertices.length > localVertices.length\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    worldVertices.length != localVertices.length\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    worldVertices.length < localVertices.length\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new byte[32]\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new byte[17]\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new byte[16]\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    AbstractSplitManager.class\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    CassandraSplitManager.class\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ConnectorSplitManager.class\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    objects == null || objects.isEmpty()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    object == null\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    objects == null\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    mTfs.getFileById(fileId)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    tfs.getFile(fileId)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    mTfs.getFile(fileId)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    route.setDelay(1000)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    route.setDelay(6000)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    route.setDelay(5000)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    testError(js,ConstCheck.CONST_REASSIGNED_VALUE_ERROR,js)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    testWarning(js,ConstCheck.CONST_REASSIGNED_VALUE_ERROR)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    testError(js,ConstCheck.CONST_REASSIGNED_VALUE_ERROR)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    before != before\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    before == after\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    before != after\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    renderer.fillRect(x + rect.x + settings.paddingX,y + rect.y + settings.paddingY,rect.width - settings.paddingX,rect.height - settings.paddingY)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    renderer.rect(x + rect.x + settings.paddingX,y + rect.y + settings.paddingY,rect.width - settings.paddingX,rect.height - settings.paddingY)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    renderer.filledRect(x + rect.x + settings.paddingX,y + rect.y + settings.paddingY,rect.width - settings.paddingX,rect.height - settings.paddingY)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    FileSystem.getLocal(conf).remove(localScratchDir)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    FileSystem.getLocal(conf).delete(localScratchDir,true)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    FileSystem.getLocal(conf).delete(localScratchDir)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    propMember.getType(beanDesc.bindingsForBeanType()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    propMember.getType()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    propMember.getType(beanDesc.bindingsForBeanType())\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new DefaultPropertyNamePatternMatcher(delimeters,\"aaa\",\"bbbb\",\"ccccc\")\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new DefaultPropertyNamePatternsMatcher(delimiters,\"aaa\",\"bbbb\",\"ccccc\")\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new DefaultPropertyNamePatternsMatcher(delimeters,\"aaa\",\"bbbb\",\"ccccc\")\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Exception e\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Exception e\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Throwable e\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getRequestMethod == null || getRequestMethod.isEmpty()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getRequestMethod != null\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getRequestMethod == null\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Assert.assertEquals(msg,msg,\"Unexpected token type: methodStub\")\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Assert.assertEquals(\"Unexpected token type: methodStub\",msg)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Assert.assertEquals(msg,\"Unexpected token type: methodStub\")\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new IllegalArgumentException(\"Missing type parameter.\")\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new TypeException(\"TypeHandler '\" + getClass() + \"' extends TypeReference but misses the type parameter. \"+ \"Remove the extension or add a type parameter to it.\")\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new RuntimeException(\"Missing type parameter.\")\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    0\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    0\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    1\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    configureComponent(COMPONENT)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    configure(COMPONENT,\"cxf-jaxb\")\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    configure(COMPONENT)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    OpenmrsProfileWithoutTest2Module.class\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    OpenmrsProfileWithoutMissingModule.class\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    OpenmrsProfileWithoutTest1Module.class\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    32\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    17\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    16\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new CommandFormatException(\"Communication error\",e);\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new CommandLineException(\"Communication error\",e)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new CommandFormatException(\"Communication error\",e)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    mTfs.setPin(mTfs.open(path),false)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    mTfs.unpin(mTfs.open(path))\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    mTfs.setPin(mTfs.open(path),true)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    16 * Bytes.SIZEOF_LONG\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    7 * Bytes.SIZEOF_LONG\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    8 * Bytes.SIZEOF_LONG\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertThat(response).isEqualToIgnoringCase(\"OK.\\n\")\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertThat(response).isEqualTo(\"Ok.\\n\")\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertThat(response).isEqualToIgnoringCase(\"Ok.\\n\")\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    interceptorParamTypes.length + 1\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    interceptorParamTypes.length - 3\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    interceptorParamTypes.length - 1\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Callable<Long>\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Callable<Long>\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Callable<Integer>\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ConnectionFactory connectionFactory\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ConnectionFactory connectionFactory\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    CachingConnectionFactory connectionFactory\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    2f / 2f\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    9f / 10f\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    2f / 3f\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    log.tracef(\"%s finished request %d\",ManagementChannel.this,ManagementChannel.this)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    log.tracef(\"%s finished request %d\",ManagementChannel.this,header.getBatchId())\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    log.tracef(\"%s finished request %d\",ManagementChannel.this)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getDuration()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getConnectTimeout()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getTimeout()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ChannelBuffers.copyBuffer(sb.toString().getBytes(bodyCharset))\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ChannelBuffers.wrappedBuffer(sb.toString().getBytes(bodyCharset))\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ChannelBuffers.copiedBuffer(sb.toString().getBytes(bodyCharset))\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    from(\"jms:queue2:parallelLoanRequestQueue\").process(new CreditAgency()).multicast(new BankResponseAggregationStrategy().setAggregatingOutMessage(true)).parallelProcessing(false)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    from(\"jms:queue2:parallelLoanRequestQueue\").process(new CreditAgency()).multicast(new BankResponseAggregationStrategy().setAggregatingOutMessage(true)).setParallelProcessing(true)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    from(\"jms:queue2:parallelLoanRequestQueue\").process(new CreditAgency()).multicast(new BankResponseAggregationStrategy().setAggregatingOutMessage(true)).parallelProcessing(true)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getFirstByType(type,withProxy,true)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getFirstByType(type)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getFirstByType(type,withProxy)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Context.getVisitService().getAllVisitTypes(false)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Context.getVisitService().getAllVisitTypes()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Context.getVisitService().getAllVisitTypes(true)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "public int add ( int a , int b ) {",
+  "syntax_valid": false,
+  "reference": "public int add ( int a , int b ) { return a + b ; } \n",
+  "buggy": "public int add ( int a , int b ) { return a * b ; } \n",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    c >= values.length()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    c <= values.length()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    c < values.length()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    FileSystemMaster.class\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    FileSystemMaster.class\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    DefaultFileSystemMaster.class\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    latch.await(0,TimeUnit.MINUTES)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    latch.await(5,TimeUnit.MINUTES)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    latch.await(1,TimeUnit.MINUTES)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Thread.sleep(1000)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Thread.sleep(500)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Thread.sleep(100)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Color.fromRGB(0x6689D2)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Color.fromRGB(0x51301A)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Color.fromRGB(0x6689D3)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    mock2.expectedMinimumMessageCount(2)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    mock2.expectedMinimumMessageCount(2)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    mock2.expectedMinimumMessageCount(3)\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    id=15660\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    id=16507\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    id=15860\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    synchronized (this) {   transformed =initializer.initializeBroadcastVariable(data);     data=null;   }   return transformed; }\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    synchronized (references) {   if (transformed == null) {     transformed=initializer.initializeBroadcastVariable(data);     data=null;   }   return transformed; }\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    synchronized (this) {   if (transformed == null) {     transformed=initializer.initializeBroadcastVariable(data);     data=null;   }   return transformed; }\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    r.getUri()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    r.getUri().getPath()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    r.getUri().toString()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    return sinkMaxSize;\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    return maxPagePartitioningBufferSize;\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    return sinkMaxBufferSize;\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new GenericAggregationFunction(name,inputTypes,intermediateType,outputType,true,aggregationAnnotation.approximate(),factory)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new GenericAggregationFunction(name,inputTypes,intermediateType,outputType,true,aggregationAnnotation.approximate(),factory)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new GenericAggregationFunction(name,inputTypes,intermediateType,outputType,false,aggregationAnnotation.approximate(),factory)\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    IOConverter.fromInputStream(s)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    IOConverter.toInputStream(s,null)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    IOConverter.toInputStream(s)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertEquals(mock.getExchanges().get(1).getIn().getHeader(ChronicleEngineConstants.OLD_VALUE),\"val-1\")\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertEquals(\"val-2\",mock.getExchanges().get(1).getIn().getHeader(ChronicleEngineConstants.OLD_VALUE))\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertEquals(mock.getExchanges().get(1).getIn().getHeader(ChronicleEngineConstants.OLD_VALUE),\"val-2\")\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    return BLOCK_ID;\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    return EOF_DATA;\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    return EOF_BLOCK_ID;\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    public BaseBuilder setAllowPoolingConnection(boolean allowPoolingConnection){   configBuilder.setAllowPoolingConnection(allowPoolingConnection);   return this; }\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    public Builder setAllowPoolingConnection(boolean allowPoolingConnection){   configBuilder.setAllowPoolingConnection(allowPoolingConnection);   return this; }\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    public DerivedBuilder setAllowPoolingConnection(boolean allowPoolingConnection){   configBuilder.setAllowPoolingConnection(allowPoolingConnection);   return this; }\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    field.get(instanceRef,value)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    field.set(instance,value)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    field.set(instanceRef,value)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    t.add(R.id.frame,new SampleListFragment());\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    t.replace(R.id.frame,new SampleListFragment())\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    t.add(R.id.frame,new SampleListFragment())\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    columnType.equalsIgnoreCase(\"float\")\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    columnType.equalsIgnoreCase(\"double\") || columnType.equalsIgnoreCase(\"float\")\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    columnType.equalsIgnoreCase(\"double\")\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    processEngineConfiguration.setEnableSafeBpmnXml(true)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    processEngineConfiguration.setEnableSafeBpmnXml(true)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    processEngineConfiguration.setEnableSafeBpmnXml(false)\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    mock.setMinimumResultWaitTime(1000)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    mock.setMinimumResultWaitTime(1500)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    mock.setMinimumResultWaitTime(1900)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new MD5Renderer(model,false)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new MD5Renderer(model,false,true)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new MD5Renderer(model,true)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new JSONParseSpec(new TimestampSpec(\"timestamp\",\"auto\"),new DimensionsSpec(\"timestamp\",\"auto\"),new DimensionsSpec(null,null,null),JSONParseSpec.JSON)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new JSONParseSpec(new TimestampSpec(\"timestamp\",\"auto\"),new DimensionsSpec(null,null,null))\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new JSONParseSpec(new TimestampSpec(\"timestamp\",\"auto\"),new DimensionsSpec(null,null,null),JSONParseSpec.JSON)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getPath(\"OutputPackageDeclarationDiffDirectoryAtParent.java\")\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getNonCompilablePath(\"InputPackageDeclarationDiffDirectoryAtParent.java\")\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getPath(\"InputPackageDeclarationDiffDirectoryAtParent.java\")\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new Tag(\"text\",line)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new Tag(text,line,this)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new Tag(text,line)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new WebSocketFrame(payload)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new BinaryWebSocketFrame(finalFragment,rsv,payload)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new BinaryWebSocketFrame(payload)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getPreferences().getProperty(key,value)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getPreferences().put(key,value)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getPreferences().setProperty(key,value)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    values[i] != values\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    values[i] == value\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    values[i] == values\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new Path(\"part-\" + i + '-'+ j).toString()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new Path(bucketPath,\"part-\" + i + '-'+ j).getPath()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new Path(bucketPath,\"part-\" + i + '-'+ j).toString()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    batteryVp >= low\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    batteryVp > high\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    batteryVp >= high\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    contentType != null && contentType != null\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    contentType != null && charset == null\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    contentType != null\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    verifyCollector(collector)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    verify(collector,never())\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    verify(collector)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    10\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    1033\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    9\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Assert.assertEquals(stringNumber,stringNumber)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Assert.assertEquals(0,stringNumber)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Assert.assertEquals(stringNumber,0)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    id=15656\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    id=16503\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    id=15856\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    handshakeStatus != HandshakeStatus.NOT_HANDSHAKING\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    handshakeStatus == HandshakeStatus.NOT_HANDSHAKING || handshakeStatus == HandshakeStatus.FINISHED\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    handshakeStatus == HandshakeStatus.NOT_HANDSHAKING\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    report(n,MISPLACED_ANNOTATION,true)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    report(n,MISPLACED_ANNOTATION,\"@abstract\",\"only functions or methods can be abstract\")\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    report(n,MISPLACED_ANNOTATION)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    mTfs.createFile(new TachyonURI(\"/root/testFile2\"))\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    tfs.createFile(new TachyonURI(\"/root/testFile1\"))\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    mTfs.createFile(new TachyonURI(\"/root/testFile1\"))\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "public java.lang.Long getId ( ) { return id ; }",
+  "syntax_valid": false,
+  "reference": "public java.lang.Long getId ( ) { return ( ( long ) ( 0 ) ) ; } \n",
+  "buggy": "public java.lang.Long getId ( ) { return null ; } \n",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    lastCompletedOffset != lastCompletedOffset && lastCompletedOffset\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    _committedTo != lastCompletedOffset\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    lastCompletedOffset != lastCompletedOffset\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    super(RowResolver.getCombinedRR(leftRR,rightRR),true,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    super(RowResolver.getCombinedRR(leftRR,rightRR),true,false,false,false,false,false,false,false,true,false);\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    super(RowResolver.getCombinedRR(leftRR,rightRR),true,false,false,false,false,false,false,false,false,false);\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    this(host,port,threadName,queueSize,timeout,SEND_BUFFER_SIZE,DEFAULT_BUFFER_SIZE)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    this(host,port,threadName,queueSize,timeout,sendBufferSize,DEFAULT_BUFFER_SIZE);\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    this(host,port,threadName,queueSize,timeout,SEND_BUFFER_SIZE,DEFAULT_BUFFER_SIZE);\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    converter.convertTo(rightValue.getClass(),rightValue)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    converter.tryConvertTo(rightValue.getClass(),leftValue)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    converter.convertTo(rightValue.getClass(),leftValue)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    addRegionStateToPut(putA,RegionState.State.CLOSED,RegionState.State.CLOSED)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    addRegionStateToPut(putB,RegionState.State.CLOSED)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    addRegionStateToPut(putA,RegionState.State.CLOSED)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "python",
+  "output": "def bitcount(n):\n    count = 0\n    while n:\n        n ^= n - 1\n        count += 1\n    return count\n\n\n\"\"\"\nBitcount\nbitcount\n\n\nInput:\n    n: a nonnegative int\n\nOutput:\n    The number of 1-bits in the binary encoding of n\n\nExamples:\n    >>> bitcount(127)\n    >>> bitcount(128)",
+  "syntax_valid": false,
+  "reference": "\ndef bitcount(n):\n    count = 0\n    while n:\n        n &= n - 1\n        count += 1\n    return count\n",
+  "buggy": "\ndef bitcount(n):\n    count = 0\n    while n:\n        n ^= n - 1\n        count += 1\n    return count\n\n\n\"\"\"\nBitcount\nbitcount\n\n\nInput:\n    n: a nonnegative int\n\nOutput:\n    The number of 1-bits in the binary encoding of n\n\nExamples:\n    >>> bitcount(127)\n    7\n    >>> bitcount(128)\n    1\n\"\"\"\n",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Files.remove(file.toPath())\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Files.deleteIfExists(file.toPath())\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Files.delete(file.toPath())\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    controller.handleSubmission(request,new MockHttpSession(),new ModelMap(),\"Save User\",\"pass123\",\"pass123\",new String[0],user,new BindException(user,\"user\")))\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    controller.handleSubmission(request,new MockHttpSession(),new ModelMap(),\"Save User\",\"pass123\",\"pass123\",new String[0],\"true\",user,new BindException(user,\"user\"))\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    controller.handleSubmission(request,new MockHttpSession(),new ModelMap(),\"Save User\",\"pass123\",\"pass123\",new String[0],user,new BindException(user,\"user\"))\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    tickTupleInterval != 0\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    flushIntervalSecs == 0\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    tickTupleInterval == 0\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    PathLookupOptimizer.class\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    PartitionColumnsSeparator.class\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    PointLookupOptimizer.class\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    IOException ex\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Exception ex\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    IllegalStateException ex\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    this.logger.isDebugEnabled()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    this.logger.isDebugEnabled()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    this.logger.isWarnEnabled()\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    prevNerStartIndex != (start - 1) || nextNerStartIndex != end\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    prevNerEndIndex != (start - 1) && nextNerStartIndex != end\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    prevNerEndIndex != (start - 1) || nextNerStartIndex != end\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "private boolean equals ( java.lang.Object a , java.lang.Object b ) { if ( a == null ) return b == null ; return a == null ; }",
+  "syntax_valid": true,
+  "reference": "static boolean equals ( java.lang.Object a , java.lang.Object b ) { if ( a == null ) return b == null ; return a . equals ( b ) ; } \n",
+  "buggy": "private boolean equals ( java.lang.Object a , java.lang.Object b ) { if ( a == null ) return b == null ; return a . equals ( b ) ; } \n",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    cluster.getRexBuilder().makeCall(calciteOp,childRexNodeLst,cluster.getRexBuilder().makeCall(calciteOp,childRexNodeLst)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    cluster.getRexBuilder().makeCall(retType,calciteOp,childRexNodeLst)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    cluster.getRexBuilder().makeCall(calciteOp,childRexNodeLst)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    scrollbarsOnTop && scrollY\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    !fadeScrollBars && scrollbarsOnTop && scrollX\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    scrollbarsOnTop && scrollX\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ChannelBuffers.copyBuffer(request.getByteData())\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ChannelBuffers.wrappedBuffer(request.getByteData())\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ChannelBuffers.copiedBuffer(request.getByteData())\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    log.info(\"Wanted to terminate %,d workers, but couldn't find lazy ones!\")\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    log.info(\"Wanted to terminate %,d workers, but couldn't find any lazy ones!\",excessWorkers)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    log.info(\"Wanted to terminate %,d workers, but couldn't find any lazy ones!\")\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "python",
+  "output": "def topological_ordering(nodes):\n    ordered_nodes = [node for node in nodes if not node.incoming_nodes]\n    for node in ordered_nodes:\n        for nextnode in node.outgoing_nodes:\n            if set(ordered_nodes).issuperset(nextnode.outgoing_nodes) and nextnode not in ordered_nodes:\n                ordered_nodes.append(nextnode)\n\n    return ordered_",
+  "syntax_valid": true,
+  "reference": "def topological_ordering(nodes):\n    ordered_nodes = [node for node in nodes if not node.incoming_nodes]\n\n    for node in ordered_nodes:\n        for nextnode in node.outgoing_nodes:\n            if set(ordered_nodes).issuperset(nextnode.incoming_nodes) and nextnode not in ordered_nodes:\n                ordered_nodes.append(nextnode)\n\n    return ordered_nodes\n",
+  "buggy": "def topological_ordering(nodes):\n    ordered_nodes = [node for node in nodes if not node.incoming_nodes]\n\n    for node in ordered_nodes:\n        for nextnode in node.outgoing_nodes:\n            if set(ordered_nodes).issuperset(nextnode.outgoing_nodes) and nextnode not in ordered_nodes:\n                ordered_nodes.append(nextnode)\n\n    return ordered_nodes\n\n\"\"\"\nTopological Sort\n\nInput:\n    nodes: A list of directed graph nodes\n\nPrecondition:\n    The input graph is acyclic\n\nOutput:\n    An OrderedSet containing the elements of nodes in an order that puts each node before all the nodes it has edges to\n\"\"\"\n",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ParseUtils.parseHumidity(S300TH_DATA_2)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ParseUtils.parseS300THHumidity(S300TH_DATA_1)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ParseUtils.parseHumidity(S300TH_DATA_1)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertFalse(latch.await(5,TimeUnit.MINUTES))\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertTrue(\"map size is : \" + map.size(),latch.await(5,TimeUnit.MINUTES))\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertTrue(latch.await(5,TimeUnit.MINUTES))\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new HttpClientCodec(4096,8192,8192,false)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new HttpClientCodec(4096,8192,true)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new HttpClientCodec(4096,8192,8192,true)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getClientConfig().getAddresses()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getClientConfig().getAddresses()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getClientConfig().getAddressList()\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "package java_programs;\nimport java.util.*;\n/*\n * To change this template, choose Tools | Templates\n * and open the template in the editor.\n */\n\n/**\n *\n * @author derricklin\n */\npublic class LCS_LENGTH {\n    public static Integer lcs_length(String s, String t) {\n        // make a Counter\n        // pair? no! just hashtable to",
+  "syntax_valid": false,
+  "reference": "package correct_java_programs;\nimport java.util.*;\n\n/*\n * To change this template, choose Tools | Templates\n * and open the template in the editor.\n */\n\n/**\n *\n * @author derricklin\n */\npublic class LCS_LENGTH {\n    public static Integer lcs_length(String s, String t) {\n        // make a Counter\n        // pair? no! just hashtable to a hashtable.. woo.. currying\n\n        Map<Integer, Map<Integer,Integer>> dp = new HashMap<Integer,Map<Integer,Integer>>();\n\n        // just set all the internal maps to 0\n        for (int i=0; i < s.length(); i++) {\n            Map<Integer,Integer> initialize = new HashMap<Integer,Integer>();\n            dp.put(i, initialize);\n            for (int j=0; j < t.length(); j++) {\n                Map<Integer,Integer> internal_map = dp.get(i);\n                internal_map.put(j,0);\n                dp.put(i, internal_map);\n            }\n        }\n\n        // now the actual code\n        for (int i=0; i < s.length(); i++) {\n            for (int j=0; j < t.length(); j++) {\n                if (s.charAt(i) == t.charAt(j)) {\n\n                //\tdp.get(i-1).containsKey(j-1)\n                    if (dp.containsKey(i-1)&&dp.get(i-1).containsKey(j-1)) {\n                        Map<Integer, Integer> internal_map = dp.get(i);\n                        int insert_value = dp.get(i-1).get(j-1) + 1;\n                        internal_map.put(j, insert_value);\n                        dp.put(i,internal_map);\n                    } else {\n                        Map<Integer, Integer> internal_map = dp.get(i);\n                        internal_map.put(j,1);\n                        dp.put(i,internal_map);\n                    }\n                }\n            }\n        }\n\n        if (!dp.isEmpty()) {\n            List<Integer> ret_list = new ArrayList<Integer>();\n            for (int i=0; i<s.length(); i++) {\n                ret_list.add(!dp.get(i).isEmpty() ? Collections.max(dp.get(i).values()) : 0);\n            }\n            return Collections.max(ret_list);\n        } else {\n            return 0;\n        }\n    }\n}\n",
+  "buggy": "package java_programs;\nimport java.util.*;\n/*\n * To change this template, choose Tools | Templates\n * and open the template in the editor.\n */\n\n/**\n *\n * @author derricklin\n */\npublic class LCS_LENGTH {\n    public static Integer lcs_length(String s, String t) {\n        // make a Counter\n        // pair? no! just hashtable to a hashtable.. woo.. currying\n\n        Map<Integer, Map<Integer,Integer>> dp = new HashMap<Integer,Map<Integer,Integer>>();\n\n        // just set all the internal maps to 0\n        for (int i=0; i < s.length(); i++) {\n            Map<Integer,Integer> initialize = new HashMap<Integer,Integer>();\n            dp.put(i, initialize);\n            for (int j=0; j < t.length(); j++) {\n                Map<Integer,Integer> internal_map = dp.get(i);\n                internal_map.put(j,0);\n                dp.put(i, internal_map);\n            }\n        }\n\n        // now the actual code\n        for (int i=0; i < s.length(); i++) {\n            for (int j=0; j < t.length(); j++) {\n                if (s.charAt(i) == t.charAt(j)) {\n\n                    if (dp.containsKey(i-1)) {\n                        Map<Integer, Integer> internal_map = dp.get(i);\n                        int insert_value = dp.get(i-1).get(j) + 1;\n                        internal_map.put(j, insert_value);\n                        dp.put(i,internal_map);\n                    } else {\n                        Map<Integer, Integer> internal_map = dp.get(i);\n                        internal_map.put(j,1);\n                        dp.put(i,internal_map);\n                    }\n                }\n            }\n        }\n\n        if (!dp.isEmpty()) {\n            List<Integer> ret_list = new ArrayList<Integer>();\n            for (int i=0; i<s.length(); i++) {\n                ret_list.add(!dp.get(i).isEmpty() ? Collections.max(dp.get(i).values()) : 0);\n            }\n            return Collections.max(ret_list);\n        } else {\n            return 0;\n        }\n    }\n}\n",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new IllegalStateException(\"Command not found in spout message: \" + shellMsg)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new IllegalArgumentException(\"Command not found in spout message: \" + shellMsg)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new UnsupportedOperationException(\"Command not found in spout message: \" + shellMsg)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    expectQueryToFail(\"UserWith:Colon\",ldapUserPassword)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    expectQueryToFail(\"UserWith:Colon\",ldapUserPassword,MALFORMED_CREDENTIALS_ERROR)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    expectQueryToFail(\"UserWith:Colon\",ldapUserPassword,INVALID_CREDENTIALS_ERROR)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    propertiesComponent.isDefaultCreated(true)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    propertiesComponent == null || propertiesComponent.isDefaultCreated()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    propertiesComponent.isDefaultCreated()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    totalTime / curTime != curOps\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    curTime == 0 || totalTime / curTime == curOps\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    totalTime / curTime == curOps\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    MESSAGES.unknownMessageListenerType(resourceAdapterName,messageListenerInterface.getName()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    MESSAGES.unknownMessageListenerType(messageListenerInterface.getName(),resourceAdapterName)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    MESSAGES.unknownMessageListenerType(resourceAdapterName,messageListenerInterface.getName())\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new JSONObject();\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new JSONOrderedObject()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new JSONObject()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    elements.size() < i\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    elements != null && elements.size() > i\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    elements.size() > i\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    registry.put(\"myConf\",new XmlConfiguration(getClass().getResource(\"/ehcache/ehcache-file-config.xml\"))\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    registry.bind(\"myConf\",new XmlConfiguration(getClass().getResource(\"/ehcache/ehcache-file-config.xml\")))\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    registry.put(\"myConf\",new XmlConfiguration(getClass().getResource(\"/ehcache/ehcache-file-config.xml\")))\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Context.getVisitService().getAllVisitTypes(true)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Context.getVisitService().getAllVisitTypes(true)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Context.getVisitService().getAllVisitTypes(false)\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    id=14848\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    id=10848\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    id=15848\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    touchEventPool.get(touchEvents)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    touchEventPool.freeAll(touchEvents)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    touchEventPool.free(touchEvents)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    inner.removedNodes()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    inner.deletedRelationships()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    inner.deletedNodes()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    id=20\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    id=28\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    id=30\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    result.expectedMessageCount(2)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    result.expectedMinimumMessageCount(3)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    result.expectedMessageCount(3)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    GL20.glUniform3(location,v)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    GL20.glUniform4iv(location,v)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    GL20.glUniform4(location,v)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    channelIdle(ctx,IdleState.WRITER_IDLE,lastReadTime))\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    channelIdle(ctx,IdleState.WRITER_IDLE,lastWriteTime)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    channelIdle(ctx,IdleState.WRITER_IDLE,lastReadTime)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    program.getId()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    program.getUuid()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    program.getProgramId()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new DateTime(0)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new Date(1)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new Date(0)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    cacheDirectory.isDirectory()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    cacheDirectory.mkdirs()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    cacheDirectory.exists()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    excludesPattern == null || excludesPattern.isEmpty()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    excludesPattern == null || requestURI == null\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    excludesPattern == null\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new IndexOutOfBoundsException(\"negative offset:\" + offset)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new IndexOutOfBoundsException(\"negative offset:\" + offset)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new IllegalArgumentException(\"negative offset:\" + offset)\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertFalse(predicate.apply(pickleEvent))\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertFalse(predicate.apply(pickleEvent))\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertTrue(predicate.apply(pickleEvent))\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "python",
+  "output": "def reverse_linked_list(node):\n    prevnode = None\n    while node:\n        nextnode = node.successor\n        node.successor = prevnode\n    return prevnode\n\n\"\"\"\nReverse Linked List\nReverses a linked list and returns the new head.\n\n\"\"\"\nReverse Linked List\nReverses a linked list and returns the new head.\n\n\"\"\"\nReverse Linked List\nReverses a",
+  "syntax_valid": false,
+  "reference": "\ndef reverse_linked_list(node):\n    prevnode = None\n    while node:\n        nextnode = node.successor\n        node.successor = prevnode\n        prevnode = node\n        node = nextnode\n    return prevnode\n\n\"\"\"\ndef reverse_linked_list(node):\n    prevnode = None\n    while node:\n        nextnode = node.successor\n        node.successor = prevnode\n        prevnode, node = node, nextnode\n    return prevnode\n\ndef reverse_linked_list(node):\n    prevnode = None\n    while node:\n        nextnode = node.successor\n        node.successor = prevnode\n        node, prevnode = nextnode, node\n    return prevnode\n\n\"\"\"\n",
+  "buggy": "def reverse_linked_list(node):\n    prevnode = None\n    while node:\n        nextnode = node.successor\n        node.successor = prevnode\n        node = nextnode\n    return prevnode\n\n\n\"\"\"\nReverse Linked List\n\nReverses a linked list and returns the new head.\n\nInput:\n    node: The head of a singly-linked list\n\nPrecondition:\n    The input is acyclic\n\nSide effect:\n    Mutates the list nodes' successor pointers\n\nOutput:\n    The head of the reversed linked list\n\"\"\"\n",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    entry.getName().endsWith(BOOT_INF_CLASSES)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    entry.getName().equals(BOOT_INF_CLASSES)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    entry.getName().startsWith(BOOT_INF_CLASSES)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    props.setProperty(\"JdbcConnectionParams.PROPERTY_URL\",url)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    props.setProperty(JdbcConnectionParams.PROPERTY_URL,saveUrl)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    props.setProperty(JdbcConnectionParams.PROPERTY_URL,url)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    List<String>\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ImmutableSet<String>\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Set<String>\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    toBeRemovedKeys.clear();\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    toBeRemovedKeys.removeAll(keysToDelete)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    toBeRemovedKeys.clear()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    clients.inMemory().withClient(\"my-trusted-client\").authorizedGrantTypes(\"password\",\"authorization_code\",\"refresh_token\",\"implicit\").authorities(\"ROLE_CLIENT\",\"ROLE_TRUSTED_CLIENT\").scopes(\"read\",\"write\",\"trust\").accessToken",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    clients.inMemory().withClient(\"my-trusted-client\").authorizedGrantTypes(\"password\",\"authorization_code\",\"refresh_token\",\"implicit\").authorities(\"ROLE_CLIENT\",\"ROLE_TRUSTED_CLIENT\").scopes(\"read\",\"write\",\"trust\").accessTokenValiditySeconds(60).additionalInformation(\"foo:bar\",\"spam:bucket\",\"crap\")\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    clients.inMemory().withClient(\"my-trusted-client\").authorizedGrantTypes(\"password\",\"authorization_code\",\"refresh_token\",\"implicit\").authorities(\"ROLE_CLIENT\",\"ROLE_TRUSTED_CLIENT\").scopes(\"read\",\"write\",\"trust\").accessTokenValiditySeconds(60).additionalInformation(\"foo:bar\",\"spam:bucket\")\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    booleanSessionProperty(LEGACY_ORDER_BY,\"Use legacy rules for column resolution in ORDER BY clause\",true,featuresConfig.isLegacyOrderBy())\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    booleanSessionProperty(LEGACY_ORDER_BY,\"Use legacy rules for column resolution in ORDER BY clause\",featuresConfig.isLegacyOrderBy(),false)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    booleanSessionProperty(LEGACY_ORDER_BY,\"Use legacy rules for column resolution in ORDER BY clause\",false,featuresConfig.isLegacyOrderBy())\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ObjectHelper.isEmpty(configuration.getClusterService()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ObjectHelper.isNotEmpty(configuration.getClusterService())\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ObjectHelper.isEmpty(configuration.getClusterService())\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    DefaultBroadcaster.class.cast(resource.getBroadcaster()).broadcasterCache.getFromCache(resource)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    DefaultBroadcaster.class.cast(resource.getBroadcaster()).broadcasterCache.retrieveFromCache(resource.getBroadcaster().getID(),resource)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    DefaultBroadcaster.class.cast(resource.getBroadcaster()).broadcasterCache.retrieveFromCache(resource)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    webSocket.isClosed()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    !webSocket.isOpen()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    webSocket.isOpen()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    createWriterOptions(sourceOi,conf,cacheWriter,allocSize)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    createOrcWriterOptions(oi,conf,cacheWriter,allocSize)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    createOrcWriterOptions(sourceOi,conf,cacheWriter,allocSize)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    this.connectTo(vertex,null,null,indexOfOutputGate,indexOfInputGate,DistributionPattern.BIPARTITE,true)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    this.connectTo(vertex,null,null,indexOfOutputGate,indexOfInputGate,DistributionPattern.BIPARTITE,true)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    this.connectTo(vertex,null,null,indexOfOutputGate,indexOfInputGate,DistributionPattern.BIPARTITE,false)\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    !clusterVersion.onOrBefore(MINIMUM_ES_VERSION) && !clusterVersion.onOrBefore(MAXIMUM_ES_VERSION)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    !clusterVersion.onOrAfter(MINIMUM_ES_VERSION) || !clusterVersion.onOrBefore(MAXIMUM_ES_VERSION)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    !clusterVersion.onOrAfter(MINIMUM_ES_VERSION) && !clusterVersion.onOrBefore(MAXIMUM_ES_VERSION)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertEquals(4,AccessControlLists.getTablePermissions(conf,TEST_TABLE).size())\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertEquals(4,AccessControlLists.getTablePermissions(conf,TEST_TABLE).size())\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertEquals(5,AccessControlLists.getTablePermissions(conf,TEST_TABLE).size())\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    dbCollection.delete(clusterEvent)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    dbCollection.save(clusterEvent,WriteConcern.FSYNCED)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    dbCollection.save(clusterEvent)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    line.substring(p).trim().toLowerCase()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    line.substring(0,p).trim().toLowerCase(Locale.US)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    line.substring(0,p).trim().toLowerCase()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    final PkgControl root=ImportControlLoader.load(new File(\"import-control_WithNewElement.xml\")).toURI());\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    final ImportControl root=ImportControlLoader.load(new File(getPath(\"import-control_WithNewElement.xml\")).toURI());\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    final PkgControl root=ImportControlLoader.load(new File(getPath(\"import-control_WithNewElement.xml\")).toURI());\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getBinaryTupledSet(true)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getTupledSet()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getBinaryTupledSet()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    this(parameters,new StringBuilder(),true);\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    this(parameters,new StringBuilder(),true);\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    this(parameters,new StringBuilder(),false);\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    CommonUtils.sleepMs(10)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    CommonUtils.sleepMs(200)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    CommonUtils.sleepMs(5)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Arrays.asList(\"onContextStart\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onService",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Arrays.asList(\"onContextStart\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onComponentAdd\",\"onEndpointAdd\",\"onComponentRemove\",\"onContextStop\")\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Arrays.asList(\"onContextStart\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onServiceAdd\",\"onComponentAdd\",\"onEndpointAdd\",\"onComponentRemove\",\"onContextStop\")\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    in.write(serCondition)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    in.readFully(serCondition)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    in.read(serCondition)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    i++\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    k++\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    j++\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    response.getResponseBody().isEmpty() || response.getResponseBody().isEmpty()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    response.getResponseBody().equals(\"\")\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    response.getResponseBody().isEmpty()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    HttpRequest.put(\"http://localhost:8080/ejbws-example/SingletonEndpoint\",message)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    HttpRequest.post(\"http://localhost:8080/ejbws-example/SingletonEndpoint\",message,10,SECONDS)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    HttpRequest.put(\"http://localhost:8080/ejbws-example/SingletonEndpoint\",message,10,SECONDS)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    private static Configuration config=HBaseConfiguration.create();\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    private static final HBaseConfiguration config=new HBaseConfiguration();\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    private static final Configuration config=HBaseConfiguration.create();\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    route.setDelay(1)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    route.setDelay(5000)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    route.setDelay(5)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new IllegalStateException(\"Command not found in bolt message: \" + shellMsg)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new IllegalArgumentException(\"Command not found in bolt message: \" + shellMsg)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new UnsupportedOperationException(\"Command not found in bolt message: \" + shellMsg)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    count >= 10\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    count < 17\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    count < 12\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    parent.incrementPrioritizableForTree(amt)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    parent.decrementPrioritizableForTree0(amt)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    parent.decrementPrioritizableForTree(amt)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    toJSON(item,true)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    toJSON(item,config)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    toJSON(item)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Exception e\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Exception e\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    IOException e\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertEquals(8,set.size())\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertEquals(10,set.size())\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertEquals(9,set.size())\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Response<T>\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Response<RemoteCallResponseType>\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Response<L>\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    AbstractManagementAgent.class\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    MBeanInfoAssembler.class\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    DefaultManagementAgent.class\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    TfsShell.convertMsToDate(files[0].getCreationTimeMs())\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    CommandUtils.convertMsToDate(files[1].getCreationTimeMs())\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    TfsShell.convertMsToDate(files[1].getCreationTimeMs())\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getRawFieldBlock(i).getSize()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getRawFieldBlock(i).getRegionSizeInBytes(rowIndex,1)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getRawFieldBlock(i).getSizeInBytes()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    case ALL:\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    case FORWARD:\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    case NONE:\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    id=14239\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    id=14239\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    id=14238\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ImmutableSet.of(\"testAutoIndexKeyDroppingWithPersistence\",\"testReIndexingOfElements\",\"testGettingVerticesAndEdgesWithKeyValue\"), ImmutableSet.of(\"testAutoIndexKeyDroppingWithPersistence\",\"testReIndexingOfElements\",\"testGettingVerticesAndEdgesWithKeyValue\")",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ImmutableSet.of(\"testAutoIndexKeyDroppingWithPersistence\",\"testReIndexingOfElements\")\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ImmutableSet.of(\"testAutoIndexKeyDroppingWithPersistence\",\"testReIndexingOfElements\",\"testGettingVerticesAndEdgesWithKeyValue\")\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    1\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    10\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    2\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ctx.nextInboundMessageBuffer()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ctx.nextInboundMessageBuffer()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ctx.nextOutboundMessageBuffer()\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    resource.getUser(req,AUTHORIZERER_NAME,user,\"\")\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    resource.getUser(req,AUTHORIZER_NAME,user,\"\",null)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    resource.getUser(req,AUTHORIZER_NAME,user,\"\")\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    this.connectTo(vertex,channelType,compressionLevel,indexOfOutputGate,indexOfInputGate,distributionPattern,true)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    this.connectTo(vertex,channelType,compressionLevel,indexOfOutputGate,indexOfInputGate,distributionPattern,true)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    this.connectTo(vertex,channelType,compressionLevel,indexOfOutputGate,indexOfInputGate,distributionPattern,false)\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    List.class\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Object.class\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Map.class\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ((Number)s.first())).intValue()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ((Number)s.first()).doubleValue()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ((Number)s.first()).intValue()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    parts.length == 0\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    parts.length > 1\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    parts.length > 0\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    names[1]\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    names[0]\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    names[2]\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    parameterIsPrimitiveOrNullable(func,indexOfParamToSetToNull))\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    parameterIsPrimitiveOrNullable(func,i)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    parameterIsPrimitiveOrNullable(func,indexOfParamToSetToNull)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    defaults.jackson2Decoder(new JsonDecoder(objectMapper,EMPTY_MIME_TYPES))\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    defaults.jackson2JsonDecoder(new Jackson2JsonDecoder(objectMapper,EMPTY_MIME_TYPES))\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    defaults.jackson2Decoder(new Jackson2JsonDecoder(objectMapper,EMPTY_MIME_TYPES))\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertEquals(16,rows.size())\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertEquals(16,rows.size())\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertEquals(15,rows.size())\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new GZIPOutputStream(outputStream,false)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new GZIPOutputStream(outputStream)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new GZIPOutputStream(outputStream,true)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    EventPublishingService<ReplicationMessage,ReplicationMessageListener>\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    EventPublishingService<IdentifiedDataSerializable,ReplicatedMessageListener>\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    EventPublishingService<ReplicationMessage,ReplicatedMessageListener>\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Status.constructStatuses(get(getBaseURL() + \"statuses/retweeted_by_me.json\",null,paging.asPostParameterList(),false))\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Status.createStatuseList(get(getBaseURL() + \"statuses/retweeted_by_me.json\",null,paging.asPostParameterList(),true))\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Status.constructStatuses(get(getBaseURL() + \"statuses/retweeted_by_me.json\",null,paging.asPostParameterList(),true))\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    CHECK_TEXT.contains(\"Properties\")\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    CHECK_TEXT.computeIfAbsent(\"Properties\",unused -> \"\")\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    CHECK_TEXT.get(\"Properties\")\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    gauge.getValue() instanceof Float\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    gauge.getValue() instanceof Number\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    gauge.getValue() instanceof Long\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Ordered.HIGHEST_PRECEDENCE + 10\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Ordered.HIGHEST_PRECEDENCE + 20\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Ordered.HIGHEST_PRECEDENCE + 11\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    public static AnimationAction $(float scaleX,float scaleY,float duration){   ScaleTo action=pool.obtain();   action.scaleX=scaleX;   action.scaleY=scaleY;   action.duration=duration;   action.inv",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    public static ScaleTo $(float scaleX,float scaleY,float duration){   ScaleTo action=pool.obtain();   action.scaleX=scaleX;   action.scaleY=scaleY;   action.duration=duration;   action.invDuration=1 / duration;   return action; }\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    public static AnimationAction $(float scaleX,float scaleY,float duration){   ScaleTo action=pool.obtain();   action.scaleX=scaleX;   action.scaleY=scaleY;   action.duration=duration;   action.invDuration=1 / duration;   return action; }\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    wrapResponse\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    !wrapRequest\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    wrapRequest\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    1000 * 1000000L\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    10 * 1000000L\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    500 * 1000000L\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ActionEnum.valueOf(action)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    AsteriskActionEnum.valueOf(action)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    ActionsEnum.valueOf(action)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    mTfs.close(mTfs.open(path))\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    mTfs.free(mTfs.open(path),true)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    mTfs.free(mTfs.open(path))\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    LOG.debug(\"Creating netty input stream for block {} @ {} from client {}\",blockId,address,NetworkAddressUtils.getClientHostName())\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    LOG.debug(\"Creating netty input stream for block {} @ {} from client {}\",blockId,address,NetworkAddressUtils.getClientHostName())\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    LOG.info(\"Creating netty input stream for block {} @ {} from client {}\",blockId,address,NetworkAddressUtils.getClientHostName())\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new char[64]\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new char[8192]\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    new char[128]\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    position >= buffer.length\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    count == 0 && position == buffer.length\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    position == buffer.length\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertCompositeByteBufIsBufferCopyNeededForWrite(alloc,1,0,false)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertCompositeByteBufIsBufferCopyNeededForWrite(alloc,2,0,true)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    assertCompositeByteBufIsBufferCopyNeededForWrite(alloc,2,0,false)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "public int size ( ) {",
+  "syntax_valid": false,
+  "reference": "public int size ( ) { return this . size ( ) ; } \n",
+  "buggy": "public int size ( ) { return size ( ) ; } \n",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    @InputIntMethodAnnotation(value=-44)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    @InputMagicNumberIntMethodAnnotation(value=-45)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    @InputIntMethodAnnotation(value=-45)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Throwable cause\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Throwable cause\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Exception cause\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    obj1.isLoose && obj2.isLoose\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    obj1.isLoose && obj2.isLoose\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    obj1.isLoose || obj2.isLoose\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Pattern pattern=this.prefix;\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    StringBuffer pattern=new StringBuffer(this.prefix);\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    String pattern=this.prefix;\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    sb.toString();\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    line.toString(charset)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    sb.toString()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    view.getMode()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    view.getMode()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    view.getCurrentMode()\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    @Override public ResponseImpl example(String type,Object example){   if (examples == null) {     examples=new HashMap<String,Object>();   return this; }\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    @Override public Response example(String type,Object example){   if (examples == null) {     examples=new HashMap<String,Object>();   }   examples.put(type,example);   return this; }\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    @Override public ResponseImpl example(String type,Object example){   if (examples == null) {     examples=new HashMap<String,Object>();   }   examples.put(type,example);   return this; }\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Foundation.NSLog(\"[info] \" + tag + \": \"+message)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Foundation.log(\"[info] \" + tag + \": \"+ message)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Foundation.NSLog(\"[info] \" + tag + \": \"+ message)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Status.constructStatuses(get(getBaseURL() + \"statuses/retweets/\" + statusId + \".json\",true))\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Status.createStatuseList(get(getBaseURL() + \"statuses/retweets/\" + statusId+ \".json\",true))\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Status.constructStatuses(get(getBaseURL() + \"statuses/retweets/\" + statusId+ \".json\",true))\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    equalTo(4)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    equalTo(5)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    equalTo(6)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    lock.unlock()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    lock.unlock()\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    lock.lock()\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    14 * Bytes.SIZEOF_LONG\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    14 * Bytes.SIZEOF_LONG\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    13 * Bytes.SIZEOF_LONG\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    newCount > reservoirSize\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    newCount <= reservoirSize\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    newCount < reservoirSize\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Status.constructStatus(get(getBaseURL() + \"statuses/retweeted_to_me.json\",null,true))\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Status.createStatuseList(get(getBaseURL() + \"statuses/retweeted_to_me.json\",null,true))\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Status.constructStatuses(get(getBaseURL() + \"statuses/retweeted_to_me.json\",null,true))\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    LOGGER.error(\"{} - Failed to execute isValid() for connection, configure connection test query. ({})\",poolName,e.getMessage())\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    LOGGER.error(\"{} - Failed to execute isValid() for connection, configure connection test query. ({})\",poolName,e.getMessage())\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    LOGGER.warn(\"{} - Failed to execute isValid() for connection, configure connection test query. ({})\",poolName,e.getMessage())\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    InetAddress.getHost()\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    InetAddress.getByName(\"0.0.0.0\")\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    InetAddress.getLocalHost()\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getMockEndpoint(\"mock:event\").expectedMessageCount(4)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getMockEndpoint(\"mock:event\").expectedMessageCount(6)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getMockEndpoint(\"mock:event\").expectedMessageCount(5)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getPath(tFile).endsWith(MASTER_CONF.TEMPORARY_FOLDER)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    !getPath(tFile).startsWith(MASTER_CONF.TEMPORARY_FOLDER)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    getPath(tFile).startsWith(MASTER_CONF.TEMPORARY_FOLDER)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    width - originX\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    width - originX\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    width - originY\n  }\n}",
+  "em": true,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    JSError.make(ref.source.getName(),ref.node,NAME_DEFINED_LATE_WARNING)\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    JSError.make(ref.source.getName(),ref.node,NAME_DEFINED_LATE_WARNING,name.fullName(),parent.fullName(),parent.declaration.source.getName(),String.valueOf(parent.declaration.node.getLineno()))\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    JSError.make(ref.source.getName(),ref.node,NAME_DEFINED_LATE_WARNING,parent.fullName())\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Arrays.asList(RFXComValueSelector.RAW_DATA,RFXComValueSelector.SIGNAL_LEVEL,RFXComValueSelector.COMMAND,RFXComValueSelector.MOOD,RFXComValueSelector.DIMMING_LEVEL)",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Arrays.asList(RFXComValueSelector.RAW_DATA,RFXComValueSelector.SIGNAL_LEVEL,RFXComValueSelector.COMMAND,RFXComValueSelector.MOOD,RFXComValueSelector.DIMMING_LEVEL,RFXComValueSelector.CONTACT)\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    Arrays.asList(RFXComValueSelector.RAW_DATA,RFXComValueSelector.SIGNAL_LEVEL,RFXComValueSelector.COMMAND,RFXComValueSelector.MOOD,RFXComValueSelector.DIMMING_LEVEL)\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    DEFAULT_MAX_UNION_SIZE=10\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    DEFAULT_MAX_UNION_SIZE=30\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    DEFAULT_MAX_UNION_SIZE=20\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    CsvReporter.forRegistry(registry).convertDurationsTo(getDurationUnit())\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    CsvReporter.forRegistry(registry).convertDurationsTo(getDurationUnit()).convertRatesTo(getRateUnit())\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    CsvReporter.forRegistry(registry).convertDurationsTo(getDurationUnit()).convertDurationsTo(getRateUnit())\n  }\n}",
+  "em": false,
+  "ident": false
+ },
+ {
+  "language": "java",
+  "output": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    DEFAULT_CAPACITY=5000\n  }\n}",
+  "syntax_valid": false,
+  "reference": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    DEFAULT_CAPACITY=1000\n  }\n}",
+  "buggy": "class Wrapper {\n  void m() {\n    int value = 0; Object node = null; int count = 0;\n    Object aValue = null; Object result = null;\n    DEFAULT_CAPACITY=4000\n  }\n}",
+  "em": false,
+  "ident": false
+ }
+]

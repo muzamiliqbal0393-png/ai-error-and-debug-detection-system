@@ -1,0 +1,455 @@
+{
+  "adapter": "/home/user/ai-software-debug-system/ml/checkpoints/codebert-v7/adapter",
+  "base_model": "microsoft/codebert-base",
+  "decision": {
+    "target_class": "no_error",
+    "bias": 1.9,
+    "biases": null,
+    "objective": "macro_f1",
+    "tuned_on": "validation",
+    "rows_used": 283,
+    "validation_macro_f1": 0.7475,
+    "validation_balanced_accuracy": 0.7664,
+    "validation_clean_recall": 0.6949,
+    "note": "A single additive bias on the no_error logit, chosen on the validation split. It makes a false 'defect' claim less likely; it cannot invent signal."
+  },
+  "probe_accuracy": 0.5179,
+  "correct": 29,
+  "total": 56,
+  "by_language": {
+    "python": {
+      "correct": 15,
+      "total": 27
+    },
+    "java": {
+      "correct": 9,
+      "total": 16
+    },
+    "cpp": {
+      "correct": 5,
+      "total": 13
+    }
+  },
+  "by_class": {
+    "syntax": {
+      "correct": 0,
+      "total": 10
+    },
+    "runtime": {
+      "correct": 8,
+      "total": 10
+    },
+    "logic": {
+      "correct": 2,
+      "total": 11
+    },
+    "security": {
+      "correct": 11,
+      "total": 11
+    },
+    "no_error": {
+      "correct": 8,
+      "total": 14
+    }
+  },
+  "predicted_distribution": {
+    "no_error": 10,
+    "security": 29,
+    "runtime": 14,
+    "logic": 3
+  },
+  "results": [
+    {
+      "id": "py-ok-1",
+      "language": "python",
+      "expected": "no_error",
+      "predicted": "no_error",
+      "correct": true
+    },
+    {
+      "id": "py-ok-2",
+      "language": "python",
+      "expected": "no_error",
+      "predicted": "security",
+      "correct": false
+    },
+    {
+      "id": "py-ok-3",
+      "language": "python",
+      "expected": "no_error",
+      "predicted": "no_error",
+      "correct": true
+    },
+    {
+      "id": "py-ok-4",
+      "language": "python",
+      "expected": "no_error",
+      "predicted": "no_error",
+      "correct": true
+    },
+    {
+      "id": "py-ok-5",
+      "language": "python",
+      "expected": "no_error",
+      "predicted": "no_error",
+      "correct": true
+    },
+    {
+      "id": "py-ok-6",
+      "language": "python",
+      "expected": "no_error",
+      "predicted": "security",
+      "correct": false
+    },
+    {
+      "id": "py-ok-7",
+      "language": "python",
+      "expected": "no_error",
+      "predicted": "no_error",
+      "correct": true
+    },
+    {
+      "id": "py-syn-1",
+      "language": "python",
+      "expected": "syntax",
+      "predicted": "security",
+      "correct": false
+    },
+    {
+      "id": "py-syn-2",
+      "language": "python",
+      "expected": "syntax",
+      "predicted": "security",
+      "correct": false
+    },
+    {
+      "id": "py-syn-3",
+      "language": "python",
+      "expected": "syntax",
+      "predicted": "no_error",
+      "correct": false
+    },
+    {
+      "id": "py-syn-4",
+      "language": "python",
+      "expected": "syntax",
+      "predicted": "security",
+      "correct": false
+    },
+    {
+      "id": "py-syn-5",
+      "language": "python",
+      "expected": "syntax",
+      "predicted": "runtime",
+      "correct": false
+    },
+    {
+      "id": "py-rt-1",
+      "language": "python",
+      "expected": "runtime",
+      "predicted": "runtime",
+      "correct": true
+    },
+    {
+      "id": "py-rt-2",
+      "language": "python",
+      "expected": "runtime",
+      "predicted": "runtime",
+      "correct": true
+    },
+    {
+      "id": "py-rt-3",
+      "language": "python",
+      "expected": "runtime",
+      "predicted": "runtime",
+      "correct": true
+    },
+    {
+      "id": "py-rt-4",
+      "language": "python",
+      "expected": "runtime",
+      "predicted": "runtime",
+      "correct": true
+    },
+    {
+      "id": "py-rt-5",
+      "language": "python",
+      "expected": "runtime",
+      "predicted": "runtime",
+      "correct": true
+    },
+    {
+      "id": "py-log-1",
+      "language": "python",
+      "expected": "logic",
+      "predicted": "runtime",
+      "correct": false
+    },
+    {
+      "id": "py-log-2",
+      "language": "python",
+      "expected": "logic",
+      "predicted": "runtime",
+      "correct": false
+    },
+    {
+      "id": "py-log-3",
+      "language": "python",
+      "expected": "logic",
+      "predicted": "runtime",
+      "correct": false
+    },
+    {
+      "id": "py-log-4",
+      "language": "python",
+      "expected": "logic",
+      "predicted": "runtime",
+      "correct": false
+    },
+    {
+      "id": "py-log-5",
+      "language": "python",
+      "expected": "logic",
+      "predicted": "runtime",
+      "correct": false
+    },
+    {
+      "id": "py-sec-1",
+      "language": "python",
+      "expected": "security",
+      "predicted": "security",
+      "correct": true
+    },
+    {
+      "id": "py-sec-2",
+      "language": "python",
+      "expected": "security",
+      "predicted": "security",
+      "correct": true
+    },
+    {
+      "id": "py-sec-3",
+      "language": "python",
+      "expected": "security",
+      "predicted": "security",
+      "correct": true
+    },
+    {
+      "id": "py-sec-4",
+      "language": "python",
+      "expected": "security",
+      "predicted": "security",
+      "correct": true
+    },
+    {
+      "id": "py-sec-5",
+      "language": "python",
+      "expected": "security",
+      "predicted": "security",
+      "correct": true
+    },
+    {
+      "id": "jv-ok-1",
+      "language": "java",
+      "expected": "no_error",
+      "predicted": "no_error",
+      "correct": true
+    },
+    {
+      "id": "jv-ok-2",
+      "language": "java",
+      "expected": "no_error",
+      "predicted": "security",
+      "correct": false
+    },
+    {
+      "id": "jv-ok-3",
+      "language": "java",
+      "expected": "no_error",
+      "predicted": "no_error",
+      "correct": true
+    },
+    {
+      "id": "jv-ok-4",
+      "language": "java",
+      "expected": "no_error",
+      "predicted": "no_error",
+      "correct": true
+    },
+    {
+      "id": "jv-syn-1",
+      "language": "java",
+      "expected": "syntax",
+      "predicted": "security",
+      "correct": false
+    },
+    {
+      "id": "jv-syn-2",
+      "language": "java",
+      "expected": "syntax",
+      "predicted": "security",
+      "correct": false
+    },
+    {
+      "id": "jv-syn-3",
+      "language": "java",
+      "expected": "syntax",
+      "predicted": "security",
+      "correct": false
+    },
+    {
+      "id": "jv-rt-1",
+      "language": "java",
+      "expected": "runtime",
+      "predicted": "runtime",
+      "correct": true
+    },
+    {
+      "id": "jv-rt-2",
+      "language": "java",
+      "expected": "runtime",
+      "predicted": "runtime",
+      "correct": true
+    },
+    {
+      "id": "jv-rt-3",
+      "language": "java",
+      "expected": "runtime",
+      "predicted": "runtime",
+      "correct": true
+    },
+    {
+      "id": "jv-log-1",
+      "language": "java",
+      "expected": "logic",
+      "predicted": "security",
+      "correct": false
+    },
+    {
+      "id": "jv-log-2",
+      "language": "java",
+      "expected": "logic",
+      "predicted": "no_error",
+      "correct": false
+    },
+    {
+      "id": "jv-log-3",
+      "language": "java",
+      "expected": "logic",
+      "predicted": "security",
+      "correct": false
+    },
+    {
+      "id": "jv-sec-1",
+      "language": "java",
+      "expected": "security",
+      "predicted": "security",
+      "correct": true
+    },
+    {
+      "id": "jv-sec-2",
+      "language": "java",
+      "expected": "security",
+      "predicted": "security",
+      "correct": true
+    },
+    {
+      "id": "jv-sec-3",
+      "language": "java",
+      "expected": "security",
+      "predicted": "security",
+      "correct": true
+    },
+    {
+      "id": "cc-ok-1",
+      "language": "cpp",
+      "expected": "no_error",
+      "predicted": "security",
+      "correct": false
+    },
+    {
+      "id": "cc-ok-2",
+      "language": "cpp",
+      "expected": "no_error",
+      "predicted": "logic",
+      "correct": false
+    },
+    {
+      "id": "cc-ok-3",
+      "language": "cpp",
+      "expected": "no_error",
+      "predicted": "security",
+      "correct": false
+    },
+    {
+      "id": "cc-syn-1",
+      "language": "cpp",
+      "expected": "syntax",
+      "predicted": "security",
+      "correct": false
+    },
+    {
+      "id": "cc-syn-2",
+      "language": "cpp",
+      "expected": "syntax",
+      "predicted": "security",
+      "correct": false
+    },
+    {
+      "id": "cc-rt-1",
+      "language": "cpp",
+      "expected": "runtime",
+      "predicted": "security",
+      "correct": false
+    },
+    {
+      "id": "cc-rt-2",
+      "language": "cpp",
+      "expected": "runtime",
+      "predicted": "security",
+      "correct": false
+    },
+    {
+      "id": "cc-log-1",
+      "language": "cpp",
+      "expected": "logic",
+      "predicted": "security",
+      "correct": false
+    },
+    {
+      "id": "cc-log-2",
+      "language": "cpp",
+      "expected": "logic",
+      "predicted": "logic",
+      "correct": true
+    },
+    {
+      "id": "cc-log-3",
+      "language": "cpp",
+      "expected": "logic",
+      "predicted": "logic",
+      "correct": true
+    },
+    {
+      "id": "cc-sec-1",
+      "language": "cpp",
+      "expected": "security",
+      "predicted": "security",
+      "correct": true
+    },
+    {
+      "id": "cc-sec-2",
+      "language": "cpp",
+      "expected": "security",
+      "predicted": "security",
+      "correct": true
+    },
+    {
+      "id": "cc-sec-3",
+      "language": "cpp",
+      "expected": "security",
+      "predicted": "security",
+      "correct": true
+    }
+  ]
+}

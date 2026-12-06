@@ -1,0 +1,117 @@
+{
+  "codebert-v2": {
+    "status": "checkpoint_invalid",
+    "matches": 0,
+    "probes": 5,
+    "base_model": null,
+    "preds": []
+  },
+  "codebert-v2-balanced": {
+    "status": "loaded_and_ran",
+    "matches": 2,
+    "probes": 5,
+    "base_model": "microsoft/codebert-base",
+    "preds": [
+      [
+        "runtime",
+        "runtime"
+      ],
+      [
+        "security",
+        "runtime"
+      ],
+      [
+        "logic",
+        "logic"
+      ],
+      [
+        "syntax",
+        "runtime"
+      ],
+      [
+        "no_error",
+        "runtime"
+      ]
+    ]
+  },
+  "codebert-v3plus": {
+    "status": "loaded_and_ran",
+    "matches": 1,
+    "probes": 5,
+    "base_model": "microsoft/codebert-base",
+    "preds": [
+      [
+        "runtime",
+        "syntax"
+      ],
+      [
+        "security",
+        "syntax"
+      ],
+      [
+        "logic",
+        "syntax"
+      ],
+      [
+        "syntax",
+        "syntax"
+      ],
+      [
+        "no_error",
+        "syntax"
+      ]
+    ]
+  },
+  "codebert-v4": {
+    "status": "loaded_and_ran",
+    "matches": 1,
+    "probes": 5,
+    "base_model": "microsoft/codebert-base",
+    "preds": [
+      [
+        "runtime",
+        "syntax"
+      ],
+      [
+        "security",
+        "syntax"
+      ],
+      [
+        "logic",
+        "syntax"
+      ],
+      [
+        "syntax",
+        "syntax"
+      ],
+      [
+        "no_error",
+        "syntax"
+      ]
+    ]
+  },
+  "codet5-v2": {
+    "status": "loaded_and_ran",
+    "matches": 0,
+    "probes": 1,
+    "base_model": "Salesforce/codet5-small",
+    "preds": [
+      [
+        null,
+        null
+      ]
+    ]
+  },
+  "codet5-v3": {
+    "status": "loaded_and_ran",
+    "matches": 1,
+    "probes": 1,
+    "base_model": "Salesforce/codet5-small",
+    "preds": [
+      [
+        null,
+        null
+      ]
+    ]
+  }
+}

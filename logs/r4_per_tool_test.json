@@ -1,0 +1,135 @@
+{
+  "split": "test",
+  "rows": 120,
+  "seconds": 64.7,
+  "by_language": {
+    "python": 40,
+    "java": 40,
+    "cpp": 40
+  },
+  "tools": {
+    "python-ast": {
+      "findings": 14,
+      "correct_category": 14,
+      "precision": 1.0,
+      "clean_rows_flagged": 0
+    },
+    "cpp-source": {
+      "findings": 13,
+      "correct_category": 13,
+      "precision": 1.0,
+      "clean_rows_flagged": 0
+    },
+    "cpp-tree-sitter": {
+      "findings": 12,
+      "correct_category": 12,
+      "precision": 1.0,
+      "clean_rows_flagged": 0
+    },
+    "java-source": {
+      "findings": 5,
+      "correct_category": 0,
+      "precision": 0.0,
+      "clean_rows_flagged": 0
+    },
+    "java-tree-sitter": {
+      "findings": 4,
+      "correct_category": 4,
+      "precision": 1.0,
+      "clean_rows_flagged": 0
+    },
+    "javac": {
+      "findings": 4,
+      "correct_category": 3,
+      "precision": 0.75,
+      "clean_rows_flagged": 0
+    },
+    "java-structure": {
+      "findings": 4,
+      "correct_category": 4,
+      "precision": 1.0,
+      "clean_rows_flagged": 0
+    }
+  },
+  "by_language_tools": {
+    "python": {
+      "python-ast": {
+        "findings": 14,
+        "precision": 1.0,
+        "clean_rows_flagged": 0
+      }
+    },
+    "java": {
+      "java-source": {
+        "findings": 5,
+        "precision": 0.0,
+        "clean_rows_flagged": 0
+      },
+      "java-tree-sitter": {
+        "findings": 4,
+        "precision": 1.0,
+        "clean_rows_flagged": 0
+      },
+      "javac": {
+        "findings": 4,
+        "precision": 0.75,
+        "clean_rows_flagged": 0
+      },
+      "java-structure": {
+        "findings": 4,
+        "precision": 1.0,
+        "clean_rows_flagged": 0
+      }
+    },
+    "cpp": {
+      "cpp-source": {
+        "findings": 13,
+        "precision": 1.0,
+        "clean_rows_flagged": 0
+      },
+      "cpp-tree-sitter": {
+        "findings": 12,
+        "precision": 1.0,
+        "clean_rows_flagged": 0
+      }
+    }
+  },
+  "recall": {
+    "python": {
+      "syntax": {
+        "rows": 14,
+        "caught_by": {
+          "python-ast": 14
+        },
+        "caught_any": 14
+      }
+    },
+    "java": {
+      "syntax": {
+        "rows": 4,
+        "caught_by": {
+          "java-structure": 2,
+          "java-tree-sitter": 4,
+          "javac": 3
+        },
+        "caught_any": 4
+      }
+    },
+    "cpp": {
+      "security": {
+        "rows": 13,
+        "caught_by": {
+          "cpp-source": 13
+        },
+        "caught_any": 13
+      },
+      "syntax": {
+        "rows": 14,
+        "caught_by": {
+          "cpp-tree-sitter": 12
+        },
+        "caught_any": 12
+      }
+    }
+  }
+}

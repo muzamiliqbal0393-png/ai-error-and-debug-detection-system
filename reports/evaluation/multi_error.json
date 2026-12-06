@@ -1,0 +1,54 @@
+{
+  "files": [
+    {
+      "file": "InventoryService.java",
+      "language": "java",
+      "lines": 531,
+      "reported": 18,
+      "expected": 17,
+      "hit": 16,
+      "missed_lines": [
+        62
+      ],
+      "execution_confirmed": 0,
+      "with_fix": 2
+    },
+    {
+      "file": "InventoryServiceSyntaxError.java",
+      "language": "java",
+      "lines": 531,
+      "reported": 19,
+      "expected": 0,
+      "hit": 0,
+      "missed_lines": [],
+      "execution_confirmed": 0,
+      "with_fix": 2
+    },
+    {
+      "file": "billing_service.py",
+      "language": "python",
+      "lines": 618,
+      "reported": 22,
+      "expected": 22,
+      "hit": 22,
+      "missed_lines": [],
+      "execution_confirmed": 0,
+      "with_fix": 4
+    },
+    {
+      "file": "warehouse.cpp",
+      "language": "cpp",
+      "lines": 485,
+      "reported": 25,
+      "expected": 23,
+      "hit": 23,
+      "missed_lines": [],
+      "execution_confirmed": 0,
+      "with_fix": 1
+    }
+  ],
+  "total_reported": 84,
+  "total_expected": 62,
+  "total_matched": 61,
+  "caveat": "expected-line table written with the rules; upper bound, not independent"
+}

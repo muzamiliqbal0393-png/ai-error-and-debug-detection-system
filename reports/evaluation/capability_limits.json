@@ -1,0 +1,102 @@
+{
+  "rows": [
+    {
+      "id": "limit-wrong-formula",
+      "language": "python",
+      "expected_category": "logic",
+      "detected_categories": [],
+      "lines": [],
+      "caught": false,
+      "sample_finding": null,
+      "why_hard": "Semantic intent is unknowable: the code is valid Python and runs fine."
+    },
+    {
+      "id": "limit-off-by-one-while",
+      "language": "python",
+      "expected_category": "runtime",
+      "detected_categories": [],
+      "lines": [],
+      "caught": false,
+      "sample_finding": null,
+      "why_hard": "Off-by-one here does not raise: index 2 is the last valid element."
+    },
+    {
+      "id": "limit-uncalled-bug",
+      "language": "python",
+      "expected_category": "runtime",
+      "detected_categories": [
+        "runtime"
+      ],
+      "lines": [
+        2
+      ],
+      "caught": true,
+      "sample_finding": "Division by zero",
+      "why_hard": "The division by zero lives in a function that never runs."
+    },
+    {
+      "id": "limit-input-dependent",
+      "language": "python",
+      "expected_category": "runtime",
+      "detected_categories": [
+        "runtime"
+      ],
+      "lines": [
+        2
+      ],
+      "caught": true,
+      "sample_finding": "Division by zero",
+      "why_hard": "Bug only triggers for negative input, which this program never supplies."
+    },
+    {
+      "id": "java-wrong-comparison",
+      "language": "java",
+      "expected_category": "logic",
+      "detected_categories": [
+        "logic"
+      ],
+      "lines": [
+        4
+      ],
+      "caught": true,
+      "sample_finding": "incompatible types: int cannot be converted to boolean",
+      "why_hard": "Assignment in condition is a rule we have; included to check it still fires."
+    },
+    {
+      "id": "java-semantic-swap",
+      "language": "java",
+      "expected_category": "logic",
+      "detected_categories": [],
+      "lines": [],
+      "caught": false,
+      "sample_finding": null,
+      "why_hard": "Returns the minimum while named max: correct syntax, correct run."
+    },
+    {
+      "id": "cpp-sign-compare",
+      "language": "cpp",
+      "expected_category": "logic",
+      "detected_categories": [],
+      "lines": [],
+      "caught": false,
+      "sample_finding": null,
+      "why_hard": "Signed/unsigned comparison flips the result; -Wall warns, plain compile does not."
+    },
+    {
+      "id": "cpp-vec-vs-raw-loop",
+      "language": "cpp",
+      "expected_category": "runtime",
+      "detected_categories": [
+        "runtime"
+      ],
+      "lines": [
+        6
+      ],
+      "caught": true,
+      "sample_finding": "BoundsAssertion: assertion __n < this->size() in libstdc++ bounds check",
+      "why_hard": "Loop reads one past the end: out-of-bounds read, no assertion on a plain operator[] if --enable-assertions is off, but _GLIBCXX_ASSERTIONS should catch it."
+    }
+  ],
+  "caught": 4,
+  "total": 8
+}

@@ -1,0 +1,45 @@
+{
+ "live_frontend": {
+  "url": "https://debugmind-ai-alpha.vercel.app",
+  "status": 200,
+  "bundle": "assets/index-DU04mAbg.js (203 KB)",
+  "features_missing": [
+   "Review Queue",
+   "Approve for training",
+   "In plain words",
+   "History pagination",
+   "severity shares legend"
+  ]
+ },
+ "live_api": {
+  "url": "https://debugmind-ai-api.vercel.app/api/health",
+  "status": 200,
+  "latency_s": 1.0,
+  "database": "PostgreSQL (Neon) connected",
+  "models": "disabled (static engine)"
+ },
+ "live_probes": [
+  {
+   "case": "Java division by values.size()",
+   "live_findings": 0,
+   "local_findings": 1,
+   "local_fix": "compiles"
+  },
+  {
+   "case": "C++ printf(\"%s\", std::string)",
+   "live_findings": 0,
+   "local_findings": 1,
+   "local_fix": "compiles"
+  },
+  {
+   "case": "POST /api/project/upload",
+   "live_status": 404,
+   "local_status": 201
+  }
+ ],
+ "local": {
+  "head": "afc11d2",
+  "tests": "128 passed",
+  "commits_ahead_of_live": "20 commits (live was built from an early snapshot)"
+ }
+}

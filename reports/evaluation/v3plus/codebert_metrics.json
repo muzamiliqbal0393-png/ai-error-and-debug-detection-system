@@ -1,0 +1,92 @@
+{
+  "records": 1500,
+  "accuracy": 0.8113,
+  "precision_macro": 0.5079,
+  "recall_macro": 0.7941,
+  "f1_macro": 0.5984,
+  "precision_weighted": 0.7382,
+  "recall_weighted": 0.8113,
+  "f1_weighted": 0.7593,
+  "confusion_matrix": [
+    [
+      16,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      32,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      7,
+      978,
+      11,
+      0
+    ],
+    [
+      0,
+      1,
+      1,
+      191,
+      0
+    ],
+    [
+      24,
+      5,
+      3,
+      230,
+      0
+    ]
+  ],
+  "per_class": {
+    "syntax": {
+      "precision": 0.3902439024390244,
+      "recall": 1.0,
+      "f1-score": 0.5614035087719298,
+      "support": 16.0
+    },
+    "runtime": {
+      "precision": 0.7111111111111111,
+      "recall": 1.0,
+      "f1-score": 0.8311688311688312,
+      "support": 32.0
+    },
+    "logic": {
+      "precision": 0.9959266802443992,
+      "recall": 0.9809428284854563,
+      "f1-score": 0.988377968671046,
+      "support": 997.0
+    },
+    "security": {
+      "precision": 0.44212962962962965,
+      "recall": 0.9896373056994818,
+      "f1-score": 0.6112,
+      "support": 193.0
+    },
+    "no_error": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 262.0
+    },
+    "accuracy": 0.8113333333333334,
+    "macro avg": {
+      "precision": 0.5078822646848329,
+      "recall": 0.7941160268369877,
+      "f1-score": 0.5984300617223614,
+      "support": 1500.0
+    },
+    "weighted avg": {
+      "precision": 0.738179584477843,
+      "recall": 0.8113333333333334,
+      "f1-score": 0.759302862335191,
+      "support": 1500.0
+    }
+  }
+}

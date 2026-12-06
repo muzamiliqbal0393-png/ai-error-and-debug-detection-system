@@ -1,0 +1,139 @@
+{
+  "probes": 5,
+  "by_mode": {
+    "model": 2,
+    "timeout": 3,
+    "fallback": 0
+  },
+  "all_four_sections": 0,
+  "line_echoed": 2,
+  "with_invented_identifiers": 5,
+  "mean_seconds_by_mode": {
+    "model": 62.1,
+    "timeout": 90.0,
+    "fallback": 0.0
+  },
+  "labels_present": {
+    "model_generated_flag": 2,
+    "requirement_notes": 2
+  },
+  "rows": [
+    {
+      "id": "py-ok-1",
+      "language": "python",
+      "class": "no_error",
+      "mode": "model",
+      "source": "local_model:Qwen2.5-Coder-0.5B-Instruct",
+      "seconds": 69.4,
+      "model_generated": true,
+      "sections": {
+        "why": false,
+        "where": false,
+        "fix": false,
+        "example": false
+      },
+      "line_echoed": false,
+      "invented_identifiers": [
+        "condition",
+        "issue",
+        "should"
+      ],
+      "requirement_note": "StarCoder2 is not used: a 3B checkpoint cannot run on this host (measured OOM at 1.29 GB RSS, 1,982 MB total). A smaller instruction-tuned code model is used instead.",
+      "text": "The issue is in the `clamp` function. The condition `if value < low:` should be `if value < low`."
+    },
+    {
+      "id": "py-syn-1",
+      "language": "python",
+      "class": "syntax",
+      "mode": "model",
+      "source": "local_model:Qwen2.5-Coder-0.5B-Instruct",
+      "seconds": 54.7,
+      "model_generated": true,
+      "sections": {
+        "why": false,
+        "where": false,
+        "fix": false,
+        "example": false
+      },
+      "line_echoed": true,
+      "invented_identifiers": [
+        "correct",
+        "has",
+        "indentation",
+        "should",
+        "spaces"
+      ],
+      "requirement_note": "StarCoder2 is not used: a 3B checkpoint cannot run on this host (measured OOM at 1.29 GB RSS, 1,982 MB total). A smaller instruction-tuned code model is used instead.",
+      "text": "The code has an indentation error at line 1. The correct indentation should be 4 spaces, not 2."
+    },
+    {
+      "id": "py-rt-1",
+      "language": "python",
+      "class": "runtime",
+      "mode": "timeout",
+      "source": "rule_based_fallback",
+      "seconds": 90.0,
+      "model_generated": false,
+      "sections": {
+        "why": false,
+        "where": false,
+        "fix": false,
+        "example": false
+      },
+      "line_echoed": false,
+      "invented_identifiers": [
+        "issue",
+        "reported",
+        "stated"
+      ],
+      "requirement_note": null,
+      "text": "executes and raises ZeroDivisionError on empty input Correct the reported issue at the stated line."
+    },
+    {
+      "id": "py-log-1",
+      "language": "python",
+      "class": "logic",
+      "mode": "timeout",
+      "source": "rule_based_fallback",
+      "seconds": 90.0,
+      "model_generated": false,
+      "sections": {
+        "why": false,
+        "where": false,
+        "fix": false,
+        "example": false
+      },
+      "line_echoed": true,
+      "invented_identifiers": [
+        "issue",
+        "reported",
+        "stated"
+      ],
+      "requirement_note": null,
+      "text": "returns 7 for 3x4; the area is 12 Correct the reported issue at the stated line."
+    },
+    {
+      "id": "py-sec-1",
+      "language": "python",
+      "class": "security",
+      "mode": "timeout",
+      "source": "rule_based_fallback",
+      "seconds": 90.1,
+      "model_generated": false,
+      "sections": {
+        "why": false,
+        "where": false,
+        "fix": false,
+        "example": false
+      },
+      "line_echoed": false,
+      "invented_identifiers": [
+        "issue",
+        "reported",
+        "stated"
+      ],
+      "requirement_note": null,
+      "text": "pickle.loads on untrusted input executes arbitrary code Correct the reported issue at the stated line."
+    }
+  ]
+}

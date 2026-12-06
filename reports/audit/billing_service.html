@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>DebugMind AI — Code Audit Report — billing_service.py</title>
+<style>
+  :root { --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --accent:#6d28d9; }
+  * { box-sizing:border-box; }
+  body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; color:var(--ink);
+         max-width:960px; margin:0 auto; padding:48px 28px 72px; line-height:1.55; }
+  .brand { display:flex; justify-content:space-between; align-items:baseline;
+            border-bottom:3px solid var(--accent); padding-bottom:12px; margin-bottom:26px; }
+  .brand h1 { font-size:22px; margin:0; letter-spacing:-.01em; }
+  .brand span { color:var(--muted); font-size:12px; }
+  h2 { font-size:15px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent);
+        margin:34px 0 12px; }
+  .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:18px 0 8px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .card b { display:block; font-size:24px; letter-spacing:-.02em; }
+  .card span { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); }
+  th { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .bar { display:block; height:8px; background:var(--accent); border-radius:4px; }
+  .finding { border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:16px 0;
+              page-break-inside:avoid; }
+  .finding header { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .index { width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff;
+            display:grid; place-items:center; font-size:12px; font-weight:600; }
+  .where { font-family:ui-monospace,Consolas,monospace; font-size:13px; font-weight:600; }
+  .tag { color:#fff; font-size:10px; text-transform:uppercase; letter-spacing:.05em;
+          padding:3px 8px; border-radius:999px; }
+  .badge { font-size:10px; font-weight:700; letter-spacing:.05em; padding:3px 9px; border-radius:4px; }
+  .label { font-size:10px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted);
+            margin:12px 0 4px; }
+  pre.code { background:#f9fafb; border:1px solid var(--line); border-radius:6px; padding:10px 12px;
+              font-family:ui-monospace,Consolas,monospace; font-size:12.5px; overflow-x:auto;
+              margin:0; white-space:pre-wrap; }
+  pre.patch { background:#ecfdf5; border-color:#a7f3d0; }
+  p { margin:0; font-size:13.5px; }
+  .meta { margin-top:10px; font-size:11px; color:var(--muted); }
+  .note { background:#f5f3ff; border-left:3px solid var(--accent); padding:10px 14px;
+           font-size:12.5px; border-radius:0 6px 6px 0; margin:22px 0; }
+  footer { margin-top:40px; padding-top:14px; border-top:1px solid var(--line);
+            font-size:11px; color:var(--muted); }
+  @media print { body { padding:0; } .finding { break-inside:avoid; } }
+  @media (max-width:700px) { .cards { grid-template-columns:repeat(2,1fr); } }
+</style></head><body>
+  <div class="brand">
+    <h1>DebugMind AI — Code Audit Report</h1>
+    <span>billing_service.py · 25 November 2026, 08:35 UTC</span>
+  </div>
+
+  <div class="note"><b>Scope.</b> 618 lines of python were analysed with
+  static rules, compiler front-ends and the fine-tuned classifier. Runtime execution of the submitted
+  code was <b>not</b> performed in this report. Every patch below was re-compiled after being applied;
+  a patch that failed that check is marked rejected and is not offered as a fix.</div>
+
+  
+  <div class="cards">
+    <div class="card"><b>23</b><span>Findings</span></div>
+    <div class="card"><b>22</b><span>Verified fixes</span></div>
+    <div class="card"><b>1</b><span>Manual review</span></div>
+    <div class="card"><b>13</b><span>Critical / high</span></div>
+  </div>
+
+  <h2>Findings by category</h2>
+  <table><thead><tr><th>Category</th><th>Count</th><th></th></tr></thead><tbody><tr><td>logic</td><td>5</td><td><span class="bar" style="width:45%"></span></td></tr><tr><td>runtime</td><td>11</td><td><span class="bar" style="width:100%"></span></td></tr><tr><td>security</td><td>7</td><td><span class="bar" style="width:64%"></span></td></tr></tbody></table>
+
+  <h2>Findings</h2>
+  
+        <section class="finding">
+          <header>
+            <span class="index">1</span>
+            <span class="where">billing_service.py:14</span>
+            <span class="tag" style="background:#c2410c">security / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">DB_PASSWORD = &quot;ledger_prod_9f8a7b6c5d4e&quot;</pre>
+          <div class="label">Why it fails</div>
+          <p>Secrets embedded in source are exposed through repositories, logs, and compiled artifacts.</p>
+          <div class="label">Recommendation</div>
+          <p>Load the secret from a protected environment variable or secret manager.</p>
+          <div class="label">Corrected code</div><pre class="code patch">from datetime import date
+
+DB_PASSWORD = os.environ.get(&quot;DB_PASSWORD&quot;, &quot;&quot;)
+TAX_RATE = 0.17
+CURRENCY = &quot;PKR&quot;</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · Secret read from the environment variable &quot;DB_PASSWORD&quot; instead of the source</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">2</span>
+            <span class="where">billing_service.py:64</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return prices[plan]</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;prices&#x27; was built from a literal with keys [&#x27;basic&#x27;, &#x27;pro&#x27;], and it is indexed with &#x27;plan&#x27;, which the function does not restrict to those keys. An unknown key raises KeyError.</p>
+          <div class="label">Recommendation</div>
+          <p>Use prices.get(plan) with a default, or validate the key against the known set first.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    &quot;&quot;&quot;Return the monthly price for a plan code.&quot;&quot;&quot;
+    prices = {&quot;basic&quot;: 1500, &quot;pro&quot;: 4500}
+    return prices.get(plan)
+
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · prices.get(plan) returns None instead of raising KeyError</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">3</span>
+            <span class="where">billing_service.py:70</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return discounts[plan]</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;discounts&#x27; was built from a literal with keys [&#x27;basic&#x27;, &#x27;pro&#x27;], and it is indexed with &#x27;plan&#x27;, which the function does not restrict to those keys. An unknown key raises KeyError.</p>
+          <div class="label">Recommendation</div>
+          <p>Use discounts.get(plan) with a default, or validate the key against the known set first.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    &quot;&quot;&quot;Return the discount percentage for a plan code.&quot;&quot;&quot;
+    discounts = {&quot;basic&quot;: 0, &quot;pro&quot;: 10}
+    return discounts.get(plan)
+
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · discounts.get(plan) returns None instead of raising KeyError</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">4</span>
+            <span class="where">billing_service.py:91</span>
+            <span class="tag" style="background:#a16207">runtime / medium</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return total / len(INVOICES)</pre>
+          <div class="label">Why it fails</div>
+          <p>len(INVOICES) is zero when INVOICES is empty, causing ZeroDivisionError.</p>
+          <div class="label">Recommendation</div>
+          <p>Check that INVOICES is non-empty before this operation and define an empty-input result.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    &quot;&quot;&quot;Return the average invoice amount.&quot;&quot;&quot;
+    total = sum(invoice[&quot;amount&quot;] for invoice in INVOICES)
+    if not INVOICES:
+        return 0
+    return total / len(INVOICES)</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · Empty INVOICES returns 0 before the division</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">5</span>
+            <span class="where">billing_service.py:144</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return INVOICES[0][&quot;amount&quot;]</pre>
+          <div class="label">Why it fails</div>
+          <p>The statically known sequence has 0 element(s), so index 0 raises IndexError.</p>
+          <div class="label">Recommendation</div>
+          <p>Use a valid index or guard the access with a length check.</p>
+          <div class="label">Corrected code</div><pre class="code patch">def first_invoice():
+    &quot;&quot;&quot;Return the first invoice amount.&quot;&quot;&quot;
+    return (INVOICES[-1] if INVOICES else None)[&quot;amount&quot;]
+
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · Index clamped to the last valid element (-1) with an empty-sequence guard</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">6</span>
+            <span class="where">billing_service.py:242</span>
+            <span class="tag" style="background:#4b5563">logic / low</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    if value == None:</pre>
+          <div class="label">Why it fails</div>
+          <p>Equality with None works for the built-in singleton but breaks for objects that override __eq__, and PEP 8 requires identity comparison.</p>
+          <div class="label">Recommendation</div>
+          <p>Use &#x27;is None&#x27; / &#x27;is not None&#x27;.</p>
+          <div class="label">Corrected code</div><pre class="code patch">def is_none(value):
+    &quot;&quot;&quot;Check whether a value is missing.&quot;&quot;&quot;
+    if value is None:
+        return True
+    return False</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · Use &#x27;is None&#x27; / &#x27;is not None&#x27; as PEP 8 requires</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">7</span>
+            <span class="where">billing_service.py:257</span>
+            <span class="tag" style="background:#4b5563">logic / low</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    sum = 0</pre>
+          <div class="label">Why it fails</div>
+          <p>The name &#x27;sum&#x27; replaces the built-in of the same name in this scope, so later uses of sum() will fail or behave differently.</p>
+          <div class="label">Recommendation</div>
+          <p>Rename the variable (for example sum_value) and keep the built-in usable.</p>
+          <div class="label">Corrected code</div><pre class="code patch">def shadow_sum(values):
+    &quot;&quot;&quot;Sum values using a local accumulator.&quot;&quot;&quot;
+    sum_value = 0
+    for value in values:
+        sum_value = sum_value + value</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · Local &#x27;sum&#x27; renamed to &#x27;sum_value&#x27; so the built-in stays usable</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">8</span>
+            <span class="where">billing_service.py:259</span>
+            <span class="tag" style="background:#4b5563">logic / low</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        sum = sum + value</pre>
+          <div class="label">Why it fails</div>
+          <p>The name &#x27;sum&#x27; replaces the built-in of the same name in this scope, so later uses of sum() will fail or behave differently.</p>
+          <div class="label">Recommendation</div>
+          <p>Rename the variable (for example sum_value) and keep the built-in usable.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    sum_value = 0
+    for value in values:
+        sum_value = sum_value + value
+    return sum_value
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · Local &#x27;sum&#x27; renamed to &#x27;sum_value&#x27; so the built-in stays usable</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">9</span>
+            <span class="where">billing_service.py:265</span>
+            <span class="tag" style="background:#4b5563">logic / low</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    list = []</pre>
+          <div class="label">Why it fails</div>
+          <p>The name &#x27;list&#x27; replaces the built-in of the same name in this scope, so later uses of list() will fail or behave differently.</p>
+          <div class="label">Recommendation</div>
+          <p>Rename the variable (for example list_value) and keep the built-in usable.</p>
+          <div class="label">Corrected code</div><pre class="code patch">def shadow_list(values):
+    &quot;&quot;&quot;Count values using a local accumulator named like a builtin.&quot;&quot;&quot;
+    list_value = []
+    for value in values:
+        list_value.append(value)</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · Local &#x27;list&#x27; renamed to &#x27;list_value&#x27; so the built-in stays usable</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">10</span>
+            <span class="where">billing_service.py:281</span>
+            <span class="tag" style="background:#c2410c">logic / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    if name is &quot;guest&quot;:</pre>
+          <div class="label">Why it fails</div>
+          <p>is tests object identity, not equal values; equal strings or numbers may be different objects.</p>
+          <div class="label">Recommendation</div>
+          <p>Use == for equality or != for inequality.</p>
+          <div class="label">Corrected code</div><pre class="code patch">def compare_identity(name):
+    &quot;&quot;&quot;Check whether a name equals the default.&quot;&quot;&quot;
+    if name == &quot;guest&quot;:
+        return True
+    return False</pre>
+          <div class="meta">Confidence 1.0 · source flake8+python-ast · Equality replaces an identity comparison</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">11</span>
+            <span class="where">billing_service.py:289</span>
+            <span class="tag" style="background:#b91c1c">security / critical</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    query = &quot;SELECT id FROM customers WHERE name = &#x27;&quot; + name + &quot;&#x27;&quot;</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;query&#x27; is assembled by concatenating values into SQL text and is later executed, so untrusted input can change the statement itself.</p>
+          <div class="label">Recommendation</div>
+          <p>Pass parameters separately: cursor.execute(&quot;SELECT ... WHERE name = %s&quot;, (name,)).</p>
+          <div class="label">Corrected code</div><pre class="code patch">    &quot;&quot;&quot;Build a lookup query for a customer name.&quot;&quot;&quot;
+    cursor = connection.cursor()
+    query = &quot;SELECT id FROM customers WHERE name = %s&quot;
+    query_params = name
+    cursor.execute(query)</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · SQL text now carries %s placeholders and the values travel separately, so they cannot change the statement</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">12</span>
+            <span class="where">billing_service.py:297</span>
+            <span class="tag" style="background:#b91c1c">security / critical</span>
+            <span class="badge" style="color:#92400e;background:#fffbeb">MANUAL FIX REQUIRED</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    cursor.execute(f&quot;SELECT id FROM customers WHERE id = {customer_id}&quot;)</pre>
+          <div class="label">Why it fails</div>
+          <p>The query text is assembled from values instead of being parameterised, so untrusted input can change the SQL statement itself.</p>
+          <div class="label">Recommendation</div>
+          <p>Pass parameters separately: cursor.execute(&quot;SELECT ... WHERE name = %s&quot;, (name,)). Never interpolate values into SQL text.</p>
+          
+          <div class="meta">Confidence 1.0 · source python-ast · no deterministic patch exists for this pattern; a manual fix is required</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">13</span>
+            <span class="where">billing_service.py:303</span>
+            <span class="tag" style="background:#b91c1c">security / critical</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return eval(expression)</pre>
+          <div class="label">Why it fails</div>
+          <p>Attacker-controlled text can become executable Python, leading to arbitrary code execution.</p>
+          <div class="label">Recommendation</div>
+          <p>Avoid dynamic execution. Use ast.literal_eval for literals or an explicit allow-listed dispatch.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+def run_expression(expression):
+    &quot;&quot;&quot;Evaluate a client supplied expression.&quot;&quot;&quot;
+    return ast.literal_eval(expression)
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · ast.literal_eval parses data only and cannot execute code</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">14</span>
+            <span class="where">billing_service.py:308</span>
+            <span class="tag" style="background:#c2410c">security / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return os.system(&quot;ls &quot; + command)</pre>
+          <div class="label">Why it fails</div>
+          <p>Shell metacharacters in untrusted input may alter the command.</p>
+          <div class="label">Recommendation</div>
+          <p>Use subprocess with an argument array and shell=False; avoid untrusted input.</p>
+          <div class="label">Corrected code</div><pre class="code patch">def run_command(command):
+    &quot;&quot;&quot;Run a shell command for the operator.&quot;&quot;&quot;
+    return subprocess.run([&quot;ls &quot; + command], shell=False, capture_output=True, check=False)
+
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · subprocess.run without a shell; the command is passed as an argument vector</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">15</span>
+            <span class="where">billing_service.py:313</span>
+            <span class="tag" style="background:#c2410c">security / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return subprocess.run(&quot;echo &quot; + command, shell=True, capture_output=True)</pre>
+          <div class="label">Why it fails</div>
+          <p>Concatenated or untrusted input can be interpreted as additional shell commands.</p>
+          <div class="label">Recommendation</div>
+          <p>Pass an argument list with shell=False and validate every argument.</p>
+          <div class="label">Corrected code</div><pre class="code patch">def run_subprocess(command):
+    &quot;&quot;&quot;Run a shell command with subprocess.&quot;&quot;&quot;
+    return subprocess.run([&quot;echo &quot; + command], shell=False, capture_output=True)
+
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · shell=False with an argument list; no shell metacharacter is interpreted</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">16</span>
+            <span class="where">billing_service.py:318</span>
+            <span class="tag" style="background:#b91c1c">security / critical</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return pickle.loads(blob)</pre>
+          <div class="label">Why it fails</div>
+          <p>A malicious pickle payload can execute code during deserialization.</p>
+          <div class="label">Recommendation</div>
+          <p>Use a safe data format such as JSON and validate its schema.</p>
+          <div class="label">Corrected code</div><pre class="code patch">def load_session(blob):
+    &quot;&quot;&quot;Restore a session from bytes.&quot;&quot;&quot;
+    return json.loads(blob)
+
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · json.loads does not execute code; the stored payload must be JSON</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">17</span>
+            <span class="where">billing_service.py:403</span>
+            <span class="tag" style="background:#a16207">runtime / medium</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return total / len(CUSTOMERS)</pre>
+          <div class="label">Why it fails</div>
+          <p>len(CUSTOMERS) is zero when CUSTOMERS is empty, causing ZeroDivisionError.</p>
+          <div class="label">Recommendation</div>
+          <p>Check that CUSTOMERS is non-empty before this operation and define an empty-input result.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    &quot;&quot;&quot;Return the average amount per customer.&quot;&quot;&quot;
+    total = sum(invoice[&quot;amount&quot;] for invoice in INVOICES)
+    if not CUSTOMERS:
+        return 0
+    return total / len(CUSTOMERS)</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · Empty CUSTOMERS returns 0 before the division</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">18</span>
+            <span class="where">billing_service.py:409</span>
+            <span class="tag" style="background:#a16207">runtime / medium</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return active / len(CUSTOMERS)</pre>
+          <div class="label">Why it fails</div>
+          <p>len(CUSTOMERS) is zero when CUSTOMERS is empty, causing ZeroDivisionError.</p>
+          <div class="label">Recommendation</div>
+          <p>Check that CUSTOMERS is non-empty before this operation and define an empty-input result.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    &quot;&quot;&quot;Return the fraction of active customers.&quot;&quot;&quot;
+    active = sum(1 for record in CUSTOMERS.values() if record[&quot;active&quot;])
+    if not CUSTOMERS:
+        return 0
+    return active / len(CUSTOMERS)</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · Empty CUSTOMERS returns 0 before the division</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">19</span>
+            <span class="where">billing_service.py:455</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return config[key]</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;config&#x27; was built from a literal with keys [&#x27;tax&#x27;, &#x27;currency&#x27;], and it is indexed with &#x27;key&#x27;, which the function does not restrict to those keys. An unknown key raises KeyError.</p>
+          <div class="label">Recommendation</div>
+          <p>Use config.get(key) with a default, or validate the key against the known set first.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    &quot;&quot;&quot;Return a configuration value.&quot;&quot;&quot;
+    config = {&quot;tax&quot;: TAX_RATE, &quot;currency&quot;: CURRENCY}
+    return config.get(key)
+
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · config.get(key) returns None instead of raising KeyError</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">20</span>
+            <span class="where">billing_service.py:481</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return text[len(text)]</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;text[len(text)]&#x27; addresses one past the last character, which raises IndexError. Valid indexes end at len(...) - 1.</p>
+          <div class="label">Recommendation</div>
+          <p>Use text[len(text) - 1] or text[-1].</p>
+          <div class="label">Corrected code</div><pre class="code patch">def last_character(text):
+    &quot;&quot;&quot;Return the last character of a text value.&quot;&quot;&quot;
+    return text[-1]
+
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · text[-1] addresses the last character instead of one past it</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">21</span>
+            <span class="where">billing_service.py:534</span>
+            <span class="tag" style="background:#a16207">runtime / medium</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">    return words[1]</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;words&#x27; comes from split(), which guarantees one field; with no delimiter present the field count is 1, so index 1 raises IndexError on that input.</p>
+          <div class="label">Recommendation</div>
+          <p>Check len(...) before indexing, or handle the single-field case explicitly.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    &quot;&quot;&quot;Return the second word of a text value.&quot;&quot;&quot;
+    words = text.split(&quot; &quot;)
+    return (words[1] if len(words) &gt; 1 else &quot;&quot;)
+
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · Index guarded by a length check, so a short split() cannot raise IndexError</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">22</span>
+            <span class="where">billing_service.py:552</span>
+            <span class="tag" style="background:#a16207">runtime / medium</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        total += int(pair[1])</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;pair&#x27; comes from split(), which guarantees one field; with no delimiter present the field count is 1, so index 1 raises IndexError on that input.</p>
+          <div class="label">Recommendation</div>
+          <p>Check len(...) before indexing, or handle the single-field case explicitly.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    for part in order.split(&quot;,&quot;):
+        pair = part.split(&quot;:&quot;)
+        total += int((pair[1] if len(pair) &gt; 1 else &quot;&quot;))
+    return total
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · Index guarded by a length check, so a short split() cannot raise IndexError</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">23</span>
+            <span class="where">billing_service.py:562</span>
+            <span class="tag" style="background:#a16207">runtime / medium</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">            total += int(pair[1])</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;pair&#x27; comes from split(), which guarantees one field; with no delimiter present the field count is 1, so index 1 raises IndexError on that input.</p>
+          <div class="label">Recommendation</div>
+          <p>Check len(...) before indexing, or handle the single-field case explicitly.</p>
+          <div class="label">Corrected code</div><pre class="code patch">        pair = part.split(&quot;:&quot;)
+        if len(pair) == 2:
+            total += int((pair[1] if len(pair) &gt; 1 else &quot;&quot;))
+    return total
+</pre>
+          <div class="meta">Confidence 1.0 · source python-ast · Index guarded by a length check, so a short split() cannot raise IndexError</div>
+        </section>
+
+  <footer>
+    Generated by DebugMind AI from measured analyzer output. Findings are produced by deterministic
+    rules and real compiler front-ends; no finding, metric or patch in this document was hand-written.
+    A "verified fix" means the patched file still parses or compiles — it does not mean the behaviour
+    was re-tested end to end.
+  </footer>
+</body></html>

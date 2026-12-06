@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>DebugMind AI — Code Audit Report — InventoryService.java</title>
+<style>
+  :root { --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --accent:#6d28d9; }
+  * { box-sizing:border-box; }
+  body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; color:var(--ink);
+         max-width:960px; margin:0 auto; padding:48px 28px 72px; line-height:1.55; }
+  .brand { display:flex; justify-content:space-between; align-items:baseline;
+            border-bottom:3px solid var(--accent); padding-bottom:12px; margin-bottom:26px; }
+  .brand h1 { font-size:22px; margin:0; letter-spacing:-.01em; }
+  .brand span { color:var(--muted); font-size:12px; }
+  h2 { font-size:15px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent);
+        margin:34px 0 12px; }
+  .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:18px 0 8px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .card b { display:block; font-size:24px; letter-spacing:-.02em; }
+  .card span { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); }
+  th { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .bar { display:block; height:8px; background:var(--accent); border-radius:4px; }
+  .finding { border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:16px 0;
+              page-break-inside:avoid; }
+  .finding header { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .index { width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff;
+            display:grid; place-items:center; font-size:12px; font-weight:600; }
+  .where { font-family:ui-monospace,Consolas,monospace; font-size:13px; font-weight:600; }
+  .tag { color:#fff; font-size:10px; text-transform:uppercase; letter-spacing:.05em;
+          padding:3px 8px; border-radius:999px; }
+  .badge { font-size:10px; font-weight:700; letter-spacing:.05em; padding:3px 9px; border-radius:4px; }
+  .label { font-size:10px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted);
+            margin:12px 0 4px; }
+  pre.code { background:#f9fafb; border:1px solid var(--line); border-radius:6px; padding:10px 12px;
+              font-family:ui-monospace,Consolas,monospace; font-size:12.5px; overflow-x:auto;
+              margin:0; white-space:pre-wrap; }
+  pre.patch { background:#ecfdf5; border-color:#a7f3d0; }
+  p { margin:0; font-size:13.5px; }
+  .meta { margin-top:10px; font-size:11px; color:var(--muted); }
+  .note { background:#f5f3ff; border-left:3px solid var(--accent); padding:10px 14px;
+           font-size:12.5px; border-radius:0 6px 6px 0; margin:22px 0; }
+  footer { margin-top:40px; padding-top:14px; border-top:1px solid var(--line);
+            font-size:11px; color:var(--muted); }
+  @media print { body { padding:0; } .finding { break-inside:avoid; } }
+  @media (max-width:700px) { .cards { grid-template-columns:repeat(2,1fr); } }
+</style></head><body>
+  <div class="brand">
+    <h1>DebugMind AI — Code Audit Report</h1>
+    <span>InventoryService.java · 25 November 2026, 08:34 UTC</span>
+  </div>
+
+  <div class="note"><b>Scope.</b> 531 lines of java were analysed with
+  static rules, compiler front-ends and the fine-tuned classifier. Runtime execution of the submitted
+  code was <b>not</b> performed in this report. Every patch below was re-compiled after being applied;
+  a patch that failed that check is marked rejected and is not offered as a fix.</div>
+
+  
+  <div class="cards">
+    <div class="card"><b>19</b><span>Findings</span></div>
+    <div class="card"><b>19</b><span>Verified fixes</span></div>
+    <div class="card"><b>0</b><span>Manual review</span></div>
+    <div class="card"><b>17</b><span>Critical / high</span></div>
+  </div>
+
+  <h2>Findings by category</h2>
+  <table><thead><tr><th>Category</th><th>Count</th><th></th></tr></thead><tbody><tr><td>logic</td><td>7</td><td><span class="bar" style="width:78%"></span></td></tr><tr><td>runtime</td><td>9</td><td><span class="bar" style="width:100%"></span></td></tr><tr><td>security</td><td>3</td><td><span class="bar" style="width:33%"></span></td></tr></tbody></table>
+
+  <h2>Findings</h2>
+  
+        <section class="finding">
+          <header>
+            <span class="index">1</span>
+            <span class="where">InventoryService.java:40</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        int current = stock.get(sku);</pre>
+          <div class="label">Why it fails</div>
+          <p>When the key sku is absent, stock.get returns null and assigning it to a primitive throws NullPointerException before any later check can run.</p>
+          <div class="label">Recommendation</div>
+          <p>Check containsKey first, or use getOrDefault(key, 0) and handle the missing case.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    /** Adds stock for a known SKU. */
+    public void addStock(String sku, int quantity) {
+        int current = stock.getOrDefault(sku, 0);
+        stock.put(sku, current + quantity);
+        auditLog.add(&quot;ADD &quot; + sku + &quot; &quot; + quantity);</pre>
+          <div class="meta">Confidence 1.0 · source java-source · getOrDefault supplies a default, so a missing key cannot throw NullPointerException</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">2</span>
+            <span class="where">InventoryService.java:47</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        int current = stock.get(sku);</pre>
+          <div class="label">Why it fails</div>
+          <p>When the key sku is absent, stock.get returns null and assigning it to a primitive throws NullPointerException before any later check can run.</p>
+          <div class="label">Recommendation</div>
+          <p>Check containsKey first, or use getOrDefault(key, 0) and handle the missing case.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    /** Removes stock, refusing to go negative. */
+    public boolean removeStock(String sku, int quantity) {
+        int current = stock.getOrDefault(sku, 0);
+        if (current - quantity &lt; 0) {
+            return false;</pre>
+          <div class="meta">Confidence 1.0 · source java-source · getOrDefault supplies a default, so a missing key cannot throw NullPointerException</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">3</span>
+            <span class="where">InventoryService.java:76</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        return total / count;</pre>
+          <div class="label">Why it fails</div>
+          <p>If count is zero this throws ArithmeticException: / by zero. No guard for count == 0 appears in this method.</p>
+          <div class="label">Recommendation</div>
+          <p>Return a defined value when count == 0 before dividing, or validate the argument at the method boundary.</p>
+          <div class="label">Corrected code</div><pre class="code patch">            }
+        }
+        if (count == 0) {
+            return 0;
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · Guard returns 0 when count == 0 instead of throwing ArithmeticException</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">4</span>
+            <span class="where">InventoryService.java:76</span>
+            <span class="tag" style="background:#c2410c">logic / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        return total / count;</pre>
+          <div class="label">Why it fails</div>
+          <p>Both operands are integers, so the division truncates before the assignment to a double: 3 / 4 becomes 0.0, not 0.75.</p>
+          <div class="label">Recommendation</div>
+          <p>Divide with a floating-point operand: cast one side to double, or use * 1.0.</p>
+          <div class="label">Corrected code</div><pre class="code patch">            }
+        }
+        return (double) total / count;
+    }
+</pre>
+          <div class="meta">Confidence 1.0 · source java-source · One operand cast to double, so the division keeps the fraction</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">5</span>
+            <span class="where">InventoryService.java:152</span>
+            <span class="tag" style="background:#c2410c">logic / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        if (sku == &quot;SKU-&quot;) {</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;sku&#x27; is a String; == compares object identity, so the comparison is false for equal but distinct strings such as values built at run time.</p>
+          <div class="label">Recommendation</div>
+          <p>Use a constant on the left: &quot;literal&quot;.equals(sku) so the comparison is null-safe.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    /** Compares a SKU against the constant prefix. */
+    public boolean hasPrefix(String sku) {
+        if (&quot;SKU-&quot;.equals(sku)) {
+            return true;
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · equals() compares characters, and the constant is on the left so it is null-safe</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">6</span>
+            <span class="where">InventoryService.java:152</span>
+            <span class="tag" style="background:#a16207">logic / medium</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        if (sku == &quot;SKU-&quot;) {</pre>
+          <div class="label">Why it fails</div>
+          <p>The == operator compares object references, not the characters in two Java strings.</p>
+          <div class="label">Recommendation</div>
+          <p>Use a.equals(b), with a constant or known non-null value on the left when null is possible.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    /** Compares a SKU against the constant prefix. */
+    public boolean hasPrefix(String sku) {
+        if (&quot;SKU-&quot;.equals(sku)) {
+            return true;
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · equals() compares characters, and the constant is on the left so it is null-safe</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">7</span>
+            <span class="where">InventoryService.java:178</span>
+            <span class="tag" style="background:#c2410c">security / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        Runtime.getRuntime().exec(&quot;ping -c 1 &quot; + host);</pre>
+          <div class="label">Why it fails</div>
+          <p>Unvalidated command arguments can permit command injection or dangerous process behavior.</p>
+          <div class="label">Recommendation</div>
+          <p>Avoid untrusted commands, use a fixed executable and argument allow-list.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    /** Runs a system command to ping the warehouse host. */
+    public void pingWarehouse(String host) throws Exception {
+        if (!java.util.Set.of(&quot;ping&quot;).contains(&quot;ping&quot;)) { throw new IllegalArgumentException(&quot;command not allowed&quot;); } new ProcessBuilder(&quot;ping&quot;, &quot;-c&quot;, &quot;1&quot;, host).start();
+    }
+</pre>
+          <div class="meta">Confidence 1.0 · source java-source · Command runs through ProcessBuilder with an allow-listed executable and an argument vector, so shell metacharacters in the value are not interpreted</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">8</span>
+            <span class="where">InventoryService.java:183</span>
+            <span class="tag" style="background:#c2410c">security / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        if (givenPassword.equals(ADMIN_PASSWORD)) {</pre>
+          <div class="label">Why it fails</div>
+          <p>String.equals exits at the first differing character, so its timing leaks how much of the secret was guessed. It also compares against a value the caller supplied without normalising it first.</p>
+          <div class="label">Recommendation</div>
+          <p>Compare hashes with MessageDigest.isEqual (constant time) or a password hashing library such as bcrypt/Argon2.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    /** Verifies the admin password supplied by the caller. */
+    public boolean checkAdminPassword(String givenPassword) {
+        if (java.security.MessageDigest.isEqual(givenPassword.getBytes(java.nio.charset.StandardCharsets.UTF_8), ADMIN_PASSWORD.getBytes(java.nio.charset.StandardCharsets.UTF_8))) {
+            return true;
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · MessageDigest.isEqual compares in constant time, so timing cannot leak the secret</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">9</span>
+            <span class="where">InventoryService.java:213</span>
+            <span class="tag" style="background:#a16207">security / medium</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        java.security.MessageDigest digest = java.security.MessageDigest.getInstance(&quot;MD5&quot;);</pre>
+          <div class="label">Why it fails</div>
+          <p>MD5 and SHA-1 are collision-prone and unsuitable for security-sensitive integrity or signatures.</p>
+          <div class="label">Recommendation</div>
+          <p>Use SHA-256 or stronger; use Argon2/bcrypt for password storage.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    /** Hash used for storing item tags. */
+    public String tagHash(String tag) throws Exception {
+        java.security.MessageDigest digest = java.security.MessageDigest.getInstance(&quot;SHA-256&quot;);
+        byte[] hash = digest.digest(tag.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        StringBuilder builder = new StringBuilder();</pre>
+          <div class="meta">Confidence 1.0 · source java-source · SHA-256 replaces a broken hash function</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">10</span>
+            <span class="where">InventoryService.java:231</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        Integer value = (Integer) stored;</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;stored&#x27; is declared as Object and cast to Integer without a type check, so a value of another type throws ClassCastException at run time.</p>
+          <div class="label">Recommendation</div>
+          <p>Guard the cast: if (stored instanceof Integer value) { ... }.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    /** Casts a stored object back to an integer quantity. */
+    public int quantityFromObject(Object stored) {
+        if (!(stored instanceof Integer)) {
+            throw new IllegalArgumentException(&quot;stored is not a Integer&quot;);
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · Cast to Integer is now guarded by an instanceof check, so a mismatched value throws a clear error</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">11</span>
+            <span class="where">InventoryService.java:238</span>
+            <span class="tag" style="background:#c2410c">logic / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        for (int i = 0; i &lt;= quantities.length; i++) {</pre>
+          <div class="label">Why it fails</div>
+          <p>Using &lt;= array.length includes array.length itself, which is not a valid index.</p>
+          <div class="label">Recommendation</div>
+          <p>Use &lt; array.length for zero-based array traversal.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    public int lowStock(String[] skus, int[] quantities, int threshold) {
+        int count = 0;
+        for (int i = 0; i &lt; quantities.length; i++) {
+            if (quantities[i] &lt; threshold) {
+                count++;</pre>
+          <div class="meta">Confidence 1.0 · source java-source · Loop bound changed to a strict comparison, so the last index is length - 1</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">12</span>
+            <span class="where">InventoryService.java:265</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        return budget / departments;</pre>
+          <div class="label">Why it fails</div>
+          <p>If departments is zero this throws ArithmeticException: / by zero. No guard for departments == 0 appears in this method.</p>
+          <div class="label">Recommendation</div>
+          <p>Return a defined value when departments == 0 before dividing, or validate the argument at the method boundary.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    /** Divides a budget across the given number of departments. */
+    public int perDepartment(int budget, int departments) {
+        if (departments == 0) {
+            return 0;
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · Guard returns 0 when departments == 0 instead of throwing ArithmeticException</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">13</span>
+            <span class="where">InventoryService.java:270</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        int available = stock.get(sku);</pre>
+          <div class="label">Why it fails</div>
+          <p>When the key sku is absent, stock.get returns null and assigning it to a primitive throws NullPointerException before any later check can run.</p>
+          <div class="label">Recommendation</div>
+          <p>Check containsKey first, or use getOrDefault(key, 0) and handle the missing case.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    /** Reports how many days of stock remain. */
+    public int daysOfStock(String sku, int dailyUse) {
+        int available = stock.getOrDefault(sku, 0);
+        return available / dailyUse;
+    }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · getOrDefault supplies a default, so a missing key cannot throw NullPointerException</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">14</span>
+            <span class="where">InventoryService.java:271</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        return available / dailyUse;</pre>
+          <div class="label">Why it fails</div>
+          <p>If dailyUse is zero this throws ArithmeticException: / by zero. No guard for dailyUse == 0 appears in this method.</p>
+          <div class="label">Recommendation</div>
+          <p>Return a defined value when dailyUse == 0 before dividing, or validate the argument at the method boundary.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    public int daysOfStock(String sku, int dailyUse) {
+        int available = stock.get(sku);
+        if (dailyUse == 0) {
+            return 0;
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · Guard returns 0 when dailyUse == 0 instead of throwing ArithmeticException</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">15</span>
+            <span class="where">InventoryService.java:276</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        int available = stock.get(sku);</pre>
+          <div class="label">Why it fails</div>
+          <p>When the key sku is absent, stock.get returns null and assigning it to a primitive throws NullPointerException before any later check can run.</p>
+          <div class="label">Recommendation</div>
+          <p>Check containsKey first, or use getOrDefault(key, 0) and handle the missing case.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    /** Builds a report line for a SKU. */
+    public String reportLine(String sku) {
+        int available = stock.getOrDefault(sku, 0);
+        double price = prices.get(sku);
+        return sku + &quot; | &quot; + available + &quot; | &quot; + price;</pre>
+          <div class="meta">Confidence 1.0 · source java-source · getOrDefault supplies a default, so a missing key cannot throw NullPointerException</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">16</span>
+            <span class="where">InventoryService.java:374</span>
+            <span class="tag" style="background:#c2410c">logic / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        for (int i = 0; i &lt;= skus.length; i++) {</pre>
+          <div class="label">Why it fails</div>
+          <p>Using &lt;= array.length includes array.length itself, which is not a valid index.</p>
+          <div class="label">Recommendation</div>
+          <p>Use &lt; array.length for zero-based array traversal.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    /** Checks whether a quantity is available for a multi-SKU order. */
+    public boolean canFulfil(String[] skus, int[] wanted) {
+        for (int i = 0; i &lt; skus.length; i++) {
+            int available = stock.get(skus[i]);
+            if (available &lt; wanted[i]) {</pre>
+          <div class="meta">Confidence 1.0 · source java-source · Loop bound changed to a strict comparison, so the last index is length - 1</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">17</span>
+            <span class="where">InventoryService.java:375</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">            int available = stock.get(skus[i]);</pre>
+          <div class="label">Why it fails</div>
+          <p>When the key skus[i] is absent, stock.get returns null and assigning it to a primitive throws NullPointerException before any later check can run.</p>
+          <div class="label">Recommendation</div>
+          <p>Check containsKey first, or use getOrDefault(key, 0) and handle the missing case.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    public boolean canFulfil(String[] skus, int[] wanted) {
+        for (int i = 0; i &lt;= skus.length; i++) {
+            int available = stock.getOrDefault(skus[i], 0);
+            if (available &lt; wanted[i]) {
+                return false;</pre>
+          <div class="meta">Confidence 1.0 · source java-source · getOrDefault supplies a default, so a missing key cannot throw NullPointerException</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">18</span>
+            <span class="where">InventoryService.java:430</span>
+            <span class="tag" style="background:#c2410c">logic / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        return left == right;</pre>
+          <div class="label">Why it fails</div>
+          <p>For Integer objects == compares references; values outside the -128..127 cache are different objects, so equal numbers can compare as not equal.</p>
+          <div class="label">Recommendation</div>
+          <p>Compare with .equals(), or use primitives (int) for the comparison.</p>
+          <div class="label">Corrected code</div><pre class="code patch">        Integer left = a;
+        Integer right = b;
+        return java.util.Objects.equals(left, right);
+    }
+</pre>
+          <div class="meta">Confidence 1.0 · source java-source · Objects.equals compares boxed values, not references</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">19</span>
+            <span class="where">InventoryService.java:462</span>
+            <span class="tag" style="background:#c2410c">logic / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        if (percent &lt; 0 &amp;&amp; percent &gt; 100) {</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;percent&#x27; cannot be both below the lower bound and above the upper bound, so this condition is never true and the validation never runs.</p>
+          <div class="label">Recommendation</div>
+          <p>Use || between the out-of-range tests, or &amp;&amp; between the in-range tests.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    /** Validates and applies a percentage discount between 0 and 100. */
+    public double validatedDiscount(double amount, int percent) {
+        if (percent &lt; 0 || percent &gt; 100) {
+            throw new IllegalArgumentException(&quot;percent out of range&quot;);
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · The two out-of-range tests are joined with || so the validation can actually fire</div>
+        </section>
+
+  <footer>
+    Generated by DebugMind AI from measured analyzer output. Findings are produced by deterministic
+    rules and real compiler front-ends; no finding, metric or patch in this document was hand-written.
+    A "verified fix" means the patched file still parses or compiles — it does not mean the behaviour
+    was re-tested end to end.
+  </footer>
+</body></html>

@@ -1,0 +1,184 @@
+{
+  "version": "v5",
+  "design": "equal records per (class, language) cell",
+  "records": {
+    "train": 3444,
+    "validation": 430,
+    "test": 432
+  },
+  "total": 4306,
+  "by_cell": {
+    "syntax/python": 8,
+    "syntax/java": 8,
+    "syntax/cpp": 8,
+    "runtime/python": 700,
+    "runtime/java": 700,
+    "runtime/cpp": 2,
+    "logic/python": 40,
+    "logic/java": 700,
+    "logic/cpp": 0,
+    "security/python": 0,
+    "security/java": 0,
+    "security/cpp": 700,
+    "no_error/python": 40,
+    "no_error/java": 700,
+    "no_error/cpp": 700
+  },
+  "by_cell_train": {
+    "syntax/python": 6,
+    "syntax/java": 6,
+    "syntax/cpp": 7,
+    "runtime/python": 560,
+    "runtime/java": 562,
+    "runtime/cpp": 1,
+    "logic/python": 32,
+    "logic/java": 560,
+    "logic/cpp": 0,
+    "security/python": 0,
+    "security/java": 0,
+    "security/cpp": 567,
+    "no_error/python": 32,
+    "no_error/java": 562,
+    "no_error/cpp": 549
+  },
+  "sources": {
+    "manysstubs4j": {
+      "raw_records": 10231,
+      "files_with_both_sides": 0,
+      "pairs_built": 2281,
+      "rejected_placeholder": 0,
+      "rejected_incomparable": 0,
+      "rejected_unparseable": 0
+    },
+    "quixbugs": {
+      "pairs": 40,
+      "python": 40,
+      "java": 0
+    },
+    "cpp_security": {
+      "templates": 7,
+      "built": 1400,
+      "verified": {
+        "unsafe strcpy": [
+          true,
+          true
+        ],
+        "format string": [
+          true,
+          true
+        ],
+        "gets": [
+          false,
+          true
+        ],
+        "off-by-one write": [
+          true,
+          true
+        ],
+        "unbounded scanf": [
+          true,
+          true
+        ],
+        "integer overflow multiply": [
+          false,
+          false
+        ],
+        "null deref": [
+          false,
+          false
+        ]
+      }
+    },
+    "python_runtime": {
+      "verified": 700,
+      "rejected": 0
+    },
+    "java_runtime": {
+      "verified": 700,
+      "rejected": 0
+    },
+    "cpp_runtime": {
+      "verified": 700,
+      "rejected": 350
+    },
+    "python_syntax": {
+      "tried": 25,
+      "kept": 8
+    },
+    "java_syntax": {
+      "tried": 12,
+      "kept": 8
+    },
+    "cpp_syntax": {
+      "tried": 12,
+      "kept": 8
+    }
+  },
+  "shortfalls": {
+    "syntax/python": {
+      "available": 8,
+      "wanted": 700
+    },
+    "syntax/java": {
+      "available": 8,
+      "wanted": 700
+    },
+    "syntax/cpp": {
+      "available": 8,
+      "wanted": 700
+    },
+    "runtime/cpp": {
+      "available": 2,
+      "wanted": 700
+    },
+    "logic/python": {
+      "available": 40,
+      "wanted": 700
+    },
+    "logic/cpp": {
+      "available": 0,
+      "wanted": 700
+    },
+    "security/python": {
+      "available": 0,
+      "wanted": 700
+    },
+    "security/java": {
+      "available": 0,
+      "wanted": 700
+    },
+    "no_error/python": {
+      "available": 40,
+      "wanted": 700
+    }
+  },
+  "duplicates_dropped": 2554,
+  "per_cell_quota": 700,
+  "seed": 42,
+  "label_sources": {
+    "fixed_side_of_verified_pair": 740,
+    "executed_exception:NumberFormatException": 117,
+    "curated_clean_twin": 700,
+    "curated_vulnerable_pattern": 700,
+    "dataset_pair": 740,
+    "executed_exception:KeyError": 140,
+    "executed_exception:IndexOutOfBoundsException": 116,
+    "executed_exception:TypeError": 70,
+    "executed_exception:ClassCastException": 116,
+    "executed_exception:ArithmeticException": 117,
+    "executed_exception:NullPointerException": 117,
+    "executed_exception:ArrayIndexOutOfBoundsException": 117,
+    "executed_exception:ZeroDivisionError": 140,
+    "executed_exception:ValueError": 140,
+    "executed_exception:IndexError": 140,
+    "parser_verified_failure": 8,
+    "executed_exception:AttributeError": 70,
+    "compiler_verified_failure": 16,
+    "executed_nonzero_exit": 2
+  },
+  "repair": {
+    "train": 1171,
+    "validation": 146,
+    "test": 147
+  }
+}

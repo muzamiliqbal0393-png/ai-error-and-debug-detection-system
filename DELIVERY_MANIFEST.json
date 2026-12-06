@@ -1,0 +1,547 @@
+{
+ "project": "DebugMind AI - AI Software Debug and Detection System",
+ "university": "University of Narowal - BS Computer Science - 5th Semester - Machine Learning",
+ "manifest_generated_at": "2026-12-02T10:42:35.965525+00:00",
+ "generated_by": "scripts/build_delivery_manifest.py (measures each claim; do not hand-edit)",
+ "git": {
+  "head": "33c2ca8276ed",
+  "dirty_files": 8
+ },
+ "checks": [
+  {
+   "name": "backend_test_suite",
+   "ok": true,
+   "command": "python -m pytest tests",
+   "result": "422 passed, 17 skipped, 0 failed",
+   "counts": {
+    "passed": 422,
+    "skipped": 17,
+    "failed": 0
+   }
+  },
+  {
+   "name": "ml_inference",
+   "ok": true,
+   "command": "pytest tests/test_ml_inference.py tests/test_ai_through_api.py",
+   "result": "5 passed, 0 failed"
+  },
+  {
+   "name": "checkpoint_load_verified",
+   "ok": true,
+   "command": "python3 scripts/verify_checkpoints.py",
+   "result": "7 adapters loaded_and_ran, 4 no_adapter, 0 failed (verified_at 2026-12-02T10:03:01)",
+   "counts": {
+    "loaded": 7,
+    "failed": 0
+   }
+  },
+  {
+   "name": "end_to_end_acceptance_gate",
+   "ok": true,
+   "command": "PYTHONPATH=$PWD:$PWD/backend python3 scripts/qa_end_to_end.py",
+   "result": "25 passed, 0 failed",
+   "counts": {
+    "passed": 25,
+    "failed": 0
+   }
+  },
+  {
+   "name": "api_operations",
+   "ok": true,
+   "command": "GET /openapi.json",
+   "result": "43 operations",
+   "count": 43
+  },
+  {
+   "name": "accessibility_audit",
+   "ok": true,
+   "command": "node frontend/e2e/accessibility.mjs <url>",
+   "result": "axe-core: 0 serious/critical across 9 pages, 13 checks passed",
+   "counts": {
+    "violations": 0,
+    "passed": 13
+   }
+  },
+  {
+   "name": "deployment_config_checks",
+   "ok": true,
+   "command": "pytest tests/test_deployment_checkpoints.py tests/test_checkpoint_artifacts.py",
+   "result": "26 passed"
+  },
+  {
+   "name": "vscode_extension_compiled",
+   "ok": true,
+   "command": "npm run compile",
+   "result": "out/extension.js and out/client.js built"
+  },
+  {
+   "name": "frontend_production_build",
+   "ok": true,
+   "command": "cd frontend && npm run build",
+   "result": "success, entry index-DCvEgtWE.js = 212.04 kB"
+  }
+ ],
+ "verification": [
+  "accessibility_audit",
+  "api_operations",
+  "backend_test_suite",
+  "checkpoint_load_verified",
+  "deployment_config_checks",
+  "end_to_end_acceptance_gate",
+  "frontend_production_build",
+  "ml_inference",
+  "vscode_extension_compiled"
+ ],
+ "failing_checks": [],
+ "not_verified_here": {
+  "docker_execution": "no docker binary in this sandbox; Dockerfiles and compose are validated statically only (build on a Docker host or in CI)",
+  "production_browser_e2e": "no browser download available here; the build, serving contract and every API the pages call are tested instead",
+  "live_api_current_build": "the public URL serves a pre-session build: /api/auth/*, /api/analytics/*, /api/projects, /api/issues, /api/reports answer 404 there"
+ },
+ "model_checkpoints_on_disk": {
+  "codebert-v2": {
+   "weights_present": true,
+   "weight_files": 1,
+   "weight_bytes": 3564732,
+   "files": [
+    "ml/checkpoints/codebert-v2/adapter/label_map.json"
+   ]
+  },
+  "codebert-v2-balanced": {
+   "weights_present": true,
+   "weight_files": 1,
+   "weight_bytes": 3564732,
+   "files": [
+    "ml/checkpoints/codebert-v2-balanced/adapter/label_map.json"
+   ]
+  },
+  "codebert-v3plus": {
+   "weights_present": true,
+   "weight_files": 1,
+   "weight_bytes": 2974908,
+   "files": [
+    "ml/checkpoints/codebert-v3plus/adapter/label_map.json"
+   ]
+  },
+  "codebert-v4": {
+   "weights_present": true,
+   "weight_files": 1,
+   "weight_bytes": 2974908,
+   "files": [
+    "ml/checkpoints/codebert-v4/adapter/label_map.json"
+   ]
+  },
+  "codebert-v5": {
+   "weights_present": false,
+   "weight_files": 0,
+   "weight_bytes": 0,
+   "files": []
+  },
+  "codebert-v7": {
+   "weights_present": false,
+   "weight_files": 0,
+   "weight_bytes": 0,
+   "files": []
+  },
+  "codet5-v2": {
+   "weights_present": true,
+   "weight_files": 1,
+   "weight_bytes": 1189536,
+   "files": [
+    "ml/checkpoints/codet5-v2/adapter/label_map.json"
+   ]
+  },
+  "codet5-v3": {
+   "weights_present": true,
+   "weight_files": 1,
+   "weight_bytes": 2369320,
+   "files": [
+    "ml/checkpoints/codet5-v3/adapter/label_map.json"
+   ]
+  },
+  "codet5-v5": {
+   "weights_present": true,
+   "weight_files": 1,
+   "weight_bytes": 1189536,
+   "files": []
+  },
+  "codet5-v7": {
+   "weights_present": false,
+   "weight_files": 0,
+   "weight_bytes": 0,
+   "files": []
+  },
+  "codet5-v7c": {
+   "weights_present": false,
+   "weight_files": 0,
+   "weight_bytes": 0,
+   "files": []
+  }
+ },
+ "evaluation_artifacts": {
+  "capability_limits.json": {
+   "caught": 4,
+   "total": 8
+  },
+  "capability_limits_exec.json": {
+   "caught": 5,
+   "total": 8
+  },
+  "capability_probe.json": {
+   "total": 42,
+   "detected": 42,
+   "located": 42,
+   "detection_rate": 1.0,
+   "line_accuracy": 1.0
+  },
+  "capability_probe_exec.json": {
+   "total": 42,
+   "detected": 42,
+   "located": 42,
+   "detection_rate": 1.0,
+   "line_accuracy": 1.0
+  },
+  "capability_probe_static.json": {
+   "total": 42,
+   "detected": 36,
+   "located": 36,
+   "detection_rate": 0.8571,
+   "line_accuracy": 1.0
+  },
+  "checkpoint_load_verified.json": {},
+  "checkpoint_smoke.json": {},
+  "codebert_metrics.json": {
+   "records": 283,
+   "accuracy": 0.5689,
+   "precision_macro": 0.3738,
+   "recall_macro": 0.6,
+   "f1_macro": 0.4422,
+   "precision_weighted": 0.3871,
+   "recall_weighted": 0.5689,
+   "f1_weighted": 0.4411
+  },
+  "codet5_metrics.json": {
+   "records": 20,
+   "exact_match": 0.0,
+   "normalised_match": 0.0,
+   "changed_rate": 0.1,
+   "improvement_rate": 0.0,
+   "identity_output_rate": 0.9,
+   "java_compile_success": 0.0
+  },
+  "comparison.json": {
+   "held_out_records": 283,
+   "systems": {
+    "Static Rules Only": {
+     "records": 283,
+     "accuracy": 0.2191,
+     "precision_macro": 0.2416,
+     "recall_macro": 0.2556,
+     "f1_macro": 0.1558,
+     "precision_weighted": 0.2853,
+     "recall_weighted": 0.2191,
+     "f1_weighted": 0.1617,
+     "confusion_matrix": [
+      [
+       42,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       20,
+       0,
+       0,
+       52
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       9
+      ],
+      [
+       80,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       80,
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     "per_class": {
+      "syntax": {
+       "precision": 0.2079207920792079,
+       "recall": 1.0,
+       "f1-score": 0.3442622950819672,
+       "support": 42.0
+      },
+      "runtime": {
+       "precision": 1.0,
+       "recall": 0.2777777777777778,
+       "f1-score": 0.43478260869565216,
+       "support": 72.0
+      },
+      "logic": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1-score": 0.0,
+       "support": 9.0
+      },
+      "security": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1-score": 0.0,
+       "support": 80.0
+      },
+      "no_error": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1-score": 0.0,
+       "support": 80.0
+      },
+      "accuracy": 0.21908127208480566,
+      "macro avg": {
+       "precision": 0.24158415841584158,
+       "recall": 0.25555555555555554,
+       "f1-score": 0.15580898075552388,
+       "support": 283.0
+      },
+      "weighted avg": {
+       "precision": 0.28527446384214394,
+       "recall": 0.21908127208480566,
+       "f1-score": 0.1617080007757229,
+       "support": 283.0
+      }
+     }
+    },
+    "AI Models Only": {
+     "records": 283,
+     "accuracy": 0.5689,
+     "precision_macro": 0.3738,
+     "recall_macro": 0.6,
+     "f1_macro": 0.4422,
+     "precision_weighted": 0.3871,
+     "recall_weighted": 0.5689,
+     "f1_weighted": 0.4411,
+     "confusion_matrix": [
+      [
+       0,
+       0,
+       10,
+       32,
+       0
+      ],
+      [
+       0,
+       72,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       9,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       80,
+       0
+      ],
+      [
+       0,
+       0,
+       1,
+       79,
+       0
+      ]
+     ],
+     "per_class": {
+      "syntax": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1-score": 0.0,
+       "support": 42.0
+      },
+      "runtime": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1-score": 1.0,
+       "support": 72.0
+      },
+      "logic": {
+       "precision": 0.45,
+       "recall": 1.0,
+       "f1-score": 0.6206896551724138,
+       "support": 9.0
+      },
+      "security": {
+       "precision": 0.418848167539267,
+       "recall": 1.0,
+       "f1-score": 0.5904059040590406,
+       "support": 80.0
+      },
+      "no_error": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1-score": 0.0,
+       "support": 80.0
+      },
+      "accuracy": 0.568904593639576,
+      "macro avg": {
+       "precision": 0.3737696335078534,
+       "recall": 0.6,
+       "f1-score": 0.44221911184629087,
+       "support": 283.0
+      },
+      "weighted avg": {
+       "precision": 0.3871302240393688,
+       "recall": 0.568904593639576,
+       "f1-score": 0.4410554036087455,
+       "support": 283.0
+      }
+     }
+    },
+    "Hybrid (Static + AI)": {
+     "records": 283,
+     "accuracy": 0.4346,
+     "precision_macro": 0.4416,
+     "recall_macro": 0.6,
+     "f1_macro": 0.4689,
+     "precision_weighted": 0.3171,
+     "recall_weighted": 0.4346,
+     "f1_weighted": 0.3373,
+     "confusion_matrix": [
+      [
+       42,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       72,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       9,
+       0,
+       0
+      ],
+      [
+       80,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       80,
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     "per_class": {
+      "syntax": {
+       "precision": 0.2079207920792079,
+       "recall": 1.0,
+       "f1-score": 0.3442622950819672,
+       "support": 42.0
+      },
+      "runtime": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1-score": 1.0,
+       "support": 72.0
+      },
+      "logic": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1-score": 1.0,
+       "support": 9.0
+      },
+      "security": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1-score": 0.0,
+       "support": 80.0
+      },
+      "no_error": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1-score": 0.0,
+       "support": 80.0
+      },
+      "accuracy": 0.43462897526501765,
+      "macro avg": {
+       "precision": 0.44158415841584164,
+       "recall": 0.6,
+       "f1-score": 0.4688524590163935,
+       "support": 283.0
+      },
+      "weighted avg": {
+       "precision": 0.3170765839834867,
+       "recall": 0.43462897526501765,
+       "f1-score": 0.33731101199096336,
+       "support": 283.0
+      }
+     }
+    }
+   }
+  },
+  "corpus_v5_audit.json": {
+   "rows_without_label_source": 0,
+   "total_records": 4306
+  },
+  "corpus_v5_build.json": {
+   "total": 4306,
+   "duplicates_dropped": 2554,
+   "per_cell_quota": 700,
+   "seed": 42
+  },
+  "multi_error.json": {
+   "total_reported": 84,
+   "total_expected": 62,
+   "total_matched": 61
+  },
+  "probe_verification.json": {
+   "total": 56
+  },
+  "test_run_summary.json": {
+   "passed": 426,
+   "skipped": 17,
+   "failed": 0,
+   "deselected": 0
+  }
+ },
+ "unverifiable_evaluation_inputs": [
+  "baseline_metrics.json",
+  "full_test_tfidf",
+  "full_test_codebert",
+  "python_tfidf",
+  "python"
+ ],
+ "requirements": "documentation/REQUIREMENTS_COMPLETION_TABLE.md",
+ "honesty_note": "Numbers live in reports/evaluation/*.json and are reproduced here by reading those files. Where an evaluation input is missing (see unverifiable_evaluation_inputs), the corresponding figure is NOT claimed anywhere in this project. No accuracy figure is asserted without a stored artefact."
+}

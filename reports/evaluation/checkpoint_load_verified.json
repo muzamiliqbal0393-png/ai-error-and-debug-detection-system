@@ -1,0 +1,89 @@
+{
+ "verified_at": "2026-12-06T04:52:24.719572+00:00",
+ "commit": "unknown",
+ "python": "3.13.16",
+ "tool": "scripts/verify_checkpoints.py",
+ "checkpoints": {
+  "codebert-v14": {
+   "status": "loaded_and_ran",
+   "base_model": "microsoft/codebert-base",
+   "label_map": {
+    "0": "syntax",
+    "1": "runtime",
+    "2": "logic",
+    "3": "security",
+    "4": "no_error"
+   },
+   "lora_parameters": 294912,
+   "total_parameters": 125538826,
+   "load_seconds": 1.9,
+   "probes": 8,
+   "correct": 5,
+   "probe_accuracy": 0.625,
+   "predictions": [
+    {
+     "expected": "syntax",
+     "predicted": "runtime",
+     "confidence": 0.4472,
+     "correct": false
+    },
+    {
+     "expected": "syntax",
+     "predicted": "syntax",
+     "confidence": 0.7885,
+     "correct": true
+    },
+    {
+     "expected": "runtime",
+     "predicted": "runtime",
+     "confidence": 0.9918,
+     "correct": true
+    },
+    {
+     "expected": "runtime",
+     "predicted": "runtime",
+     "confidence": 0.9972,
+     "correct": true
+    },
+    {
+     "expected": "logic",
+     "predicted": "logic",
+     "confidence": 0.4851,
+     "correct": true
+    },
+    {
+     "expected": "security",
+     "predicted": "runtime",
+     "confidence": 0.5594,
+     "correct": false
+    },
+    {
+     "expected": "security",
+     "predicted": "security",
+     "confidence": 0.7147,
+     "correct": true
+    },
+    {
+     "expected": "no_error",
+     "predicted": "runtime",
+     "confidence": 0.6998,
+     "correct": false
+    }
+   ]
+  },
+  "codet5-v7": {
+   "status": "loaded_and_ran",
+   "base_model": "Salesforce/codet5-small",
+   "load_seconds": 0.8,
+   "input": "def divide(a, b):\n    return a / b\n",
+   "output": "a / b\n   ",
+   "changed": true
+  }
+ },
+ "summary": {
+  "with_weights": 2,
+  "without_weights": 0,
+  "failed": 0
+ },
+ "reproduce": "pip install -r requirements-ml.txt && python3 scripts/verify_checkpoints.py"
+}

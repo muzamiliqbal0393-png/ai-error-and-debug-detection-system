@@ -1,0 +1,22 @@
+{
+  "model_type": "codet5",
+  "pretrained_model": "Salesforce/codet5-small",
+  "task": "sequence_to_sequence_repair",
+  "requires_genuine_fixed_code": true,
+  "epochs": 3,
+  "batch_size": 4,
+  "learning_rate": 2e-05,
+  "max_length": 512,
+  "generation": {
+    "num_beams": 4,
+    "max_new_tokens": 512,
+    "early_stopping": true
+  },
+  "selection_metric": "validation_loss",
+  "seed": 42,
+  "version": 3,
+  "data": "ml/data/processed/corpus_v3/repair",
+  "notes": "repair corpus: real bug->fix pairs only, split by group hash",
+  "max_train_records": 8000,
+  "max_target_length": 160
+}

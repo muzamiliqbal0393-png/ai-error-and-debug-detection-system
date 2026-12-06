@@ -1,0 +1,95 @@
+.env
+.env.local
+.vercel/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+dist/
+*.db
+*.sqlite3
+ml/data/raw/*
+!ml/data/raw/.gitkeep
+ml/data/processed/*
+!ml/data/processed/.gitkeep
+# the verified v2/v3 corpora are the evidence for every reported number; the large generated
+# corpora (v3 = 121 MB, v3+ = 95 MB, v4 = 102 MB) stay out of git — they are reproducible with
+# build_corpus_v3.py + synthesise_v3plus.py and their statistics.json files are committed.
+!ml/data/processed/corpus_v2/
+!ml/data/processed/corpus_v3/statistics.json
+!ml/data/processed/corpus_v3plus/statistics.json
+!ml/data/processed/corpus_v4/statistics.json
+!ml/data/processed/cpp_syntax_pairs.jsonl
+ml/checkpoints/*
+!ml/checkpoints/.gitkeep
+!ml/checkpoints/security-3lang-tfidf.pkl
+!ml/checkpoints/security-3lang-tfidf.json
+!ml/checkpoints/defect-3lang-tfidf.pkl
+!ml/checkpoints/defect-3lang-tfidf.json
+!ml/checkpoints/security-twin-tfidf.pkl
+!ml/checkpoints/security-twin-tfidf.json
+!ml/checkpoints/codebert-v14/
+!ml/checkpoints/codet5-v7/
+# trained LoRA adapters (~4-7 MB each) are part of the deliverable, large raw data is not
+!ml/checkpoints/codebert-v2-balanced/
+!ml/checkpoints/codet5-v2/
+!ml/checkpoints/codebert-v3plus/
+!ml/checkpoints/codebert-v4/
+# phase 2: the v5 classifier and repair adapters are the deliverable of this round
+!ml/checkpoints/codebert-v5/
+!ml/checkpoints/codet5-v5/
+ml/checkpoints/*/adapter/optimizer.pt
+ml/checkpoints/*/adapter/scheduler.pt
+reports/training/*.log
+frontend/test-results/
+frontend/playwright-report/
+.DS_Store
+
+# --- model checkpoints stay out of git -------------------------------------
+# 22.6 MB of adapter weights + tokenizer copies. GitHub accepts them, but they make
+# every clone heavy and they are reproducible by re-running the training script.
+# They remain on disk and are shipped in the ZIP deliverable. The metrics.json files
+# (the actual evidence for every reported number) stay tracked.
+ml/checkpoints/*/adapter/*.safetensors
+ml/checkpoints/*/adapter/*.bin
+ml/checkpoints/*/adapter/tokenizer.json
+ml/checkpoints/*/adapter/optimizer.pt
+ml/checkpoints/*/adapter/scheduler.pt
+
+# Sandbox-only browser runtime (see scripts/setup_browser_sandbox.sh); 253 MB, never committed
+browser/
+.vercel
+
+# --- this round's artefacts -------------------------------------------------
+backups/
+# the CPU training slice and its sibling are large; their statistics are the evidence
+!ml/data/processed/dataset/statistics.json
+!ml/data/processed/dataset_cpu/statistics.json
+!ml/data/processed/dedup/statistics.json
+!ml/data/processed/labels/statistics.json
+!ml/data/processed/tokenized/statistics.json
+!ml/data/raw/dataset_manifest.json
+# trained-in-this-round checkpoints: the adapters are small (3.5 MB and 1.2 MB) and are the proof
+!ml/checkpoints/baseline-tfidf/
+!ml/checkpoints/codebert-debugmind-v1/adapter/*.safetensors
+!ml/checkpoints/codebert-debugmind-v1/adapter/adapter_config.json
+!ml/checkpoints/codebert-debugmind-v1/metrics.json
+!ml/checkpoints/codebert-debugmind-v1/config.json
+!ml/checkpoints/codebert-debugmind-v1/chunk_ledger.md
+!ml/checkpoints/codebert-debugmind-v1/chunk_*/
+!ml/checkpoints/codebert-debugmind-v1/chunk_*/adapter/*.safetensors
+!ml/checkpoints/codebert-debugmind-v1/chunk_*/*.json
+!ml/checkpoints/codet5-debugmind-v1/
+!ml/checkpoints/codet5-debugmind-v1/adapter/*.safetensors
+# the final AdamW state is 40 MB and training does not need it
+ml/checkpoints/codebert-debugmind-v1/optimizer.pt
+ml/checkpoints/codebert-debugmind-v1/chunk_*/optimizer.pt
+
+# Test-run artefacts (fix_backups are written by /api/fixes/apply tests)
+reports/fix_backups/
+
+!ml/checkpoints/codebert-v14/adapter/*.safetensors
+!ml/checkpoints/codebert-v14/adapter/tokenizer.json
+!ml/checkpoints/codet5-v7/adapter/*.safetensors
+!ml/checkpoints/codet5-v7/adapter/tokenizer.json

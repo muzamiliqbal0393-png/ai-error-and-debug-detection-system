@@ -1,0 +1,912 @@
+[
+ {
+  "file": "starlette/middleware/wsgi.py",
+  "line": 32,
+  "category": "runtime",
+  "description": "`.encode()` is called on a subscript without a None check",
+  "code": "path_info = scope[\"path\"].encode(\"utf8\").decode(\"latin1\")"
+ },
+ {
+  "file": "transformers/models/sam_hq/configuration_sam_hq.py",
+  "line": 147,
+  "category": "logic",
+  "description": "Mutable default argument",
+  "code": "def __init__("
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 9,
+  "category": "runtime",
+  "description": "Undefined variable 'YAMLError'",
+  "code": "class ResolverError(YAMLError):"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 30,
+  "category": "runtime",
+  "description": "Dictionary key is not validated",
+  "code": "implicit_resolvers[key] = cls.yaml_implicit_resolvers[key][:]"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 67,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarNode'",
+  "code": "node_check = ScalarNode"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 69,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceNode'",
+  "code": "node_check = SequenceNode"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 71,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingNode'",
+  "code": "node_check = MappingNode"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 72,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarNode'",
+  "code": "elif node_check not in [ScalarNode, SequenceNode, MappingNode]  \\"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 72,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceNode'",
+  "code": "elif node_check not in [ScalarNode, SequenceNode, MappingNode]  \\"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 72,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingNode'",
+  "code": "elif node_check not in [ScalarNode, SequenceNode, MappingNode]  \\"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 81,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarNode'",
+  "code": "kind = ScalarNode"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 83,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceNode'",
+  "code": "kind = SequenceNode"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 85,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingNode'",
+  "code": "kind = MappingNode"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 86,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarNode'",
+  "code": "elif kind not in [ScalarNode, SequenceNode, MappingNode]    \\"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 86,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceNode'",
+  "code": "elif kind not in [ScalarNode, SequenceNode, MappingNode]    \\"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 86,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingNode'",
+  "code": "elif kind not in [ScalarNode, SequenceNode, MappingNode]    \\"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 135,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarNode'",
+  "code": "if not (isinstance(current_index, ScalarNode)"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 144,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarNode'",
+  "code": "if kind is ScalarNode and implicit[0]:"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 159,
+  "category": "runtime",
+  "description": "Dictionary key is not present",
+  "code": "return exact_paths[None]"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 160,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarNode'",
+  "code": "if kind is ScalarNode:"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 162,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceNode'",
+  "code": "elif kind is SequenceNode:"
+ },
+ {
+  "file": "yaml/resolver.py",
+  "line": 164,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingNode'",
+  "code": "elif kind is MappingNode:"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 124,
+  "category": "runtime",
+  "description": "Undefined variable 'DocumentStartEvent'",
+  "code": "if isinstance(event, DocumentStartEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 126,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceStartEvent'",
+  "code": "elif isinstance(event, SequenceStartEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 128,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingStartEvent'",
+  "code": "elif isinstance(event, MappingStartEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 136,
+  "category": "runtime",
+  "description": "Undefined variable 'DocumentStartEvent'",
+  "code": "if isinstance(event, (DocumentStartEvent, CollectionStartEvent)):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 136,
+  "category": "runtime",
+  "description": "Undefined variable 'CollectionStartEvent'",
+  "code": "if isinstance(event, (DocumentStartEvent, CollectionStartEvent)):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 138,
+  "category": "runtime",
+  "description": "Undefined variable 'DocumentEndEvent'",
+  "code": "elif isinstance(event, (DocumentEndEvent, CollectionEndEvent)):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 138,
+  "category": "runtime",
+  "description": "Undefined variable 'CollectionEndEvent'",
+  "code": "elif isinstance(event, (DocumentEndEvent, CollectionEndEvent)):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 140,
+  "category": "runtime",
+  "description": "Undefined variable 'StreamEndEvent'",
+  "code": "elif isinstance(event, StreamEndEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 161,
+  "category": "runtime",
+  "description": "Undefined variable 'StreamStartEvent'",
+  "code": "if isinstance(self.event, StreamStartEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 179,
+  "category": "runtime",
+  "description": "Undefined variable 'DocumentStartEvent'",
+  "code": "if isinstance(self.event, DocumentStartEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 204,
+  "category": "runtime",
+  "description": "Undefined variable 'StreamEndEvent'",
+  "code": "elif isinstance(self.event, StreamEndEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 215,
+  "category": "runtime",
+  "description": "Undefined variable 'DocumentEndEvent'",
+  "code": "if isinstance(self.event, DocumentEndEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 238,
+  "category": "runtime",
+  "description": "Undefined variable 'AliasEvent'",
+  "code": "if isinstance(self.event, AliasEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 240,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarEvent'",
+  "code": "elif isinstance(self.event, (ScalarEvent, CollectionStartEvent)):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 240,
+  "category": "runtime",
+  "description": "Undefined variable 'CollectionStartEvent'",
+  "code": "elif isinstance(self.event, (ScalarEvent, CollectionStartEvent)):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 243,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarEvent'",
+  "code": "if isinstance(self.event, ScalarEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 245,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceStartEvent'",
+  "code": "elif isinstance(self.event, SequenceStartEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 251,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingStartEvent'",
+  "code": "elif isinstance(self.event, MappingStartEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 281,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceEndEvent'",
+  "code": "if isinstance(self.event, SequenceEndEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 293,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceEndEvent'",
+  "code": "if isinstance(self.event, SequenceEndEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 317,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingEndEvent'",
+  "code": "if isinstance(self.event, MappingEndEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 334,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingEndEvent'",
+  "code": "if isinstance(self.event, MappingEndEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 377,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceEndEvent'",
+  "code": "if not first and isinstance(self.event, SequenceEndEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 396,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingEndEvent'",
+  "code": "if not first and isinstance(self.event, MappingEndEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 423,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceStartEvent'",
+  "code": "return (isinstance(self.event, SequenceStartEvent) and self.events"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 424,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceEndEvent'",
+  "code": "and isinstance(self.events[0], SequenceEndEvent))"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 427,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingStartEvent'",
+  "code": "return (isinstance(self.event, MappingStartEvent) and self.events"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 428,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingEndEvent'",
+  "code": "and isinstance(self.events[0], MappingEndEvent))"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 431,
+  "category": "runtime",
+  "description": "Undefined variable 'DocumentStartEvent'",
+  "code": "if not isinstance(self.event, DocumentStartEvent) or not self.events:"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 434,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarEvent'",
+  "code": "return (isinstance(event, ScalarEvent) and event.anchor is None"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 439,
+  "category": "runtime",
+  "description": "Undefined variable 'NodeEvent'",
+  "code": "if isinstance(self.event, NodeEvent) and self.event.anchor is not None:"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 443,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarEvent'",
+  "code": "if isinstance(self.event, (ScalarEvent, CollectionStartEvent))  \\"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 443,
+  "category": "runtime",
+  "description": "Undefined variable 'CollectionStartEvent'",
+  "code": "if isinstance(self.event, (ScalarEvent, CollectionStartEvent))  \\"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 448,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarEvent'",
+  "code": "if isinstance(self.event, ScalarEvent):"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 452,
+  "category": "runtime",
+  "description": "Undefined variable 'AliasEvent'",
+  "code": "return (length < 128 and (isinstance(self.event, AliasEvent)"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 453,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarEvent'",
+  "code": "or (isinstance(self.event, ScalarEvent)"
+ },
+ {
+  "file": "yaml/emitter.py",
+  "line": 471,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarEvent'",
+  "code": "if isinstance(self.event, ScalarEvent):"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 29,
+  "category": "runtime",
+  "description": "Undefined variable 'StreamStartEvent'",
+  "code": "self.emit(StreamStartEvent(encoding=self.use_encoding))"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 40,
+  "category": "runtime",
+  "description": "Undefined variable 'StreamEndEvent'",
+  "code": "self.emit(StreamEndEvent())"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 51,
+  "category": "runtime",
+  "description": "Undefined variable 'DocumentStartEvent'",
+  "code": "self.emit(DocumentStartEvent(explicit=self.use_explicit_start,"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 55,
+  "category": "runtime",
+  "description": "Undefined variable 'DocumentEndEvent'",
+  "code": "self.emit(DocumentEndEvent(explicit=self.use_explicit_end))"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 66,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceNode'",
+  "code": "if isinstance(node, SequenceNode):"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 69,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingNode'",
+  "code": "elif isinstance(node, MappingNode):"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 81,
+  "category": "runtime",
+  "description": "Undefined variable 'AliasEvent'",
+  "code": "self.emit(AliasEvent(alias))"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 85,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarNode'",
+  "code": "if isinstance(node, ScalarNode):"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 86,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarNode'",
+  "code": "detected_tag = self.resolve(ScalarNode, node.value, (True, False))"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 87,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarNode'",
+  "code": "default_tag = self.resolve(ScalarNode, node.value, (False, True))"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 89,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarEvent'",
+  "code": "self.emit(ScalarEvent(alias, node.tag, implicit, node.value,"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 91,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceNode'",
+  "code": "elif isinstance(node, SequenceNode):"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 93,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceNode'",
+  "code": "== self.resolve(SequenceNode, node.value, True))"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 94,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceStartEvent'",
+  "code": "self.emit(SequenceStartEvent(alias, node.tag, implicit,"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 100,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceEndEvent'",
+  "code": "self.emit(SequenceEndEvent())"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 101,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingNode'",
+  "code": "elif isinstance(node, MappingNode):"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 103,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingNode'",
+  "code": "== self.resolve(MappingNode, node.value, True))"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 104,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingStartEvent'",
+  "code": "self.emit(MappingStartEvent(alias, node.tag, implicit,"
+ },
+ {
+  "file": "yaml/serializer.py",
+  "line": 109,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingEndEvent'",
+  "code": "self.emit(MappingEndEvent())"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 16,
+  "category": "runtime",
+  "description": "Undefined variable 'BaseConstructor'",
+  "code": "class CBaseLoader(CParser, BaseConstructor, BaseResolver):"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 16,
+  "category": "runtime",
+  "description": "Undefined variable 'BaseResolver'",
+  "code": "class CBaseLoader(CParser, BaseConstructor, BaseResolver):"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 20,
+  "category": "runtime",
+  "description": "Undefined variable 'BaseConstructor'",
+  "code": "BaseConstructor.__init__(self)"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 21,
+  "category": "runtime",
+  "description": "Undefined variable 'BaseResolver'",
+  "code": "BaseResolver.__init__(self)"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 23,
+  "category": "runtime",
+  "description": "Undefined variable 'SafeConstructor'",
+  "code": "class CSafeLoader(CParser, SafeConstructor, Resolver):"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 23,
+  "category": "runtime",
+  "description": "Undefined variable 'Resolver'",
+  "code": "class CSafeLoader(CParser, SafeConstructor, Resolver):"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 27,
+  "category": "runtime",
+  "description": "Undefined variable 'SafeConstructor'",
+  "code": "SafeConstructor.__init__(self)"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 28,
+  "category": "runtime",
+  "description": "Undefined variable 'Resolver'",
+  "code": "Resolver.__init__(self)"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 30,
+  "category": "runtime",
+  "description": "Undefined variable 'FullConstructor'",
+  "code": "class CFullLoader(CParser, FullConstructor, Resolver):"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 30,
+  "category": "runtime",
+  "description": "Undefined variable 'Resolver'",
+  "code": "class CFullLoader(CParser, FullConstructor, Resolver):"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 34,
+  "category": "runtime",
+  "description": "Undefined variable 'FullConstructor'",
+  "code": "FullConstructor.__init__(self)"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 35,
+  "category": "runtime",
+  "description": "Undefined variable 'Resolver'",
+  "code": "Resolver.__init__(self)"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 37,
+  "category": "runtime",
+  "description": "Undefined variable 'UnsafeConstructor'",
+  "code": "class CUnsafeLoader(CParser, UnsafeConstructor, Resolver):"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 37,
+  "category": "runtime",
+  "description": "Undefined variable 'Resolver'",
+  "code": "class CUnsafeLoader(CParser, UnsafeConstructor, Resolver):"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 41,
+  "category": "runtime",
+  "description": "Undefined variable 'UnsafeConstructor'",
+  "code": "UnsafeConstructor.__init__(self)"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 42,
+  "category": "runtime",
+  "description": "Undefined variable 'Resolver'",
+  "code": "Resolver.__init__(self)"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 44,
+  "category": "runtime",
+  "description": "Undefined variable 'Constructor'",
+  "code": "class CLoader(CParser, Constructor, Resolver):"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 44,
+  "category": "runtime",
+  "description": "Undefined variable 'Resolver'",
+  "code": "class CLoader(CParser, Constructor, Resolver):"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 48,
+  "category": "runtime",
+  "description": "Undefined variable 'Constructor'",
+  "code": "Constructor.__init__(self)"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 49,
+  "category": "runtime",
+  "description": "Undefined variable 'Resolver'",
+  "code": "Resolver.__init__(self)"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 51,
+  "category": "runtime",
+  "description": "Undefined variable 'BaseRepresenter'",
+  "code": "class CBaseDumper(CEmitter, BaseRepresenter, BaseResolver):"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 51,
+  "category": "runtime",
+  "description": "Undefined variable 'BaseResolver'",
+  "code": "class CBaseDumper(CEmitter, BaseRepresenter, BaseResolver):"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 64,
+  "category": "runtime",
+  "description": "Undefined variable 'Representer'",
+  "code": "Representer.__init__(self, default_style=default_style,"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 66,
+  "category": "runtime",
+  "description": "Undefined variable 'Resolver'",
+  "code": "Resolver.__init__(self)"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 68,
+  "category": "runtime",
+  "description": "Undefined variable 'SafeRepresenter'",
+  "code": "class CSafeDumper(CEmitter, SafeRepresenter, Resolver):"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 68,
+  "category": "runtime",
+  "description": "Undefined variable 'Resolver'",
+  "code": "class CSafeDumper(CEmitter, SafeRepresenter, Resolver):"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 81,
+  "category": "runtime",
+  "description": "Undefined variable 'SafeRepresenter'",
+  "code": "SafeRepresenter.__init__(self, default_style=default_style,"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 83,
+  "category": "runtime",
+  "description": "Undefined variable 'Resolver'",
+  "code": "Resolver.__init__(self)"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 85,
+  "category": "runtime",
+  "description": "Undefined variable 'Serializer'",
+  "code": "class CDumper(CEmitter, Serializer, Representer, Resolver):"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 85,
+  "category": "runtime",
+  "description": "Undefined variable 'Representer'",
+  "code": "class CDumper(CEmitter, Serializer, Representer, Resolver):"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 85,
+  "category": "runtime",
+  "description": "Undefined variable 'Resolver'",
+  "code": "class CDumper(CEmitter, Serializer, Representer, Resolver):"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 98,
+  "category": "runtime",
+  "description": "Undefined variable 'Representer'",
+  "code": "Representer.__init__(self, default_style=default_style,"
+ },
+ {
+  "file": "yaml/cyaml.py",
+  "line": 100,
+  "category": "runtime",
+  "description": "Undefined variable 'Resolver'",
+  "code": "Resolver.__init__(self)"
+ },
+ {
+  "file": "yaml/composer.py",
+  "line": 18,
+  "category": "runtime",
+  "description": "Undefined variable 'StreamStartEvent'",
+  "code": "if self.check_event(StreamStartEvent):"
+ },
+ {
+  "file": "yaml/composer.py",
+  "line": 22,
+  "category": "runtime",
+  "description": "Undefined variable 'StreamEndEvent'",
+  "code": "return not self.check_event(StreamEndEvent)"
+ },
+ {
+  "file": "yaml/composer.py",
+  "line": 26,
+  "category": "runtime",
+  "description": "Undefined variable 'StreamEndEvent'",
+  "code": "if not self.check_event(StreamEndEvent):"
+ },
+ {
+  "file": "yaml/composer.py",
+  "line": 35,
+  "category": "runtime",
+  "description": "Undefined variable 'StreamEndEvent'",
+  "code": "if not self.check_event(StreamEndEvent):"
+ },
+ {
+  "file": "yaml/composer.py",
+  "line": 39,
+  "category": "runtime",
+  "description": "Undefined variable 'StreamEndEvent'",
+  "code": "if not self.check_event(StreamEndEvent):"
+ },
+ {
+  "file": "yaml/composer.py",
+  "line": 64,
+  "category": "runtime",
+  "description": "Undefined variable 'AliasEvent'",
+  "code": "if self.check_event(AliasEvent):"
+ },
+ {
+  "file": "yaml/composer.py",
+  "line": 79,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarEvent'",
+  "code": "if self.check_event(ScalarEvent):"
+ },
+ {
+  "file": "yaml/composer.py",
+  "line": 81,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceStartEvent'",
+  "code": "elif self.check_event(SequenceStartEvent):"
+ },
+ {
+  "file": "yaml/composer.py",
+  "line": 83,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingStartEvent'",
+  "code": "elif self.check_event(MappingStartEvent):"
+ },
+ {
+  "file": "yaml/composer.py",
+  "line": 92,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarNode'",
+  "code": "tag = self.resolve(ScalarNode, event.value, event.implicit)"
+ },
+ {
+  "file": "yaml/composer.py",
+  "line": 93,
+  "category": "runtime",
+  "description": "Undefined variable 'ScalarNode'",
+  "code": "node = ScalarNode(tag, event.value,"
+ },
+ {
+  "file": "yaml/composer.py",
+  "line": 103,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceNode'",
+  "code": "tag = self.resolve(SequenceNode, None, start_event.implicit)"
+ },
+ {
+  "file": "yaml/composer.py",
+  "line": 104,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceNode'",
+  "code": "node = SequenceNode(tag, [],"
+ },
+ {
+  "file": "yaml/composer.py",
+  "line": 110,
+  "category": "runtime",
+  "description": "Undefined variable 'SequenceEndEvent'",
+  "code": "while not self.check_event(SequenceEndEvent):"
+ },
+ {
+  "file": "yaml/composer.py",
+  "line": 121,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingNode'",
+  "code": "tag = self.resolve(MappingNode, None, start_event.implicit)"
+ },
+ {
+  "file": "yaml/composer.py",
+  "line": 122,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingNode'",
+  "code": "node = MappingNode(tag, [],"
+ },
+ {
+  "file": "yaml/composer.py",
+  "line": 127,
+  "category": "runtime",
+  "description": "Undefined variable 'MappingEndEvent'",
+  "code": "while not self.check_event(MappingEndEvent):"
+ },
+ {
+  "file": "requests/compat.py",
+  "line": 102,
+  "category": "logic",
+  "description": "Assignment shadows a Python built-in",
+  "code": "str = str"
+ },
+ {
+  "file": "requests/compat.py",
+  "line": 103,
+  "category": "logic",
+  "description": "Assignment shadows a Python built-in",
+  "code": "bytes = bytes"
+ }
+]

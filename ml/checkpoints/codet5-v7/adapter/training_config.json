@@ -1,0 +1,13 @@
+{
+  "data_dir": "ml/data/processed/repair_v6_verified",
+  "output_dir": "ml/checkpoints/codet5-v7",
+  "base_model": "Salesforce/codet5-small",
+  "epochs": 4,
+  "max_train_records": 3000,
+  "max_input_length": 256,
+  "learning_rate": 0.0005,
+  "grad_accum": 4,
+  "lora_r": 8,
+  "tokenizer_from": "ml/checkpoints/codet5-v7/adapter",
+  "seed": 42
+}

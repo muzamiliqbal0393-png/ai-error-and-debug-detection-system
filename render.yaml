@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: debugmind-ai-api
+    runtime: python
+    plan: free
+    region: singapore
+    autoDeploy: true
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: PYTHONPATH=.:backend python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: DEBUG_ENVIRONMENT
+        value: production
+      - key: DEBUG_AI_ENABLED
+        value: "true"
+      - key: DEBUG_DATABASE_URL
+        value: sqlite:////tmp/debugmind.db
+      - key: DEBUG_CORS_ORIGIN_REGEX
+        value: https://.*\.vercel\.app
+      - key: DEBUG_CORS_ORIGINS
+        value: http://localhost:5173,http://127.0.0.1:5173
+      - key: DEBUG_JWT_SECRET
+        generateValue: true
+      - key: DEBUG_AUTH_ENABLED
+        value: "false"

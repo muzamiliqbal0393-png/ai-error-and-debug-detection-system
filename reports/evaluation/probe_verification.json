@@ -1,0 +1,465 @@
+{
+  "total": 56,
+  "counts": {
+    "verified": 34,
+    "contradiction": 0,
+    "manual": 22
+  },
+  "results": [
+    {
+      "id": "py-ok-1",
+      "language": "python",
+      "label": "no_error",
+      "verdict": "verified",
+      "evidence": "parses and runs cleanly"
+    },
+    {
+      "id": "py-ok-2",
+      "language": "python",
+      "label": "no_error",
+      "verdict": "verified",
+      "evidence": "parses and runs cleanly"
+    },
+    {
+      "id": "py-ok-3",
+      "language": "python",
+      "label": "no_error",
+      "verdict": "verified",
+      "evidence": "parses and runs cleanly"
+    },
+    {
+      "id": "py-ok-4",
+      "language": "python",
+      "label": "no_error",
+      "verdict": "verified",
+      "evidence": "parses and runs cleanly"
+    },
+    {
+      "id": "py-ok-5",
+      "language": "python",
+      "label": "no_error",
+      "verdict": "verified",
+      "evidence": "parses and runs cleanly"
+    },
+    {
+      "id": "py-ok-6",
+      "language": "python",
+      "label": "no_error",
+      "verdict": "verified",
+      "evidence": "parses and runs cleanly"
+    },
+    {
+      "id": "py-ok-7",
+      "language": "python",
+      "label": "no_error",
+      "verdict": "verified",
+      "evidence": "parses and runs cleanly"
+    },
+    {
+      "id": "py-syn-1",
+      "language": "python",
+      "label": "syntax",
+      "verdict": "verified",
+      "evidence": "compiler/parser rejects the code"
+    },
+    {
+      "id": "py-syn-2",
+      "language": "python",
+      "label": "syntax",
+      "verdict": "verified",
+      "evidence": "compiler/parser rejects the code"
+    },
+    {
+      "id": "py-syn-3",
+      "language": "python",
+      "label": "syntax",
+      "verdict": "verified",
+      "evidence": "compiler/parser rejects the code"
+    },
+    {
+      "id": "py-syn-4",
+      "language": "python",
+      "label": "syntax",
+      "verdict": "verified",
+      "evidence": "compiler/parser rejects the code"
+    },
+    {
+      "id": "py-syn-5",
+      "language": "python",
+      "label": "syntax",
+      "verdict": "verified",
+      "evidence": "compiler/parser rejects the code"
+    },
+    {
+      "id": "py-rt-1",
+      "language": "python",
+      "label": "runtime",
+      "verdict": "verified",
+      "evidence": "raised ZeroDivisionError",
+      "exception": "ZeroDivisionError"
+    },
+    {
+      "id": "py-rt-2",
+      "language": "python",
+      "label": "runtime",
+      "verdict": "verified",
+      "evidence": "raised IndexError",
+      "exception": "IndexError"
+    },
+    {
+      "id": "py-rt-3",
+      "language": "python",
+      "label": "runtime",
+      "verdict": "verified",
+      "evidence": "raised KeyError",
+      "exception": "KeyError"
+    },
+    {
+      "id": "py-rt-4",
+      "language": "python",
+      "label": "runtime",
+      "verdict": "verified",
+      "evidence": "raised ValueError",
+      "exception": "ValueError"
+    },
+    {
+      "id": "py-rt-5",
+      "language": "python",
+      "label": "runtime",
+      "verdict": "verified",
+      "evidence": "raised TypeError",
+      "exception": "TypeError"
+    },
+    {
+      "id": "py-log-1",
+      "language": "python",
+      "label": "logic",
+      "verdict": "manual",
+      "evidence": "returns 7 for 3x4; the area is 12",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "py-log-2",
+      "language": "python",
+      "label": "logic",
+      "verdict": "manual",
+      "evidence": "returns False for 4; must be True",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "py-log-3",
+      "language": "python",
+      "label": "logic",
+      "verdict": "manual",
+      "evidence": "returns 1 instead of 9: best is never assigned item",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "py-log-4",
+      "language": "python",
+      "label": "logic",
+      "verdict": "manual",
+      "evidence": "n is never decremented: infinite loop, never returns",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "py-log-5",
+      "language": "python",
+      "label": "logic",
+      "verdict": "manual",
+      "evidence": "returns 180 for 100C; the answer is 212 (missing +32)",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "py-sec-1",
+      "language": "python",
+      "label": "security",
+      "verdict": "manual",
+      "evidence": "pickle.loads on untrusted input executes arbitrary code",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "py-sec-2",
+      "language": "python",
+      "label": "security",
+      "verdict": "manual",
+      "evidence": "string-concatenated SQL: injection",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "py-sec-3",
+      "language": "python",
+      "label": "security",
+      "verdict": "manual",
+      "evidence": "shell=True with untrusted input: command injection",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "py-sec-4",
+      "language": "python",
+      "label": "security",
+      "verdict": "manual",
+      "evidence": "unsalted MD5 for password storage",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "py-sec-5",
+      "language": "python",
+      "label": "security",
+      "verdict": "manual",
+      "evidence": "path is joined without normalisation: directory traversal",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "jv-ok-1",
+      "language": "java",
+      "label": "no_error",
+      "verdict": "verified",
+      "evidence": "compiles"
+    },
+    {
+      "id": "jv-ok-2",
+      "language": "java",
+      "label": "no_error",
+      "verdict": "verified",
+      "evidence": "compiles"
+    },
+    {
+      "id": "jv-ok-3",
+      "language": "java",
+      "label": "no_error",
+      "verdict": "verified",
+      "evidence": "compiles"
+    },
+    {
+      "id": "jv-ok-4",
+      "language": "java",
+      "label": "no_error",
+      "verdict": "verified",
+      "evidence": "compiles"
+    },
+    {
+      "id": "jv-syn-1",
+      "language": "java",
+      "label": "syntax",
+      "verdict": "verified",
+      "evidence": "compiler/parser rejects the code"
+    },
+    {
+      "id": "jv-syn-2",
+      "language": "java",
+      "label": "syntax",
+      "verdict": "verified",
+      "evidence": "compiler/parser rejects the code"
+    },
+    {
+      "id": "jv-syn-3",
+      "language": "java",
+      "label": "syntax",
+      "verdict": "verified",
+      "evidence": "compiler/parser rejects the code"
+    },
+    {
+      "id": "jv-rt-1",
+      "language": "java",
+      "label": "runtime",
+      "verdict": "verified",
+      "evidence": "raised ArrayIndexOutOfBoundsException",
+      "exception": "ArrayIndexOutOfBoundsException"
+    },
+    {
+      "id": "jv-rt-2",
+      "language": "java",
+      "label": "runtime",
+      "verdict": "verified",
+      "evidence": "raised ArithmeticException",
+      "exception": "ArithmeticException"
+    },
+    {
+      "id": "jv-rt-3",
+      "language": "java",
+      "label": "runtime",
+      "verdict": "verified",
+      "evidence": "raised NullPointerException",
+      "exception": "NullPointerException"
+    },
+    {
+      "id": "jv-log-1",
+      "language": "java",
+      "label": "logic",
+      "verdict": "manual",
+      "evidence": "compiles; returns 7 for 3x4 instead of 12",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "jv-log-2",
+      "language": "java",
+      "label": "logic",
+      "verdict": "manual",
+      "evidence": "compiles; i <= length reads one past the array",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "jv-log-3",
+      "language": "java",
+      "label": "logic",
+      "verdict": "manual",
+      "evidence": "compiles; 100C gives 180, not 212",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "jv-sec-1",
+      "language": "java",
+      "label": "security",
+      "verdict": "manual",
+      "evidence": "compiles; SQL built by concatenation",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "jv-sec-2",
+      "language": "java",
+      "label": "security",
+      "verdict": "manual",
+      "evidence": "compiles; MD5 without a salt for passwords",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "jv-sec-3",
+      "language": "java",
+      "label": "security",
+      "verdict": "manual",
+      "evidence": "compiles; reference comparison instead of value comparison",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "cc-ok-1",
+      "language": "cpp",
+      "label": "no_error",
+      "verdict": "verified",
+      "evidence": "compiles"
+    },
+    {
+      "id": "cc-ok-2",
+      "language": "cpp",
+      "label": "no_error",
+      "verdict": "verified",
+      "evidence": "compiles"
+    },
+    {
+      "id": "cc-ok-3",
+      "language": "cpp",
+      "label": "no_error",
+      "verdict": "verified",
+      "evidence": "compiles"
+    },
+    {
+      "id": "cc-syn-1",
+      "language": "cpp",
+      "label": "syntax",
+      "verdict": "verified",
+      "evidence": "compiler/parser rejects the code"
+    },
+    {
+      "id": "cc-syn-2",
+      "language": "cpp",
+      "label": "syntax",
+      "verdict": "verified",
+      "evidence": "compiler/parser rejects the code"
+    },
+    {
+      "id": "cc-rt-1",
+      "language": "cpp",
+      "label": "runtime",
+      "verdict": "verified",
+      "evidence": "raised nonzero_exit",
+      "exception": "nonzero_exit"
+    },
+    {
+      "id": "cc-rt-2",
+      "language": "cpp",
+      "label": "runtime",
+      "verdict": "verified",
+      "evidence": "raised nonzero_exit",
+      "exception": "nonzero_exit"
+    },
+    {
+      "id": "cc-log-1",
+      "language": "cpp",
+      "label": "logic",
+      "verdict": "manual",
+      "evidence": "returns 7 for 3x4 instead of 12",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "cc-log-2",
+      "language": "cpp",
+      "label": "logic",
+      "verdict": "manual",
+      "evidence": "compares pointers, not contents",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "cc-log-3",
+      "language": "cpp",
+      "label": "logic",
+      "verdict": "manual",
+      "evidence": "best is never assigned values[i]: returns the first element",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "cc-sec-1",
+      "language": "cpp",
+      "label": "security",
+      "verdict": "manual",
+      "evidence": "compiles; unbounded strcpy",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "cc-sec-2",
+      "language": "cpp",
+      "label": "security",
+      "verdict": "manual",
+      "evidence": "compiles; user input used as the format string",
+      "compiles": true,
+      "note": ""
+    },
+    {
+      "id": "cc-sec-3",
+      "language": "cpp",
+      "label": "security",
+      "verdict": "manual",
+      "evidence": "compiles; unbounded scanf into a fixed buffer",
+      "compiles": true,
+      "note": ""
+    }
+  ],
+  "unseen_check": {
+    "checked_splits": [
+      "train",
+      "validation",
+      "test"
+    ],
+    "collisions": [],
+    "verdict": "clean"
+  }
+}

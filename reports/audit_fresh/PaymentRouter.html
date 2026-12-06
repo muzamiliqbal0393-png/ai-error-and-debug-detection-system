@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>DebugMind AI — Code Audit Report — PaymentRouter.java</title>
+<style>
+  :root { --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --accent:#6d28d9; }
+  * { box-sizing:border-box; }
+  body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; color:var(--ink);
+         max-width:960px; margin:0 auto; padding:48px 28px 72px; line-height:1.55; }
+  .brand { display:flex; justify-content:space-between; align-items:baseline;
+            border-bottom:3px solid var(--accent); padding-bottom:12px; margin-bottom:26px; }
+  .brand h1 { font-size:22px; margin:0; letter-spacing:-.01em; }
+  .brand span { color:var(--muted); font-size:12px; }
+  h2 { font-size:15px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent);
+        margin:34px 0 12px; }
+  .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:18px 0 8px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .card b { display:block; font-size:24px; letter-spacing:-.02em; }
+  .card span { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); }
+  th { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .bar { display:block; height:8px; background:var(--accent); border-radius:4px; }
+  .finding { border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:16px 0;
+              page-break-inside:avoid; }
+  .finding header { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .index { width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff;
+            display:grid; place-items:center; font-size:12px; font-weight:600; }
+  .where { font-family:ui-monospace,Consolas,monospace; font-size:13px; font-weight:600; }
+  .tag { color:#fff; font-size:10px; text-transform:uppercase; letter-spacing:.05em;
+          padding:3px 8px; border-radius:999px; }
+  .badge { font-size:10px; font-weight:700; letter-spacing:.05em; padding:3px 9px; border-radius:4px; }
+  .label { font-size:10px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted);
+            margin:12px 0 4px; }
+  pre.code { background:#f9fafb; border:1px solid var(--line); border-radius:6px; padding:10px 12px;
+              font-family:ui-monospace,Consolas,monospace; font-size:12.5px; overflow-x:auto;
+              margin:0; white-space:pre-wrap; }
+  pre.patch { background:#ecfdf5; border-color:#a7f3d0; }
+  p { margin:0; font-size:13.5px; }
+  .meta { margin-top:10px; font-size:11px; color:var(--muted); }
+  .note { background:#f5f3ff; border-left:3px solid var(--accent); padding:10px 14px;
+           font-size:12.5px; border-radius:0 6px 6px 0; margin:22px 0; }
+  footer { margin-top:40px; padding-top:14px; border-top:1px solid var(--line);
+            font-size:11px; color:var(--muted); }
+  @media print { body { padding:0; } .finding { break-inside:avoid; } }
+  @media (max-width:700px) { .cards { grid-template-columns:repeat(2,1fr); } }
+</style></head><body>
+  <div class="brand">
+    <h1>DebugMind AI — Code Audit Report</h1>
+    <span>PaymentRouter.java · 25 November 2026, 08:39 UTC</span>
+  </div>
+
+  <div class="note"><b>Scope.</b> 63 lines of java were analysed with
+  static rules, compiler front-ends and the fine-tuned classifier. Runtime execution of the submitted
+  code was <b>not</b> performed in this report. Every patch below was re-compiled after being applied;
+  a patch that failed that check is marked rejected and is not offered as a fix.</div>
+
+  
+  <div class="cards">
+    <div class="card"><b>5</b><span>Findings</span></div>
+    <div class="card"><b>5</b><span>Verified fixes</span></div>
+    <div class="card"><b>0</b><span>Manual review</span></div>
+    <div class="card"><b>5</b><span>Critical / high</span></div>
+  </div>
+
+  <h2>Findings by category</h2>
+  <table><thead><tr><th>Category</th><th>Count</th><th></th></tr></thead><tbody><tr><td>logic</td><td>2</td><td><span class="bar" style="width:67%"></span></td></tr><tr><td>runtime</td><td>3</td><td><span class="bar" style="width:100%"></span></td></tr></tbody></table>
+
+  <h2>Ranked by severity</h2>
+  <table><thead><tr><th>#</th><th>Severity</th><th>Line</th><th>Category</th><th>What it is</th></tr></thead>
+  <tbody><tr><td>1</td><td><b>HIGH</b></td><td>17</td><td>runtime</td><td>Unboxing a missing map entry: current = limits.get(merchant)</td></tr><tr><td>2</td><td><b>HIGH</b></td><td>27</td><td>logic</td><td>String compared with == instead of equals</td></tr><tr><td>3</td><td><b>HIGH</b></td><td>34</td><td>runtime</td><td>Integer division by &#x27;count&#x27; with no zero check</td></tr><tr><td>4</td><td><b>HIGH</b></td><td>39</td><td>logic</td><td>Off-by-one array loop</td></tr><tr><td>5</td><td><b>HIGH</b></td><td>46</td><td>runtime</td><td>Unchecked cast of a general value</td></tr></tbody></table>
+
+  <h2>Findings</h2>
+  
+        <section class="finding">
+          <header>
+            <span class="index">1</span>
+            <span class="where">PaymentRouter.java:17</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        int current = limits.get(merchant);</pre>
+          <div class="label">Why it fails</div>
+          <p>When the key merchant is absent, limits.get returns null and assigning it to a primitive throws NullPointerException before any later check can run.</p>
+          <div class="label">In plain words</div><p>The code is valid, so it starts running. It only blows up later, when the input reaches this line — which is why it can pass every test you ran by hand. It fails on realistic input, so users will hit it.
+
+Here it is on line 17: `int current = limits.get(merchant);`</p><div class="label">What to change</div><p>Check containsKey first, or use getOrDefault(key, 0) and handle the missing case.</p><div class="label">Smallest fix, for example</div><pre class="code patch">int current = limits.getOrDefault(merchant, 0);</pre><p class="meta">`getOrDefault` returns 0 when the key is missing, so the unboxing can never see null.</p>
+          <div class="label">Recommendation</div>
+          <p>Check containsKey first, or use getOrDefault(key, 0) and handle the missing case.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+    public int limitFor(String merchant) {
+        int current = limits.getOrDefault(merchant, 0);
+        return current;
+    }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · getOrDefault supplies a default, so a missing key cannot throw NullPointerException</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">2</span>
+            <span class="where">PaymentRouter.java:27</span>
+            <span class="tag" style="background:#c2410c">logic / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        if (currency == &quot;USD&quot;) {</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;currency&#x27; is a String; == compares object identity, so the comparison is false for equal but distinct strings such as values built at run time.</p>
+          <div class="label">In plain words</div><p>The program runs without any error but quietly gives the wrong answer. This is the hardest kind to notice, because nothing crashes and the output looks plausible. It fails on realistic input, so users will hit it.
+
+Here it is on line 27: `if (currency == &quot;USD&quot;) {`</p><div class="label">What to change</div><p>Use a constant on the left: &quot;literal&quot;.equals(currency) so the comparison is null-safe.</p><div class="label">Smallest fix, for example</div><pre class="code patch">if (&quot;USD&quot;.equals(currency)) {          // constant on the left, so null is safe</pre><p class="meta">`==` asks &#x27;is this the same object&#x27;, `.equals` asks &#x27;is this the same text&#x27;.</p>
+          <div class="label">Recommendation</div>
+          <p>Use a constant on the left: &quot;literal&quot;.equals(currency) so the comparison is null-safe.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+    public String currencyCheck(String currency) {
+        if (&quot;USD&quot;.equals(currency)) {
+            return &quot;domestic&quot;;
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · equals() compares characters, and the constant is on the left so it is null-safe</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">3</span>
+            <span class="where">PaymentRouter.java:34</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        return total / count;</pre>
+          <div class="label">Why it fails</div>
+          <p>If count is zero this throws ArithmeticException: / by zero. No guard for count == 0 appears in this method.</p>
+          <div class="label">In plain words</div><p>The code is valid, so it starts running. It only blows up later, when the input reaches this line — which is why it can pass every test you ran by hand. It fails on realistic input, so users will hit it.
+
+Here it is on line 34: `return total / count;`</p><div class="label">What to change</div><p>Return a defined value when count == 0 before dividing, or validate the argument at the method boundary.</p><div class="label">Smallest fix, for example</div><pre class="code patch">double average = (double) total / count;</pre><p class="meta">Casting one side to double makes Java/Python produce a fraction instead of dropping the remainder.</p>
+          <div class="label">Recommendation</div>
+          <p>Return a defined value when count == 0 before dividing, or validate the argument at the method boundary.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+    public int averageAmount(int total, int count) {
+        if (count == 0) {
+            return 0;
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · Guard returns 0 when count == 0 instead of throwing ArithmeticException</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">4</span>
+            <span class="where">PaymentRouter.java:39</span>
+            <span class="tag" style="background:#c2410c">logic / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        for (int i = 0; i &lt;= amounts.size(); i++) {</pre>
+          <div class="label">Why it fails</div>
+          <p>Using &lt;= array.length includes array.length itself, which is not a valid index.</p>
+          <div class="label">In plain words</div><p>The program runs without any error but quietly gives the wrong answer. This is the hardest kind to notice, because nothing crashes and the output looks plausible. It fails on realistic input, so users will hit it.
+
+Here it is on line 39: `for (int i = 0; i &lt;= amounts.size(); i++) {`</p><div class="label">What to change</div><p>Use &lt; array.length for zero-based array traversal.</p><div class="label">Smallest fix, for example</div><pre class="code patch">for (int i = 0; i &lt; items.size(); i++) {   // &#x27;&lt;&#x27; not &#x27;&lt;=&#x27;</pre><p class="meta">An index runs from 0 to size-1. Using `&lt;=` asks for one element that does not exist.</p>
+          <div class="label">Recommendation</div>
+          <p>Use &lt; array.length for zero-based array traversal.</p>
+          <div class="label">Corrected code</div><pre class="code patch">    public int totalAmount(List&lt;Integer&gt; amounts) {
+        int sum = 0;
+        for (int i = 0; i &lt; amounts.size(); i++) {
+            sum = sum + amounts.get(i);
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · Loop bound changed to a strict comparison, so the last index is length - 1</div>
+        </section>
+        <section class="finding">
+          <header>
+            <span class="index">5</span>
+            <span class="where">PaymentRouter.java:46</span>
+            <span class="tag" style="background:#c2410c">runtime / high</span>
+            <span class="badge" style="color:#047857;background:#ecfdf5">VERIFIED FIX</span>
+          </header>
+          <div class="label">Original code</div>
+          <pre class="code">        String text = (String) payload;</pre>
+          <div class="label">Why it fails</div>
+          <p>&#x27;payload&#x27; is declared as Object and cast to String without a type check, so a value of another type throws ClassCastException at run time.</p>
+          <div class="label">In plain words</div><p>The code is valid, so it starts running. It only blows up later, when the input reaches this line — which is why it can pass every test you ran by hand. It fails on realistic input, so users will hit it.
+
+Here it is on line 46: `String text = (String) payload;`</p><div class="label">What to change</div><p>Guard the cast: if (payload instanceof String value) { ... }.</p><div class="label">Smallest fix, for example</div><pre class="code patch">if (payload instanceof String text) { return text.trim(); }</pre><p class="meta">Check the type first, otherwise a different type throws ClassCastException.</p>
+          <div class="label">Recommendation</div>
+          <p>Guard the cast: if (payload instanceof String value) { ... }.</p>
+          <div class="label">Corrected code</div><pre class="code patch">
+    public String describe(Object payload) {
+        if (!(payload instanceof String)) {
+            throw new IllegalArgumentException(&quot;payload is not a String&quot;);
+        }</pre>
+          <div class="meta">Confidence 1.0 · source java-source · Cast to String is now guarded by an instanceof check, so a mismatched value throws a clear error</div>
+        </section>
+
+  <footer>
+    Generated by DebugMind AI from measured analyzer output. Findings are produced by deterministic
+    rules and real compiler front-ends; no finding, metric or patch in this document was hand-written.
+    A "verified fix" means the patched file still parses or compiles — it does not mean the behaviour
+    was re-tested end to end.
+  </footer>
+</body></html>
