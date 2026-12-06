@@ -214,5 +214,8 @@ def test_deployment_configs_cors_and_colab_notebook_ready():
     assert cors, "CORSMiddleware missing"
     assert "Authorization" in cors[0].kwargs.get("allow_headers", [])
     assert cors[0].kwargs.get("allow_origin_regex")
-    finally_check = True
-    assert finally_check
+
+    from app.database.session import normalize_database_url
+    assert normalize_database_url("postgres://u:p@h/db") == "postgresql+psycopg://u:p@h/db"
+    assert normalize_database_url("postgresql://u:p@h/db") == "postgresql+psycopg://u:p@h/db"
+    assert normalize_database_url("sqlite:///a.db") == "sqlite:///a.db"

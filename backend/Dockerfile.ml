@@ -22,11 +22,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt requirements-ml.txt ./
-RUN pip install --no-cache-dir -r requirements.txt -r requirements-ml.txt
+RUN pip install --no-cache-dir -r requirements.txt \
+    && pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-ml.txt
 
 COPY backend ./backend
 COPY ml ./ml
 COPY reports ./reports
+
+COPY ml/checkpoints ./ml/checkpoints
 
 # The trained adapters are part of the image: without them the API correctly reports
 # `not_configured` and falls back to the deterministic engine.
@@ -35,14 +38,17 @@ COPY reports ./reports
 # survived), so this COPY ships the newest checkpoints that still have real weights on disk.
 # Pointing DEBUG_*_CHECKPOINT at a directory that has no adapter_model.safetensors makes the API
 # report `not_configured` at runtime -- a silent downgrade that looks like a bug in a screenshot.
-COPY ml/checkpoints ./ml/checkpoints
 
-RUN mkdir -p /data && useradd --system --uid 10001 --home /home/debugmind debugmind \
-    && chown -R debugmind:debugmind /app /data /home/debugmind
+RUN mkdir -p /data /home/debugmind/.cache/huggingface \
+    && useradd --system --uid 10001 --home /home/debugmind debugmind \
+    && chown -R debugmind:debugmind /app /data /home/debugmind \
+    && chmod 777 /data
 
 USER 10001
-ENV PYTHONPATH=/app/backend \
+ENV PYTHONPATH=/app:/app/backend \
     DEBUG_AI_ENABLED=true \
+    DEBUG_DATABASE_URL=sqlite:////data/debugmind.db \
+    DEBUG_CORS_ORIGIN_REGEX="https://.*\.vercel\.app" \
     DEBUG_CODEBERT_CHECKPOINT=/app/ml/checkpoints/codebert-v14/adapter \
     DEBUG_CODET5_CHECKPOINT=/app/ml/checkpoints/codet5-v7/adapter \
     DEBUG_STARCODER_MODEL=Qwen/Qwen2.5-Coder-0.5B-Instruct \

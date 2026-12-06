@@ -1,3 +1,8 @@
+databases:
+  - name: debugmind-db
+    plan: free
+    region: singapore
+
 services:
   - type: web
     name: debugmind-ai-api
@@ -16,7 +21,9 @@ services:
       - key: DEBUG_AI_ENABLED
         value: "true"
       - key: DEBUG_DATABASE_URL
-        value: sqlite:////tmp/debugmind.db
+        fromDatabase:
+          name: debugmind-db
+          property: connectionString
       - key: DEBUG_CORS_ORIGIN_REGEX
         value: https://.*\.vercel\.app
       - key: DEBUG_CORS_ORIGINS
