@@ -702,7 +702,8 @@ class PythonVisitor(ast.NodeVisitor):
                              "`is_even` compares `n % 2 != 0`, which is oddness",
                              "The function name promises evenness; `n % 2 != 0` is true exactly for "
                              "odd numbers, so callers that pass an even number get False.",
-                             "Compare against 0 (`n % 2 == 0`), which is what the name promises.")
+                             "Compare against 0 (`n % 2 == 0`), which is what the name promises.",
+                             fix_kind="py_is_even_parity")
                 if "odd" in name and isinstance(op, ast.NotEq):
                     self.add(ret, "logic", "medium", "`is_odd` returns the complement of oddness",
                              "The comparison direction contradicts the function name.", "Return `n % 2 == 1`.")
@@ -1894,11 +1895,17 @@ class PythonVisitor(ast.NodeVisitor):
                 call_args = stmt.value.args
                 if len(call_args) > guard_idx and isinstance(call_args[guard_idx], ast.Name) \
                         and call_args[guard_idx].id == guard_param:
+                    extra = {}
+                    if len(call_args) == 2:
+                        other = call_args[1 - guard_idx]
+                        if isinstance(other, ast.BinOp) and isinstance(other.op, ast.Mod):
+                            extra = {"fix_kind": "py_gcd_swap"}
                     self.add(stmt.value, "logic", "high",
                              f"Recursive call passes base-case parameter '{guard_param}' unchanged",
                              f"The only base-case check in '{node.name}' depends on '{guard_param}', "
                              f"but this recursive call passes '{guard_param}' unchanged, causing infinite recursion.",
-                             f"Update '{guard_param}' in the recursive call so it progresses toward the base case.")
+                             f"Update '{guard_param}' in the recursive call so it progresses toward the base case.",
+                             **extra)
 
     def _check_weak_crypto(self, node):
         for child in ast.walk(node):
@@ -2152,7 +2159,9 @@ class PythonAnalyzer:
                               # Only when the parser is complaining about an unclosed bracket: the patch
                               # rule declines on its own if nothing is missing.
                               **({"fix_kind": "py_syntax_close_bracket"}
-                                 if "never closed" in str(exc.msg).lower() else {})},
+                                 if "never closed" in str(exc.msg).lower() else
+                                 {"fix_kind": "py_missing_colon"}
+                                 if "expected ':'" in str(exc.msg).lower() else {})},
                 )]
             tools[0]["status"] = "syntax_error"
             return AnalyzerResult(findings, tools, self.language)

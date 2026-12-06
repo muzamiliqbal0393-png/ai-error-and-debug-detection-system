@@ -102,6 +102,24 @@ export default function Evaluation() {
       </section>
     </>}
 
+    {data.latest_models && <section className="card">
+      <div className="card-header"><div><h2>Latest trained models (Colab GPU + 3-Language)</h2>
+        <p>Measured validation &amp; held-out scores from current checkpoints on disk</p></div>
+        <Badge tone="green">verified checkpoints</Badge></div>
+      <div className="table-wrap"><table className="data-table">
+        <thead><tr><th>Model</th><th>Scope</th><th>Records</th><th>Accuracy</th><th>F1</th></tr></thead>
+        <tbody>{Object.entries(data.latest_models).map(([name, info]) => (
+          <tr key={name}>
+            <td><strong>{name}</strong></td>
+            <td>{info.scope || '—'}</td>
+            <td>{info.records ?? '—'}</td>
+            <td>{typeof info.accuracy === 'number' ? pct(info.accuracy) : '—'}</td>
+            <td><strong>{typeof info.f1_macro === 'number' ? pct(info.f1_macro) : '—'}</strong></td>
+          </tr>
+        ))}</tbody>
+      </table></div>
+    </section>}
+
     {codebert && !comparison && <section className="card">
       <div className="card-header"><div><h2>CodeBERT metrics</h2><p>Saved artifact</p></div><CheckCircle2 /></div>
       <div className="stats-grid compact">

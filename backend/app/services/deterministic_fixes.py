@@ -278,6 +278,45 @@ def _py_syntax_close_bracket(source, lines, finding, newline):
     return f"Closed the unclosed {closing!r} on line {index + 1}; the file parses again"
 
 
+def _py_missing_colon(source, lines, finding, newline):
+    """Append a missing trailing colon to a Python block header."""
+    index = _line(finding) - 1
+    if not (0 <= index < len(lines)):
+        return None
+    raw = lines[index].rstrip("\r\n")
+    stripped = raw.strip()
+    if not _is_header(stripped) or stripped.endswith(":"):
+        return None
+    nl = _newline(lines[index])
+    lines[index] = f"{raw.rstrip()}:{nl}"
+    return f"Added missing ':' on line {index + 1} so the block header parses cleanly"
+
+
+def _py_is_even_parity(source, lines, finding, newline):
+    """Flip oddness comparison in is_even() back to even parity check."""
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    replaced = re.sub(r"%\s*2\s*(?:==\s*1|!=\s*0)", "% 2 == 0", lines[i], count=1)
+    if replaced == lines[i]:
+        return None
+    _replace_line(lines, i, replaced)
+    return "Changed remainder check to '% 2 == 0' so even numbers return True"
+
+
+def _py_gcd_swap(source, lines, finding, newline):
+    """Swap arguments in recursive Euclid call `gcd(a % b, b)` -> `gcd(b, a % b)`."""
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    match = re.search(r"\b([A-Za-z_]\w*)\s*\(\s*([^,()]+%\s*[A-Za-z_]\w*)\s*,\s*([A-Za-z_]\w*)\s*\)", lines[i])
+    if not match:
+        return None
+    fn, expr, guard = match.group(1), match.group(2).strip(), match.group(3).strip()
+    _replace_line(lines, i, lines[i][:match.start()] + f"{fn}({guard}, {expr})" + lines[i][match.end():])
+    return f"Swapped recursive arguments to {fn}({guard}, {expr}) so the remainder shrinks each step"
+
+
 def _is_header(body: str) -> bool:
     """True for a block header (def/class/if/for/while/with/elif/else/try/except/finally)."""
     stripped = body.strip()
@@ -969,6 +1008,51 @@ def _cpp_malloc_null_check(source, lines, finding, newline):
     return f"Added null check before using {pointer}"
 
 
+def _cpp_memcpy_guard(source, lines, finding, newline):
+    """Guard an unbounded memcpy/memmove with a destination size check."""
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    text = lines[i]
+    match = re.search(r"\b(memcpy|memmove)\s*\(\s*([A-Za-z_]\w*)\s*,\s*[^,]+,\s*([^)]+)\)\s*;", text)
+    if not match:
+        return None
+    dest, size_expr = match.group(2), match.group(3).strip()
+    indent = _indent(text)
+    nl = _newline(text)
+    lines[i] = (
+        f"{indent}if ({size_expr} <= sizeof({dest})) {{{nl}"
+        f"{indent}    {text.strip()}{nl}"
+        f"{indent}}}{nl}"
+    )
+    return f"Guarded {match.group(1)}() length '{size_expr}' against sizeof({dest})"
+
+
+def _java_sql_prepared(source, lines, finding, newline):
+    """Convert inline SQL string concatenation in Statement.execute* to PreparedStatement."""
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    text = lines[i]
+    match = re.search(
+        r"^(\s*)([A-Za-z_$][\w$]*)\.(executeQuery|executeUpdate|execute)\s*\(\s*\"([^\"]*)\"\s*\+\s*([A-Za-z_$][\w$]*)\s*\)\s*;",
+        text,
+    )
+    if not match:
+        return None
+    indent, stmt, method, sql_prefix, var = match.groups()
+    nl = _newline(text)
+    if "PreparedStatement" not in source and "java.sql.*" not in source and "java.sql.PreparedStatement" not in source:
+        _insert_before(lines, 0, [f"import java.sql.PreparedStatement;{nl}"])
+    replacement = (
+        f"{indent}PreparedStatement ps = {stmt}.getConnection().prepareStatement(\"{sql_prefix}?\");{nl}"
+        f"{indent}ps.setString(1, String.valueOf({var}));{nl}"
+        f"{indent}ps.{method}();"
+    )
+    _replace_line(lines, i, replacement)
+    return "Replaced concatenated SQL string with PreparedStatement parameter binding"
+
+
 def _java_exec_allowlist(source, lines, finding, newline):
     """Runtime.exec with a concatenated command is replaced by an allow-listed argument vector."""
     i = _line(finding) - 1
@@ -1470,6 +1554,9 @@ PYTHON_FIXES = {
     "py_bare_except": _py_bare_except,
     "py_clause_indent": _py_clause_indent,
     "py_syntax_close_bracket": _py_syntax_close_bracket,
+    "py_missing_colon": _py_missing_colon,
+    "py_is_even_parity": _py_is_even_parity,
+    "py_gcd_swap": _py_gcd_swap,
     "py_int_conversion": _py_int_conversion,
     "py_secret_env": _py_hardcoded_secret,
     "py_pickle_json": _py_pickle_to_json,
@@ -1503,6 +1590,7 @@ JAVA_FIXES = {
     "java_password_equals": _java_password_equals,
     "java_cast_double": _java_cast_double,
     "java_exec_allowlist": _java_exec_allowlist,
+    "java_sql_prepared": _java_sql_prepared,
 }
 
 def _cpp_literal_loop(source, lines, finding, newline):
@@ -1536,6 +1624,7 @@ CPP_FIXES = {
     "cpp_new_leak": _cpp_new_leak,
     "cpp_null_guard": _cpp_null_guard,
     "cpp_malloc_null_check": _cpp_malloc_null_check,
+    "cpp_memcpy_guard": _cpp_memcpy_guard,
     "cpp_array_index": _cpp_array_index,
     "cpp_system_comment": _cpp_system_comment,
     "cpp_signedness_compare": _cpp_signedness_compare_safe,

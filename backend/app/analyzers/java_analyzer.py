@@ -437,7 +437,8 @@ class JavaAnalyzer:
             if re.search(r"\.(?:executeQuery|executeUpdate|execute)\s*\(", line) and "+" in line:
                 findings.append(self._finding(source, number, "security", "critical", "Possible SQL injection through string concatenation",
                     "Concatenating untrusted values into SQL can change the query structure and expose or modify data.",
-                    "Use PreparedStatement with bound parameters and never concatenate untrusted SQL values.", cwe="CWE-89"))
+                    "Use PreparedStatement with bound parameters and never concatenate untrusted SQL values.",
+                    cwe="CWE-89", fix_kind="java_sql_prepared"))
             else:
                 executed = re.search(r"\.(?:executeQuery|executeUpdate|execute)\s*\(\s*([A-Za-z_$][\w$]*)\s*\)", line)
                 if executed:

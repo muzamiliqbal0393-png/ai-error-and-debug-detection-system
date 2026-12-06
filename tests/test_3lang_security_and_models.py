@@ -173,6 +173,20 @@ def test_presentation_slide_detection_and_fix_examples(monkeypatch):
         )
         assert cc_memcpy["security_classification"] is not None
         assert cc_memcpy["security_classification"]["label"] == "security"
+        assert any(f["category"] == "security" and f.get("corrected_code") and "sizeof(dst)" in f["corrected_code"] for f in cc_memcpy["findings"])
+
+        py_syn = engine.analyze("def broken(x)\n    return x + 1\n", "python", include_ai=True)
+        assert any(f["category"] == "syntax" and f.get("corrected_code") and "def broken(x):" in f["corrected_code"] for f in py_syn["findings"])
+
+        assert any(f["category"] == "logic" and f.get("corrected_code") and "gcd(b, a % b)" in f["corrected_code"] for f in py_gcd["findings"])
+        assert any(f["category"] == "logic" and f.get("corrected_code") and "n % 2 == 0" in f["corrected_code"] for f in py_even["findings"])
+
+        jv_sqli = engine.analyze(
+            'import java.sql.*;\nclass Q {\n    void f(Statement s, String id) throws Exception {\n        s.executeQuery("SELECT * FROM u WHERE id=" + id);\n    }\n}\n',
+            "java",
+            include_ai=True,
+        )
+        assert any(f["category"] == "security" and f.get("corrected_code") and "PreparedStatement" in f["corrected_code"] for f in jv_sqli["findings"])
     finally:
         get_settings.cache_clear()
 

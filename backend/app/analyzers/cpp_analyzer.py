@@ -372,6 +372,19 @@ class CppAnalyzer:
                             f"'{dest}' holds {buf_cap} bytes, but {mem_copy.group(0).split('(')[0].strip()} copies '{size_expr}' bytes without bounding against the destination size.",
                             f"Bound the copy length with std::min<size_t>({size_expr}, sizeof({dest})) or use std::vector/std::string.",
                             cwe="CWE-120"))
+                elif not size_expr.isdigit() and not re.search(r"\b(?:min|std::min)\s*[<(]", size_expr):
+                    window = "\n".join(source.splitlines()[max(0, number - 6):number])
+                    has_guard = bool(re.search(
+                        rf"\b{re.escape(size_expr)}\s*(?:<=|<)\s*(?:sizeof\b|[A-Za-z_]\w*)|"
+                        rf"\b(?:sizeof|min|std::min)\b[^\n;]*\b{re.escape(size_expr)}\b",
+                        window,
+                    ))
+                    if not has_guard:
+                        findings.append(self._finding(source, number, "security", "high",
+                            f"Potentially unbounded memory copy into '{dest}' without length guard (CWE-120)",
+                            f"{mem_copy.group(0).split('(')[0].strip()} copies '{size_expr}' bytes into '{dest}' without a visible bounds check on '{size_expr}'.",
+                            f"Check the copy length before calling memcpy/memmove, e.g. `if ({size_expr} <= sizeof({dest}))`.",
+                            cwe="CWE-120", fix_kind="cpp_memcpy_guard"))
             # --- popen / mktemp / tmpnam / hardcoded secrets / SQL injection ---
             popen_call = re.search(r"\bpopen\s*\(\s*([A-Za-z_]\w*)\s*,", line)
             if popen_call and not popen_call.group(1).startswith('"'):

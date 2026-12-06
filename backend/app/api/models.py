@@ -151,7 +151,8 @@ def benchmarks():
 
 @router.get("/metrics")
 def metrics():
-    root = get_settings().project_root / "reports" / "evaluation"
+    project_root = get_settings().project_root
+    root = project_root / "reports" / "evaluation"
     files = {"codebert": root / "codebert_metrics.json", "codet5": root / "codet5_metrics.json", "comparison": root / "comparison.json"}
     result = {}
     for name, path in files.items():
@@ -160,6 +161,41 @@ def metrics():
         payload = json.loads(path.read_text(encoding="utf-8"))
         # Paths inside a report are reduced to names before they leave the server.
         result[name] = _scrub_paths(payload)
+
+    ckpt_dir = project_root / "ml" / "checkpoints"
+    latest_models = {}
+    cb_hist = ckpt_dir / "codebert-v14" / "training_history.json"
+    if cb_hist.exists():
+        epochs = json.loads(cb_hist.read_text(encoding="utf-8"))
+        if isinstance(epochs, list) and epochs:
+            val = epochs[-1].get("validation") or {}
+            latest_models["CodeBERT LoRA (codebert-v14, Colab T4)"] = {
+                "scope": "5-class classification (syntax, runtime, logic, security, no_error)",
+                "records": val.get("records"),
+                "accuracy": val.get("accuracy"),
+                "f1_macro": val.get("f1_macro"),
+                "precision_macro": val.get("precision_macro"),
+                "recall_macro": val.get("recall_macro"),
+            }
+    for key, fname, title in (
+        ("security_3lang", "security-3lang-tfidf.json", "3-Lang Security Classifier (Python, Java, C++)"),
+        ("defect_3lang", "defect-3lang-tfidf.json", "3-Lang 5-Class Defect Classifier (Python, Java, C++)"),
+    ):
+        meta_file = ckpt_dir / fname
+        if meta_file.exists():
+            meta = json.loads(meta_file.read_text(encoding="utf-8"))
+            held = (meta.get("metrics") or {}).get("heldout_split") or {}
+            latest_models[title] = {
+                "scope": meta.get("scope"),
+                "records": held.get("records"),
+                "accuracy": held.get("accuracy"),
+                "f1_macro": held.get("f1_macro") or held.get("f1_security"),
+                "precision_macro": held.get("precision_security"),
+                "recall_macro": held.get("recall_security"),
+            }
+    if latest_models:
+        result["latest_models"] = _scrub_paths(latest_models)
+
     if not result:
         return {"status": "not_evaluated", "message": "No evaluation report exists. Run ml/evaluation/evaluate.py on a held-out test set; no performance values are shown.", "artifacts": {}}
     return {"status": "evaluated", **result, "artifacts": result}
