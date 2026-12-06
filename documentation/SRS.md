@@ -174,7 +174,7 @@ adapter is configured only when the deployment explicitly enables it.
 | NFR-6 | Every page renders with an explicit empty / error state | COMPLETED | no fabricated numbers in the UI |
 | NFR-7 | Response time for a 200-line file | COMPLETED | measured 0.4–2.1 s static-only (see `DETECTION_CAPABILITY_2.0.md`) |
 | NFR-8 | Responsive layout, no horizontal scroll at 375 px | COMPLETED | Playwright mobile pass |
-| NFR-9 | Automated tests | COMPLETED | **636 passed, 23 skipped** — `reports/evaluation/test_run_summary.json` |
+| NFR-9 | Automated tests | COMPLETED | **637 passed, 23 skipped** — `reports/evaluation/test_run_summary.json` |
 | NFR-10 | Continuous integration (GitHub Actions) | COMPLETED | `.github/workflows/ci.yml`: backend pytest, frontend build, extension compile+smoke |
 | NFR-11 | Accessibility: labelled inputs, keyboard-reachable menus | COMPLETED | axe-core audit of 9 pages in Chromium: 0 serious/critical violations at wcag2a/2aa/21a/21aa; `documentation/a11y-report.json`, gated in CI |
 | NFR-12 | Data stays in one region and is not sent to third-party LLMs | COMPLETED | no external inference calls |

@@ -37,6 +37,9 @@ class JavaAnalyzer:
             string_decl = re.search(r"\bString\s+([A-Za-z_$][\w$]*)\s*=", line)
             if string_decl:
                 strings.add(string_decl.group(1))
+            for_each_string = re.search(r"\bfor\s*\(\s*String\s+([A-Za-z_$][\w$]*)\s*:", line)
+            if for_each_string:
+                strings.add(for_each_string.group(1))
             array_decl = re.search(r"\b(?:int|long|short|byte|double|float|char|boolean|String)\s*\[\s*\]\s*([A-Za-z_$][\w$]*)\s*=\s*new\s+\w+(?:\[\s*\])?\s*\[\s*(\d+)\s*\]", line)
             if array_decl:
                 arrays[array_decl.group(1)] = int(array_decl.group(2))
@@ -500,9 +503,72 @@ class JavaAnalyzer:
                     "Concatenating caller-controlled input into a File or Path without normalizing and checking the base directory lets '../' escape the intended folder.",
                     "Resolve with Path.normalize() and verify result.startsWith(baseDir) before opening the file.",
                     cwe="CWE-22"))
+            url_open = re.search(r"\bnew\s+URL\s*\(\s*([A-Za-z_$][\w$]*)\s*\)", line)
+            if url_open and "openConnection" in source:
+                findings.append(self._finding(source, number, "security", "high",
+                    f"Possible SSRF via unvalidated URL '{url_open.group(1)}' (CWE-918)",
+                    "Passing an unvalidated URL variable to URL.openConnection() can let callers probe internal network services or cloud metadata endpoints.",
+                    "Validate the URL scheme (https only) and resolve against an allow-listed host before connecting.",
+                    cwe="CWE-918"))
+            if re.search(r'"[^"]*\([^"]*[*+][^"]*\)[*+{]', line) and ("matches" in source or "Pattern.compile" in source):
+                findings.append(self._finding(source, number, "security", "medium",
+                    "Potential ReDoS from nested regex quantifiers (CWE-1333)",
+                    "Nested repetition quantifiers such as ([a-zA-Z0-9]+)* cause catastrophic backtracking on crafted input.",
+                    "Rewrite the regex without nested quantifiers or use possessive/atomic groups and input length limits.",
+                    cwe="CWE-1333"))
+            if re.search(r'\bnew\s+SimpleDateFormat\s*\(\s*"[^"]*YYYY[^"]*"', line):
+                findings.append(self._finding(source, number, "logic", "medium",
+                    "SimpleDateFormat uses week-year 'YYYY' instead of 'yyyy'",
+                    "Uppercase 'YYYY' formats the ISO week-based year, which returns the wrong year around late December.",
+                    "Use lowercase 'yyyy' for calendar year formatting.",
+                    fix_kind="java_date_week_year"))
+            int_div_float = re.search(r"\b(?:(?:double|float)\s+)?([A-Za-z_$][\w$]*)\s*=\s*(\d+)\s*/\s*(\d+)\s*;", line)
+            if int_div_float:
+                lhs, num_s, den_s = int_div_float.groups()
+                num_v, den_v = int(num_s), int(den_s)
+                is_float_var = "double " in line or "float " in line or re.search(rf"\b(?:double|float)\s+{re.escape(lhs)}\b", source)
+                if is_float_var and den_v != 0 and num_v % den_v != 0:
+                    findings.append(self._finding(source, number, "logic", "high",
+                        f"Integer division '{num_s} / {den_s}' truncates before float/double assignment",
+                        f"In Java, {num_s} / {den_s} performs integer division ({num_v // den_v}) before converting to floating-point.",
+                        f"Use a floating-point literal such as `{num_s}.0 / {den_s}`.",
+                        fix_kind="java_float_division"))
+            if re.match(r"^\s*[A-Za-z_$][\w$]*\.delete\s*\(\s*\)\s*;", line):
+                findings.append(self._finding(source, number, "logic", "low",
+                    "Return value of File.delete() is ignored",
+                    "File.delete() returns false instead of throwing an exception when deletion fails.",
+                    "Check the boolean return value or use Files.delete(path) so failures are surfaced."))
+            if re.search(r"^\s*(?:BufferedReader|FileReader|Scanner)\s+([A-Za-z_$][\w$]*)\s*=\s*new\s+", line):
+                res_var = re.search(r"^\s*(?:BufferedReader|FileReader|Scanner)\s+([A-Za-z_$][\w$]*)\s*=", line).group(1)
+                if not re.search(rf"\b{re.escape(res_var)}\.close\s*\(", source):
+                    findings.append(self._finding(source, number, "runtime", "medium",
+                        f"Resource '{res_var}' opened without try-with-resources or close()",
+                        f"'{res_var}' is never closed in a try-with-resources block or explicit close(), leaking file descriptors.",
+                        "Open the stream inside `try (BufferedReader ... = ...)` so it closes automatically."))
+        if re.search(r"\bpublic\s+boolean\s+equals\s*\(\s*Object\b", source) and not re.search(r"\bint\s+hashCode\s*\(\s*\)", source):
+            eq_line = next((idx for idx, txt in enumerate(source.splitlines(), 1) if re.search(r"\bpublic\s+boolean\s+equals\s*\(\s*Object\b", txt)), 1)
+            findings.append(self._finding(source, eq_line, "logic", "medium",
+                "Class overrides equals() without overriding hashCode()",
+                "Objects that compare equal via equals() must return identical hashCode() values for HashMap and HashSet contracts.",
+                "Override `public int hashCode()` consistently with the fields used in `equals()`."))
+        for match in re.finditer(r"for\s*\(\s*[A-Za-z_$][\w$<>]*\s+[A-Za-z_$][\w$]*\s*:\s*([A-Za-z_$][\w$]*)\s*\)\s*\{([^}]{0,600})\}", source, re.S):
+            col, body = match.group(1), match.group(2)
+            if re.search(rf"\b{re.escape(col)}\.remove\s*\(", body):
+                rem_offset = match.start() + body.find(f"{col}.remove")
+                rem_line = source[:rem_offset].count("\n") + 1
+                findings.append(self._finding(source, rem_line, "runtime", "high",
+                    f"Modifying '{col}' inside for-each loop causes ConcurrentModificationException",
+                    f"Calling `{col}.remove(...)` while iterating over `{col}` in an enhanced for-each loop throws ConcurrentModificationException at runtime.",
+                    f"Use `{col}.removeIf(...)` or an explicit `Iterator.remove()`."))
         tools.extend(self._javac(source, settings, findings))
         tools.extend(self._external(source, settings, findings))
         findings.extend(self._bytecode(source, tools))
+        catch_vars = set(re.findall(r"\bcatch\s*\([^)]*\b([A-Za-z_$][\w$]*)\s*\)", source))
+        if catch_vars:
+            findings = [
+                f for f in findings
+                if not any(f.description == f"Possible NullPointerException on '{v}'" for v in catch_vars)
+            ]
         return AnalyzerResult(findings, tools, self.language)
 
     def _bytecode(self, source: str, tools: list) -> list:

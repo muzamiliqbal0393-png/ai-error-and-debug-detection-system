@@ -578,7 +578,13 @@ def _java_string_eq(source, lines, finding, newline):
     if not match:
         match = re.search(r'("(?:[^"\\]|\\.)*")\s*==\s*([A-Za-z_$][\w$]*)', lines[i])
     if not match:
-        return None
+        var_match = re.search(r"([A-Za-z_$][\w$]*)\s*(==|!=)\s*([A-Za-z_$][\w$]*)", lines[i])
+        if not var_match or var_match.group(1) in {"null", "true", "false"} or var_match.group(3) in {"null", "true", "false"}:
+            return None
+        prefix = "!" if var_match.group(2) == "!=" else ""
+        replacement = f"{prefix}java.util.Objects.equals({var_match.group(1)}, {var_match.group(3)})"
+        _replace_line(lines, i, lines[i][:var_match.start()] + replacement + lines[i][var_match.end():])
+        return "java.util.Objects.equals() compares string contents safely even when either reference is null"
     if match.group(1).startswith('"'):
         replacement = f'{match.group(1)}.equals({match.group(2)})'
     else:
@@ -890,12 +896,25 @@ def _py_eval(source, lines, finding, newline):
 def _py_sql_parameterised(source, lines, finding, newline):
     """A concatenated SQL string becomes a bound-parameter query with the value moved out."""
     i = _line(finding) - 1
-    match = re.search(r"([\"'])((?:SELECT|INSERT|UPDATE|DELETE)[^\"']*?)\1\s*\+\s*([A-Za-z_]\w*)", lines[i], re.I)
+    match = re.search(
+        r'(?:"((?:SELECT|INSERT|UPDATE|DELETE)[^"]*?)"|\'((?:SELECT|INSERT|UPDATE|DELETE)[^\']*?)\')\s*\+\s*'
+        r'([A-Za-z_]\w*)(?:\s*\+\s*(?:"([^"]*)"|\'([^\']*)\'))?',
+        lines[i],
+        re.I,
+    )
     if not match:
         return None
-    literal, variable = match.group(2), match.group(3)
-    placeholder = re.sub(r"'\s*\+\s*[A-Za-z_]\w*\s*\+\s*'", "?", literal)
-    placeholder = re.sub(r"'\s*\+\s*[A-Za-z_]\w*", "?", placeholder)
+    literal = match.group(1) if match.group(1) is not None else match.group(2)
+    variable = match.group(3)
+    suffix = (match.group(4) if match.group(4) is not None else (match.group(5) or ""))
+    if literal.endswith("'") and suffix.startswith("'"):
+        placeholder = literal[:-1] + "?" + suffix[1:]
+    else:
+        placeholder = re.sub(r"'\s*\+\s*[A-Za-z_]\w*\s*\+\s*'", "?", literal)
+        placeholder = re.sub(r"'\s*\+\s*[A-Za-z_]\w*", "?", placeholder)
+        if "?" not in placeholder:
+            placeholder = placeholder.rstrip() + " ?"
+        placeholder = placeholder + suffix
     replacement = f'"{placeholder}", ({variable},)'
     _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
     return ("SQL text now uses a '?' placeholder with the value passed as a parameter; the call must "
@@ -1051,6 +1070,30 @@ def _java_sql_prepared(source, lines, finding, newline):
     )
     _replace_line(lines, i, replacement)
     return "Replaced concatenated SQL string with PreparedStatement parameter binding"
+
+
+def _java_date_week_year(source, lines, finding, newline):
+    """Replace 'YYYY' (week year) with 'yyyy' (calendar year) in SimpleDateFormat."""
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    fixed = re.sub(r'(SimpleDateFormat\s*\(\s*"[^"]*)YYYY([^"]*")', r"\1yyyy\2", lines[i], count=1)
+    if fixed == lines[i]:
+        return None
+    _replace_line(lines, i, fixed)
+    return "Replaced week-year 'YYYY' with calendar-year 'yyyy' in SimpleDateFormat"
+
+
+def _java_float_division(source, lines, finding, newline):
+    """Promote integer numerator to floating-point literal (`20 / 100` -> `20.0 / 100`)."""
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    fixed = re.sub(r"=\s*(\d+)\s*/\s*(\d+)\s*;", r"= \1.0 / \2;", lines[i], count=1)
+    if fixed == lines[i]:
+        return None
+    _replace_line(lines, i, fixed)
+    return "Converted integer division literal to floating-point division"
 
 
 def _java_exec_allowlist(source, lines, finding, newline):
@@ -1591,6 +1634,8 @@ JAVA_FIXES = {
     "java_cast_double": _java_cast_double,
     "java_exec_allowlist": _java_exec_allowlist,
     "java_sql_prepared": _java_sql_prepared,
+    "java_date_week_year": _java_date_week_year,
+    "java_float_division": _java_float_division,
 }
 
 def _cpp_literal_loop(source, lines, finding, newline):

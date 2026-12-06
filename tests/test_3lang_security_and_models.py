@@ -219,3 +219,41 @@ def test_deployment_configs_cors_and_colab_notebook_ready():
     assert normalize_database_url("postgres://u:p@h/db") == "postgresql+psycopg://u:p@h/db"
     assert normalize_database_url("postgresql://u:p@h/db") == "postgresql+psycopg://u:p@h/db"
     assert normalize_database_url("sqlite:///a.db") == "sqlite:///a.db"
+
+
+def test_enterprise_java_and_chained_python_sql_improvements():
+    engine = HybridDetectionEngine()
+    java_sample = (
+        "import java.io.*;\n"
+        "import java.net.*;\n"
+        "import java.text.SimpleDateFormat;\n"
+        "import java.util.*;\n"
+        "class OrderSvc {\n"
+        "    void f(String endpointUrl, List<String> items, String tok) throws Exception {\n"
+        "        try {\n"
+        "            URL u = new URL(endpointUrl);\n"
+        "            u.openConnection();\n"
+        "        } catch (IOException e) { e.printStackTrace(); }\n"
+        "        double rate = 20 / 100;\n"
+        "        String d = new SimpleDateFormat(\"YYYY-MM-dd\").format(new Date());\n"
+        "        String re = \"^([a-zA-Z0-9]+)*@x$\";\n"
+        "        \"abc\".matches(re);\n"
+        "        for (String s : items) {\n"
+        "            if (s == tok) { items.remove(s); }\n"
+        "        }\n"
+        "    }\n"
+        "}\n"
+    )
+    rep = engine.analyze(java_sample, "java", include_ai=False)
+    descs = [f["description"] for f in rep["findings"]]
+    assert not any("Possible NullPointerException on 'e'" in d for d in descs)
+    assert any("SSRF" in d for d in descs)
+    assert any("ReDoS" in d for d in descs)
+    assert any("YYYY" in d for d in descs)
+    assert any("Integer division" in d for d in descs)
+    assert any("ConcurrentModificationException" in d for d in descs)
+    assert any("String" in d and f.get("corrected_code") for f, d in zip(rep["findings"], descs))
+
+    py_sqli = "def q(conn, u):\n    return conn.execute(\"SELECT id FROM users WHERE u = '\" + u + \"'\").fetchall()\n"
+    py_rep = engine.analyze(py_sqli, "python", include_ai=False)
+    assert any(f["category"] == "security" and f.get("corrected_code") and '?", (u,)' in f["corrected_code"] for f in py_rep["findings"])
