@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Bot, Braces, Check, ChevronDown, Clipboard, Code2, Copy, Download, FileCode2, FileUp, Info, LoaderCircle, Play, RotateCcw, ShieldCheck, Sparkles, UploadCloud, WandSparkles, X } from 'lucide-react'
+import { Bot, Braces, Check, Copy, Download, FileCode2, Info, LoaderCircle, Play, RotateCcw, ShieldCheck, UploadCloud } from 'lucide-react'
 import CodeEditor from '../editor/CodeEditor'
 import { api, downloadText } from '../services/api'
 import { Badge, PageHeader } from '../components/UI'

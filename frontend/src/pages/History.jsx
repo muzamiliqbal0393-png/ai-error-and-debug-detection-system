@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarDays, ChevronRight, Clock3, Code2, Download, FileSearch, Filter, History as HistoryIcon, Search, Trash2 } from 'lucide-react'
+import { CalendarDays, ChevronRight, Code2, Download, FileSearch, Filter, History as HistoryIcon, Search } from 'lucide-react'
 import { api, downloadHistoryCsv, downloadJson } from '../services/api'
 import { Badge, CategoryBadge, EmptyState, ErrorState, LoadingState, PageHeader } from '../components/UI'
 import { useToast } from '../components/Toast'

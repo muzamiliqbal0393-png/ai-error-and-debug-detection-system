@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Inbox, LoaderCircle, SearchX } from 'lucide-react'
+import { AlertTriangle, Inbox, LoaderCircle } from 'lucide-react'
 
 export function Badge({ children, tone = 'neutral', dot = false, className = '' }) {
   return <span className={`badge badge-${tone} ${className}`}>{dot && <i />}{children}</span>
@@ -26,6 +26,3 @@ export function LoadingState({ label = 'Loading actual project data…', full = 
 export function ErrorState({ message, retry }) {
   return <div className="empty-state error-state"><div className="empty-icon"><AlertTriangle /></div><h3>Unable to load this view</h3><p>{message}</p>{retry && <button className="btn btn-secondary" onClick={retry}>Try again</button>}</div>
 }
-
-export function SuccessNote({ children }) { return <div className="inline-note note-success"><CheckCircle2 />{children}</div> }
-export function InfoNote({ children }) { return <div className="inline-note note-info"><SearchX />{children}</div> }

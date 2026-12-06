@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Braces, BrainCircuit, Check, CheckCircle2, ChevronRight, Code2, Database, FileCode2, Github, Layers3, LockKeyhole, Play, ScanSearch, ShieldCheck, Sparkles, WandSparkles, X } from 'lucide-react'
+import { ArrowRight, Braces, BrainCircuit, Check, CheckCircle2, ChevronRight, Code2, Database, FileCode2, Github, Layers3, Play, ScanSearch, ShieldCheck, Sparkles, WandSparkles, X } from 'lucide-react'
 import { PublicHeader } from '../components/Layout'
 import { docsUrl } from '../services/api'
 
 const features = [
-  { icon: ScanSearch, title: 'Hybrid bug detection', text: 'AST analysis, production linters, and opt-in CodeBERT inference merge into one ranked, deduplicated report.', color: 'violet', href: '/analyzer', linkLabel: 'Run an analysis' },
-  { icon: WandSparkles, title: 'Reviewable code repair', text: 'Generate conservative patches or use a configured CodeT5 checkpoint. Every patch requires developer review.', color: 'blue', href: '/history', linkLabel: 'See real reports' },
-  { icon: BrainCircuit, title: 'Explanations that teach', text: 'Understand the cause, impact, and next debugging step—not just the name of an error.', color: 'pink', href: '/about', linkLabel: 'How it works' },
-  { icon: ShieldCheck, title: 'Security built in', text: 'Detect injection, unsafe deserialization, weak cryptography, overflows, and risky process execution.', color: 'green', href: '/evaluation', linkLabel: 'Measured results' },
+  { icon: ScanSearch, title: 'Hybrid bug detection', text: 'Python AST, Tree-sitter (Java/C++), and trained 3-language ML + CodeBERT inferencing merge into one ranked report.', color: 'violet', href: '/analyzer', linkLabel: 'Run an analysis' },
+  { icon: WandSparkles, title: 'Verified auto-repair', text: 'Generate deterministic re-parsed patches and CodeT5 repairs with before/after diffs and developer review.', color: 'blue', href: '/history', linkLabel: 'See real reports' },
+  { icon: BrainCircuit, title: 'Explanations & PDF reports', text: 'Understand the root cause, impact, and fix step—and export full multi-page PDF or Markdown reports.', color: 'pink', href: '/about', linkLabel: 'How it works' },
+  { icon: ShieldCheck, title: 'Security built in', text: 'Detect SQLi, SSRF, ReDoS, insecure deserialization, weak crypto, buffer overflows, and unchecked malloc().', color: 'green', href: '/evaluation', linkLabel: 'Measured results' },
 ]
 
 export default function Landing() {
@@ -56,7 +56,7 @@ export default function Landing() {
       <section className="section-pad tech-section" id="technology">
         <div className="tech-panel">
           <div className="tech-copy"><div className="eyebrow">GENUINE ML, CLEAR FALLBACKS</div><h2>Real models when configured.<br /><span>Honest answers when they’re not.</span></h2><p>Fine-tune Microsoft CodeBERT for five-class classification and CodeT5 for sequence-to-sequence repair. Add StarCoder2 for generated explanations on suitable hardware.</p><ul><li><Check /> Real training logs and saved checkpoints</li><li><Check /> Held-out precision, recall, F1, and confusion matrices</li><li><Check /> No invented accuracy, downloads, or model output</li></ul><Link to="/training" className="btn btn-secondary">Open training workspace <ArrowRight /></Link></div>
-          <div className="pipeline-visual"><div className="pipeline-node"><FileCode2 /><span>Source code<small>Python · Java · C++</small></span></div><i /><div className="pipeline-node"><Braces /><span>Preprocessing<small>Tokens · AST · static rules</small></span></div><i /><div className="pipeline-row"><div className="pipeline-node accent"><BrainCircuit /><span>CodeBERT<small>Classification</small></span></div><div className="pipeline-node accent"><WandSparkles /><span>CodeT5<small>Repair</small></span></div><div className="pipeline-node accent"><Sparkles /><span>StarCoder2<small>Explanation</small></span></div></div><i /><div className="pipeline-node success"><CheckCircle2 /><span>Structured report<small>Ranked · explainable · reviewable</small></span></div></div>
+          <div className="pipeline-visual"><div className="pipeline-node"><FileCode2 /><span>Source code<small>Python · Java · C++</small></span></div><i /><div className="pipeline-node"><Braces /><span>Preprocessing<small>AST · Tree-sitter · CWE rules</small></span></div><i /><div className="pipeline-row"><div className="pipeline-node accent"><BrainCircuit /><span>3-Lang ML<small>Security &amp; Defect</small></span></div><div className="pipeline-node accent"><Sparkles /><span>CodeBERT v14<small>Colab 5-class</small></span></div><div className="pipeline-node accent"><WandSparkles /><span>CodeT5 v7<small>Verified repair</small></span></div></div><i /><div className="pipeline-node success"><CheckCircle2 /><span>Structured report<small>Ranked · PDF · reviewable</small></span></div></div>
         </div>
       </section>
 

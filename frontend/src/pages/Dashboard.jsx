@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Activity, ArrowRight, Bug, CheckCircle2, CircleAlert, Clock3, Code2, FileWarning, Plus, ShieldAlert, Sparkles, TriangleAlert } from 'lucide-react'
+import { Activity, ArrowRight, Bug, CheckCircle2, Clock3, Code2, Plus, ShieldAlert } from 'lucide-react'
 import { api } from '../services/api'
 import { Badge, EmptyState, ErrorState, LoadingState, PageHeader, SeverityBadge, StatCard } from '../components/UI'
 import { lazy, Suspense } from 'react'
@@ -45,9 +45,21 @@ export default function Dashboard() {
       <section className="card recent-card"><div className="card-header"><div><h2>Recent analyses</h2><p>Your latest debugging activity</p></div><Link to="/history" className="text-link">View all <ArrowRight /></Link></div>
         {data.recent.length ? <div className="analysis-list">{data.recent.map((item) => <Link to={`/analysis/${item.id}`} className="analysis-row" key={item.id}><div className={`file-icon file-${item.language}`}><Code2 /></div><div className="analysis-main"><strong>{item.filename || `Untitled ${item.language} snippet`}</strong><span><Clock3 /> {new Date(item.created_at).toLocaleString()} · {item.language}</span></div><div className="analysis-tags">{Object.entries(item.summary.by_category || {}).filter(([, count]) => count).slice(0, 2).map(([name]) => <Badge key={name} tone={`category-${name}`}>{name}</Badge>)}</div><span className={`issue-count ${item.summary.total ? 'has-issues' : 'clean'}`}>{item.summary.total ? `${item.summary.total} issue${item.summary.total > 1 ? 's' : ''}` : 'No findings'}</span><ArrowRight /></Link>)}</div> : <EmptyState icon={Code2} title="Your workspace is ready" description="Run your first analysis to populate real charts and history." action={<Link className="btn btn-primary" to="/analyzer">Analyze source code</Link>} />}
       </section>
-      <section className="card model-overview"><div className="card-header"><div><h2>Model readiness</h2><p>Live runtime—not simulated status</p></div><BrainStatus enabled={models?.runtime?.enabled} /></div><div className="model-list">{models?.items.map((model) => <div className="model-row" key={model.name}><div className="model-logo">{model.name === 'codebert' ? 'CB' : model.name === 'codet5' ? 'T5' : 'SC'}</div><div><strong>{model.name === 'starcoder' ? 'StarCoder2' : model.name === 'codet5' ? 'CodeT5' : 'CodeBERT'}</strong><span>{model.task}</span></div><Badge tone={model.runtime?.state === 'configured_lazy' ? 'medium' : 'neutral'}>{model.runtime?.state?.replaceAll('_', ' ') || 'unknown'}</Badge></div>)}</div><div className="evaluation-status"><Activity /><div><strong>Evaluation: {metrics?.status === 'evaluated' ? 'reports available' : 'not run yet'}</strong><p>{metrics?.status === 'evaluated' ? 'Open the training workspace to inspect actual held-out results.' : 'No accuracy is displayed until a held-out evaluation creates a report.'}</p></div></div><Link to="/training" className="btn btn-secondary btn-block">Open ML workspace <ArrowRight /></Link></section>
+      <section className="card model-overview"><div className="card-header"><div><h2>Model readiness</h2><p>Live runtime—not simulated status</p></div><BrainStatus enabled={models?.runtime?.enabled} /></div><div className="model-list">{Object.entries(models?.runtime?.models || {}).map(([key, status]) => {
+        const meta = MODEL_DISPLAY[key] || { code: key.slice(0, 2).toUpperCase(), name: key, task: 'Trained ML model' }
+        return <div className="model-row" key={key}><div className="model-logo">{meta.code}</div><div><strong>{meta.name}</strong><span>{meta.task}</span></div><Badge tone={status?.state === 'configured_lazy' ? 'medium' : 'neutral'}>{status?.state?.replaceAll('_', ' ') || 'unknown'}</Badge></div>
+      })}</div><div className="evaluation-status"><Activity /><div><strong>Evaluation: {metrics?.status === 'evaluated' ? 'reports available' : 'not run yet'}</strong><p>{metrics?.status === 'evaluated' ? 'Open Evaluation to inspect held-out CodeBERT v14 & 3-Language results.' : 'No accuracy is displayed until a held-out evaluation creates a report.'}</p></div></div><Link to="/evaluation" className="btn btn-secondary btn-block">Open evaluation results <ArrowRight /></Link></section>
     </div>
   </>
+}
+
+const MODEL_DISPLAY = {
+  security_3lang: { code: 'S3', name: '3-Lang Security', task: 'Python, Java & C++ security detection' },
+  defect_3lang: { code: 'D3', name: '3-Lang Classifier', task: '5-class syntax/runtime/logic/security' },
+  security_twin: { code: 'ST', name: 'Security Twin', task: 'Java CWE security classifier' },
+  codebert: { code: 'CB', name: 'CodeBERT (v14)', task: '5-class defect transformer' },
+  codet5: { code: 'T5', name: 'CodeT5 (v7)', task: 'Sequence-to-sequence repair' },
+  starcoder: { code: 'SC', name: 'StarCoder2', task: 'Optional explanation generator' },
 }
 
 function BrainStatus({ enabled }) { return <Badge tone={enabled ? 'low' : 'neutral'} dot>{enabled ? 'AI enabled' : 'Static active'}</Badge> }

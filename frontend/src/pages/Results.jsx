@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { AlertOctagon, ArrowLeft, BookOpen, Bot, Bug, Check, CheckCircle2, ChevronRight, CircleAlert, Clock3, Code2, Copy, Download, FileCheck2, FileCode2, FileText, GitCompareArrows, Info, Lightbulb, Link2, LoaderCircle, MessageSquareText, Search, ShieldCheck, Sparkles, ThumbsDown, ThumbsUp, WandSparkles, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, Bot, CheckCircle2, ChevronRight, CircleAlert, Copy, Download, FileCheck2, FileText, GitCompareArrows, Info, Lightbulb, Link2, LoaderCircle, MessageSquareText, Search, ShieldCheck, Sparkles, ThumbsDown, ThumbsUp, WandSparkles } from 'lucide-react'
 import { api, downloadAnalysisMarkdown, downloadJson, downloadText } from '../services/api'
 import { Badge, CategoryBadge, EmptyState, ErrorState, LoadingState, PageHeader, SeverityBadge } from '../components/UI'
 import CodeEditor from '../editor/CodeEditor'

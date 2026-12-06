@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertCircle, ArrowRight, BookOpen, CheckCircle2, ChevronRight, Clipboard, Database, ExternalLink, FileCode2, FileJson2, FolderInput, Info, LoaderCircle, Play, RefreshCw, Search, X } from 'lucide-react'
+import { AlertCircle, ArrowRight, ChevronRight, Clipboard, Database, ExternalLink, FileCode2, FileJson2, FolderInput, Info, LoaderCircle, Play, RefreshCw, Search, X } from 'lucide-react'
 import { Link as RouterLink } from 'react-router-dom'
 import { api } from '../services/api'
 import { Badge, EmptyState, ErrorState, LoadingState, PageHeader } from '../components/UI'
