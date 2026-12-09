@@ -145,7 +145,15 @@ def fix(request: FixRequest, db: Session = Depends(get_db)):
         fixed = get_runtime().repair(analysis.source_code, analysis.language, finding)
         source = "codet5" if fixed else None
     if not fixed or fixed == analysis.source_code:
-        raise HTTPException(409, "No safe patch is available. Configure a CodeT5 repair checkpoint or apply the written suggestion manually; no AI fix was fabricated.")
+        return {
+            "fixed_code": None,
+            "fix_source": "manual_required",
+            "fix_id": None,
+            "manual_only": True,
+            "review_required": True,
+            "suggestion": error.suggestion,
+            "message": "Automatic patch is not safe for this pattern without risking program intent; follow the suggested fix manually.",
+        }
     patch = SuggestedFix(error_id=error.id, original_code=analysis.source_code, fixed_code=fixed, fix_source=source)
     db.add(patch)
     db.commit()

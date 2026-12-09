@@ -415,7 +415,8 @@ class JavaAnalyzer:
             if re.search(r"if\s*\([^)]*\b[A-Za-z_$][\w$]*\s*=\s*(?:true|false|-?\d+)\s*\)", line):
                 findings.append(self._finding(source, number, "logic", "high", "Assignment used as a boolean condition",
                     "The condition assigns a boolean and then tests that assigned value, which is usually unintended.",
-                    "Use == for comparison, or simplify a boolean condition to the variable itself."))
+                    "Use == for comparison, or simplify a boolean condition to the variable itself.",
+                    fix_kind="java_assignment_condition"))
             literal_compare = re.search(r'([A-Za-z_$][\w$]*)\s*==\s*"', line)
             if literal_compare and re.search(rf"\bString\s+{re.escape(literal_compare.group(1))}\b|"
                                              rf"\(\s*String\s+{re.escape(literal_compare.group(1))}\s*\)",
@@ -457,7 +458,7 @@ class JavaAnalyzer:
                                 f"'{name}' is assembled by concatenating a non-literal value and then executed, "
                                 "so untrusted input can change the query structure.",
                                 "Use PreparedStatement with bound parameters and never concatenate untrusted SQL values.",
-                                cwe="CWE-89", fix_kind="java_prepared_statement"))
+                                cwe="CWE-89", fix_kind="java_sql_prepared"))
             if "Runtime.getRuntime().exec" in line or "ProcessBuilder" in line:
                 findings.append(self._finding(source, number, "security", "high", "Operating-system command execution",
                     "Unvalidated command arguments can permit command injection or dangerous process behavior.",
@@ -488,34 +489,34 @@ class JavaAnalyzer:
                     "Weak or ECB-mode cryptographic cipher",
                     "DES/RC4 are broken and AES/ECB leaks patterns across identical plaintext blocks.",
                     "Use AES/GCM/NoPadding with a fresh random IV per encryption.",
-                    cwe="CWE-327"))
+                    cwe="CWE-327", fix_kind="java_aes_gcm"))
             if re.search(r"\bnew\s+(?:java\.util\.)?Random\s*\(", line) and re.search(
                     r"\b(?:token|secret|password|key|session|otp|nonce|salt)\b", source, re.I):
                 findings.append(self._finding(source, number, "security", "medium",
                     "Predictable Random used for security-sensitive value",
                     "java.util.Random uses a linear congruential generator whose outputs can be predicted from a few samples.",
                     "Use java.security.SecureRandom for tokens, keys, salts, and session identifiers.",
-                    cwe="CWE-338"))
+                    cwe="CWE-338", fix_kind="java_secure_random"))
             if re.search(r"(?:new\s+File|Paths\.get)\s*\([^;]*\+", line) and "normalize(" not in source \
                     and not re.search(r'"[^"]*"\s*\+\s*"[^"]*"', line):
                 findings.append(self._finding(source, number, "security", "high",
                     "Possible path traversal from unvalidated path concatenation",
                     "Concatenating caller-controlled input into a File or Path without normalizing and checking the base directory lets '../' escape the intended folder.",
                     "Resolve with Path.normalize() and verify result.startsWith(baseDir) before opening the file.",
-                    cwe="CWE-22"))
+                    cwe="CWE-22", fix_kind="java_path_traversal"))
             url_open = re.search(r"\bnew\s+URL\s*\(\s*([A-Za-z_$][\w$]*)\s*\)", line)
             if url_open and "openConnection" in source:
                 findings.append(self._finding(source, number, "security", "high",
                     f"Possible SSRF via unvalidated URL '{url_open.group(1)}' (CWE-918)",
                     "Passing an unvalidated URL variable to URL.openConnection() can let callers probe internal network services or cloud metadata endpoints.",
                     "Validate the URL scheme (https only) and resolve against an allow-listed host before connecting.",
-                    cwe="CWE-918"))
+                    cwe="CWE-918", fix_kind="java_ssrf_guard"))
             if re.search(r'"[^"]*\([^"]*[*+][^"]*\)[*+{]', line) and ("matches" in source or "Pattern.compile" in source):
                 findings.append(self._finding(source, number, "security", "medium",
                     "Potential ReDoS from nested regex quantifiers (CWE-1333)",
                     "Nested repetition quantifiers such as ([a-zA-Z0-9]+)* cause catastrophic backtracking on crafted input.",
                     "Rewrite the regex without nested quantifiers or use possessive/atomic groups and input length limits.",
-                    cwe="CWE-1333"))
+                    cwe="CWE-1333", fix_kind="java_redos_guard"))
             if re.search(r'\bnew\s+SimpleDateFormat\s*\(\s*"[^"]*YYYY[^"]*"', line):
                 findings.append(self._finding(source, number, "logic", "medium",
                     "SimpleDateFormat uses week-year 'YYYY' instead of 'yyyy'",
@@ -537,20 +538,23 @@ class JavaAnalyzer:
                 findings.append(self._finding(source, number, "logic", "low",
                     "Return value of File.delete() is ignored",
                     "File.delete() returns false instead of throwing an exception when deletion fails.",
-                    "Check the boolean return value or use Files.delete(path) so failures are surfaced."))
+                    "Check the boolean return value or use Files.delete(path) so failures are surfaced.",
+                    fix_kind="java_file_delete_check"))
             if re.search(r"^\s*(?:BufferedReader|FileReader|Scanner)\s+([A-Za-z_$][\w$]*)\s*=\s*new\s+", line):
                 res_var = re.search(r"^\s*(?:BufferedReader|FileReader|Scanner)\s+([A-Za-z_$][\w$]*)\s*=", line).group(1)
                 if not re.search(rf"\b{re.escape(res_var)}\.close\s*\(", source):
                     findings.append(self._finding(source, number, "runtime", "medium",
                         f"Resource '{res_var}' opened without try-with-resources or close()",
                         f"'{res_var}' is never closed in a try-with-resources block or explicit close(), leaking file descriptors.",
-                        "Open the stream inside `try (BufferedReader ... = ...)` so it closes automatically."))
+                        "Open the stream inside `try (BufferedReader ... = ...)` so it closes automatically.",
+                        fix_kind="java_try_with_resources"))
         if re.search(r"\bpublic\s+boolean\s+equals\s*\(\s*Object\b", source) and not re.search(r"\bint\s+hashCode\s*\(\s*\)", source):
             eq_line = next((idx for idx, txt in enumerate(source.splitlines(), 1) if re.search(r"\bpublic\s+boolean\s+equals\s*\(\s*Object\b", txt)), 1)
             findings.append(self._finding(source, eq_line, "logic", "medium",
                 "Class overrides equals() without overriding hashCode()",
                 "Objects that compare equal via equals() must return identical hashCode() values for HashMap and HashSet contracts.",
-                "Override `public int hashCode()` consistently with the fields used in `equals()`."))
+                "Override `public int hashCode()` consistently with the fields used in `equals()`.",
+                fix_kind="java_hashcode_override"))
         for match in re.finditer(r"for\s*\(\s*[A-Za-z_$][\w$<>]*\s+[A-Za-z_$][\w$]*\s*:\s*([A-Za-z_$][\w$]*)\s*\)\s*\{([^}]{0,600})\}", source, re.S):
             col, body = match.group(1), match.group(2)
             if re.search(rf"\b{re.escape(col)}\.remove\s*\(", body):
@@ -559,7 +563,8 @@ class JavaAnalyzer:
                 findings.append(self._finding(source, rem_line, "runtime", "high",
                     f"Modifying '{col}' inside for-each loop causes ConcurrentModificationException",
                     f"Calling `{col}.remove(...)` while iterating over `{col}` in an enhanced for-each loop throws ConcurrentModificationException at runtime.",
-                    f"Use `{col}.removeIf(...)` or an explicit `Iterator.remove()`."))
+                    f"Use `{col}.removeIf(...)` or an explicit `Iterator.remove()`.",
+                    fix_kind="java_remove_if"))
         tools.extend(self._javac(source, settings, findings))
         tools.extend(self._external(source, settings, findings))
         findings.extend(self._bytecode(source, tools))
@@ -803,7 +808,8 @@ class JavaAnalyzer:
                     "`==` on String operands compares object identity in Java. Two equal strings "
                     "built independently are different objects, so this returns false for equal text.",
                     "Use `.equals()` (with a null-safe order such as "
-                    f"`{compare.group(2)}.equals({compare.group(1)})`)."))
+                    f"`{compare.group(2)}.equals({compare.group(1)})`).",
+                    fix_kind="java_string_eq"))
         # a method whose own name promises a product but whose body adds:
         # `rectangle(w, h) { return w + h; }`. `[^{}]*` cannot be used for the body because the
         # surrounding class braces are the first thing it matches, so the body is isolated with
@@ -846,7 +852,8 @@ class JavaAnalyzer:
                     f"{start_value} is ignored. On input such as [-5, -3] the method returns {start_value}, "
                     f"which is not in the data at all.",
                     "Initialise from the first element, or use the smallest representable value and "
-                    "special-case the empty input."))
+                    "special-case the empty input.",
+                    fix_kind="java_max_init"))
 
         # `value % 2 == 1` in a method whose name promises evenness
         for match in re.finditer(

@@ -41,7 +41,29 @@ export default function Results() {
   if (!report) return <LoadingState full label="Loading persisted analysis report…" />
   const requestFix = async () => {
     setFixLoading(true)
-    try { const result = await api.fix({ analysis_id: report.id, error_id: selected.id, use_ai: true }); setFixedPreview(result.fixed_code); setApplied(true); notify(`${result.fix_source === 'codet5' ? 'CodeT5' : 'Deterministic'} patch generated—review before accepting`) }
+    try {
+      const result = await api.fix({ analysis_id: report.id, error_id: selected.id, use_ai: true })
+      if (result.manual_only || !result.fixed_code) {
+        notify(result.message || 'Apply the written suggestion manually for this finding.', 'info', 8000)
+      } else {
+        setFixedPreview(result.fixed_code); setApplied(true)
+        notify(`${result.fix_source === 'codet5' ? 'CodeT5' : 'Deterministic'} patch generated—review before accepting`)
+      }
+    }
+    catch (err) { notify(err.message, 'error', 8000) } finally { setFixLoading(false) }
+  }
+  const autoFixAll = async () => {
+    setFixLoading(true)
+    try {
+      const base = fixedPreview && fixedPreview !== report.source_code ? fixedPreview : report.source_code
+      const result = await api.repairLoop({ code: base, language: report.language, filename: report.filename, max_iterations: 4, use_ai_repair: true })
+      if (result.code && result.code !== base) {
+        setFixedPreview(result.code); setApplied(true)
+        notify(`Auto-repaired ${result.resolved_findings || 0} issue(s) across the file—review diff before accepting`)
+      } else {
+        notify('No additional automated rewrites applied beyond current fixes', 'info', 7000)
+      }
+    }
     catch (err) { notify(err.message, 'error', 8000) } finally { setFixLoading(false) }
   }
   const explain = async () => {
@@ -81,7 +103,7 @@ export default function Results() {
             {!selected.corrected_code && selected.metadata?.patch_review_required && <Badge tone="neutral">Manual fix required</Badge>}</div>
           <div className="diff-labels"><span><i className="before-dot" /> BEFORE · {filename}</span><span><i className="after-dot" /> AFTER · review required</span></div>
           <div className="diff-editors"><div><CodeEditor value={report.source_code} language={report.language} readOnly highlightLines={[selected.line]} markers={[selected]} height="340px" /></div><div><CodeEditor value={fixedPreview} onChange={setFixedPreview} language={report.language} height="340px" /></div></div>
-          <div className="patch-actions"><div>{selected.corrected_code && !applied ? <button className="btn btn-primary" onClick={() => { setFixedPreview(selected.corrected_code); setApplied(true); notify('Suggested patch loaded into the after editor') }}><WandSparkles /> Apply Fix</button> : <button className="btn btn-primary" onClick={requestFix} disabled={fixLoading}>{fixLoading ? <LoaderCircle className="spin" /> : <Sparkles />} {applied ? 'Regenerate fix' : 'Request fix'}</button>}<button className="btn btn-secondary" onClick={() => { navigator.clipboard.writeText(fixedPreview); notify('Fixed code copied') }}><Copy /> Copy fixed code</button></div><div className="feedback-actions"><button className="btn btn-success" disabled={feedback !== null || fixedPreview === report.source_code} onClick={() => sendFeedback('accepted')}><ThumbsUp /> {feedback === 'accepted' ? 'Accepted' : 'Accept Fix'}</button><button className="btn btn-danger-ghost" disabled={feedback !== null || fixedPreview === report.source_code} onClick={() => sendFeedback('rejected')}><ThumbsDown /> {feedback === 'rejected' ? 'Rejected' : 'Reject Fix'}</button></div></div>
+          <div className="patch-actions"><div>{selected.corrected_code && !applied ? <button className="btn btn-primary" onClick={() => { setFixedPreview(selected.corrected_code); setApplied(true); notify('Suggested patch loaded into the after editor') }}><WandSparkles /> Apply Fix</button> : <button className="btn btn-primary" onClick={requestFix} disabled={fixLoading}>{fixLoading ? <LoaderCircle className="spin" /> : <Sparkles />} {applied ? 'Regenerate fix' : 'Request fix'}</button>}<button className="btn btn-secondary" onClick={autoFixAll} disabled={fixLoading}><WandSparkles /> Auto-fix all safe</button><button className="btn btn-secondary" onClick={() => { navigator.clipboard.writeText(fixedPreview); notify('Fixed code copied') }}><Copy /> Copy fixed code</button></div><div className="feedback-actions"><button className="btn btn-success" disabled={feedback !== null || fixedPreview === report.source_code} onClick={() => sendFeedback('accepted')}><ThumbsUp /> {feedback === 'accepted' ? 'Accepted' : 'Accept Fix'}</button><button className="btn btn-danger-ghost" disabled={feedback !== null || fixedPreview === report.source_code} onClick={() => sendFeedback('rejected')}><ThumbsDown /> {feedback === 'rejected' ? 'Rejected' : 'Reject Fix'}</button></div></div>
           {selected.metadata?.patch_explanation && <div className="patch-disclaimer"><Info /> {selected.metadata.patch_explanation}</div>}
           <div className="patch-disclaimer"><Info /> Accepting stores feedback only. It does not trigger automatic retraining; a separate reviewer must approve eligibility.</div>
         </div>

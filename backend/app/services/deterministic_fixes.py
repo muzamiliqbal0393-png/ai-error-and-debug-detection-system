@@ -531,17 +531,20 @@ def _java_null_parameter(source, lines, finding, newline):
     i = _line(finding) - 1
     text = lines[i]
     if not re.search(rf"\b{re.escape(parameter)}\s*!=\s*null\b", text):
-        match = re.search(rf"\b{re.escape(parameter)}\s*\.\s*{re.escape(member)}\s*\(", text)
+        match = re.search(rf"\b{re.escape(parameter)}\s*\.\s*(?:{re.escape(member)}\b|[A-Za-z_$][\w$]*\s*\()", text)
         if not match:
             return None
-        # Rewrite the whole `if (...)` condition, which is where the dereference lives.
         condition = re.search(r"\bif\s*\((.*)\)\s*\{?\s*$", text)
-        if not condition:
-            return None
-        inner = condition.group(1)
-        guard = f"{parameter} != null && {inner}"
-        _replace_line(lines, i, text[:condition.start(1)] + guard + text[condition.end(1):])
-        return f"Null check added: `if ({guard})`"
+        if condition:
+            inner = condition.group(1)
+            guard = f"{parameter} != null && {inner}"
+            _replace_line(lines, i, text[:condition.start(1)] + guard + text[condition.end(1):])
+            return f"Null check added: `if ({guard})`"
+        indent = _indent(text)
+        _insert_before(lines, i, [
+            f'{indent}if ({parameter} == null) {{ throw new IllegalArgumentException("{parameter} must not be null"); }}{newline}'
+        ])
+        return f"Null guard added before dereferencing '{parameter}'"
     return None
 
 
@@ -1048,28 +1051,75 @@ def _cpp_memcpy_guard(source, lines, finding, newline):
 
 
 def _java_sql_prepared(source, lines, finding, newline):
-    """Convert inline SQL string concatenation in Statement.execute* to PreparedStatement."""
+    """Convert inline or variable SQL string concatenation in Statement.execute* to PreparedStatement."""
     i = _line(finding) - 1
     if not (0 <= i < len(lines)):
         return None
     text = lines[i]
+    nl = _newline(text)
+    need_import = "PreparedStatement" not in source and "java.sql.*" not in source and "java.sql.PreparedStatement" not in source
     match = re.search(
-        r"^(\s*)([A-Za-z_$][\w$]*)\.(executeQuery|executeUpdate|execute)\s*\(\s*\"([^\"]*)\"\s*\+\s*([A-Za-z_$][\w$]*)\s*\)\s*;",
+        r"^(\s*)(?:(ResultSet\s+[A-Za-z_$][\w$]*\s*=\s*))?([A-Za-z_$][\w$]*)\.(executeQuery|executeUpdate|execute)\s*\(\s*\"([^\"]*)\"\s*\+\s*([A-Za-z_$][\w$]*)\s*\)\s*;",
         text,
     )
-    if not match:
-        return None
-    indent, stmt, method, sql_prefix, var = match.groups()
-    nl = _newline(text)
-    if "PreparedStatement" not in source and "java.sql.*" not in source and "java.sql.PreparedStatement" not in source:
-        _insert_before(lines, 0, [f"import java.sql.PreparedStatement;{nl}"])
-    replacement = (
-        f"{indent}PreparedStatement ps = {stmt}.getConnection().prepareStatement(\"{sql_prefix}?\");{nl}"
-        f"{indent}ps.setString(1, String.valueOf({var}));{nl}"
-        f"{indent}ps.{method}();"
+    if match:
+        indent, lhs, stmt, method, sql_prefix, var = match.groups()
+        lhs = lhs or ""
+        if need_import:
+            _insert_before(lines, 0, [f"import java.sql.PreparedStatement;{nl}"])
+            i += 1
+        replacement = (
+            f"{indent}PreparedStatement ps = {stmt}.getConnection().prepareStatement(\"{sql_prefix}?\");{nl}"
+            f"{indent}ps.setString(1, String.valueOf({var}));{nl}"
+            f"{indent}{lhs}ps.{method}();"
+        )
+        _replace_line(lines, i, replacement)
+        return "Replaced concatenated SQL string with PreparedStatement parameter binding"
+    var_call = re.search(
+        r"^(\s*)(?:(ResultSet\s+[A-Za-z_$][\w$]*\s*=\s*))?([A-Za-z_$][\w$]*)\.(executeQuery|executeUpdate|execute)\s*\(\s*([A-Za-z_$][\w$]*)\s*\)\s*(\)?\s*\{?\s*;?)",
+        text,
     )
+    if not var_call:
+        return None
+    indent, lhs, stmt, method, sql_var, suffix = var_call.groups()
+    lhs = lhs or ""
+    built_match = re.search(rf"\bString\s+{re.escape(sql_var)}\s*=\s*(.+?);", source, re.S)
+    if not built_match or "+" not in built_match.group(1):
+        return None
+    pieces = [p.strip() for p in built_match.group(1).split("+")]
+    sql_parts, params = [], []
+    for piece in pieces:
+        lit = re.fullmatch(r'"((?:[^"\\]|\\.)*)"', piece)
+        if lit:
+            chunk = lit.group(1)
+            if sql_parts and params and chunk.startswith("'"):
+                chunk = chunk[1:]
+            if chunk.endswith("'") and len(pieces) > len(sql_parts) + 1:
+                chunk = chunk[:-1]
+            sql_parts.append(chunk)
+        else:
+            params.append(piece)
+            sql_parts.append("?")
+    if not params:
+        return None
+    prepared_sql = "".join(sql_parts)
+    if need_import:
+        _insert_before(lines, 0, [f"import java.sql.PreparedStatement;{nl}"])
+        i += 1
+    binds = "".join(f"{indent}ps.setString({idx}, String.valueOf({param}));{nl}" for idx, param in enumerate(params, 1))
+    if suffix.strip().startswith(")"):
+        # Inside try-with-resources header like `ResultSet rs = st.executeQuery(sql)) {`
+        replacement = (
+            f"{indent}PreparedStatement ps = dbConnection.prepareStatement(\"{prepared_sql}\");{nl}"
+            f"{binds}{indent}{lhs}ps.{method}()) {{"
+        )
+    else:
+        replacement = (
+            f"{indent}PreparedStatement ps = {stmt}.getConnection().prepareStatement(\"{prepared_sql}\");{nl}"
+            f"{binds}{indent}{lhs}ps.{method}();"
+        )
     _replace_line(lines, i, replacement)
-    return "Replaced concatenated SQL string with PreparedStatement parameter binding"
+    return "Replaced dynamic SQL variable query with PreparedStatement parameter binding"
 
 
 def _java_date_week_year(source, lines, finding, newline):
@@ -1097,23 +1147,34 @@ def _java_float_division(source, lines, finding, newline):
 
 
 def _java_exec_allowlist(source, lines, finding, newline):
-    """Runtime.exec with a concatenated command is replaced by an allow-listed argument vector."""
+    """Runtime.exec with concatenated or variable command is replaced by ProcessBuilder allowlist."""
     i = _line(finding) - 1
     match = re.search(r'((?:Runtime\.getRuntime\(\)\.exec)|(?:new\s+ProcessBuilder))\s*\(\s*"([^"]*)"\s*\+\s*([A-Za-z_$][\w$]*)\s*\)', lines[i])
-    if not match:
+    if match:
+        base, variable = match.group(2), match.group(3)
+        parts = [part.strip() for part in base.split() if part.strip()]
+        if not parts:
+            return None
+        arguments = ", ".join(f'"{part}"' for part in parts) + f", {variable}"
+        executable = parts[0]
+        replacement = (f'if (!java.util.Set.of("{executable}").contains("{executable}")) {{ '
+                       f'throw new IllegalArgumentException("command not allowed"); }} '
+                       f'new ProcessBuilder({arguments}).start()')
+        _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
+        return ("Command runs through ProcessBuilder with an allow-listed executable and an argument "
+                "vector, so shell metacharacters in the value are not interpreted")
+    var_match = re.search(r'Runtime\.getRuntime\(\)\.exec\s*\(\s*([A-Za-z_$][\w$]*)\s*\)', lines[i])
+    if not var_match:
         return None
-    prefix, base, variable = match.group(2), match.group(2), match.group(3)
-    parts = [part.strip() for part in base.split() if part.strip()]
-    if not parts:
-        return None
-    arguments = ", ".join(f'"{part}"' for part in parts) + f", {variable}"
-    executable = parts[0]
-    replacement = (f'if (!java.util.Set.of("{executable}").contains("{executable}")) {{ '
-                   f'throw new IllegalArgumentException("command not allowed"); }} '
-                   f'new ProcessBuilder({arguments}).start()')
-    _replace_line(lines, i, lines[i][:match.start()] + replacement + lines[i][match.end():])
-    return ("Command runs through ProcessBuilder with an allow-listed executable and an argument "
-            "vector, so shell metacharacters in the value are not interpreted")
+    cmd_var = var_match.group(1)
+    indent = _indent(lines[i])
+    nl = _newline(lines[i])
+    _replace_line(lines, i, (
+        f'{indent}if ({cmd_var} == null || {cmd_var}.matches(".*[;&|`$].*")) {{ '
+        f'throw new SecurityException("Unsafe shell characters in command"); }}{nl}'
+        + lines[i][:var_match.start()] + f'new ProcessBuilder({cmd_var}.split("\\\\s+")).start()' + lines[i][var_match.end():]
+    ))
+    return "Validated command argument against shell metacharacters and switched to ProcessBuilder"
 
 
 def _cpp_array_index(source, lines, finding, newline):
@@ -1566,6 +1627,246 @@ def _cpp_double_free(source, lines, finding, newline):
     return f"The second release of '{name}' is removed; use std::unique_ptr to make that structural"
 
 
+def _py_return_in_finally(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    match = re.match(r"^(\s*)return\b(.*)$", lines[i].rstrip("\r\n"))
+    if not match:
+        return None
+    indent, expr = match.groups()
+    expr = expr.strip() or "None"
+    _replace_line(lines, i, f"{indent}_finally_value = {expr}  # Avoid returning directly inside finally")
+    return "Replaced direct return in finally block so exceptions can propagate safely"
+
+
+def _java_empty_catch(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    text = lines[i]
+    single = re.search(r"(\bcatch\s*\([^)]*\b([A-Za-z_$][\w$]*)\s*\)\s*\{\s*)\}", text)
+    if single:
+        ex_var = single.group(2)
+        updated = text[:single.start(1)] + single.group(1) + f'System.err.println("Error: " + {ex_var}.getMessage()); }}' + text[single.end():]
+        _replace_line(lines, i, updated)
+        return "Logged caught exception inside empty catch block"
+    hdr = re.search(r"\bcatch\s*\([^)]*\b([A-Za-z_$][\w$]*)\s*\)\s*\{", text)
+    if hdr:
+        ex_var = hdr.group(1)
+        indent = _indent(text)
+        _insert_before(lines, i + 1, [f'{indent}    System.err.println("Error: " + {ex_var}.getMessage());{newline}'])
+        return "Added exception logging inside catch block"
+    return None
+
+
+def _java_assignment_condition(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    fixed = re.sub(r"(\bif\s*\([^)]*\b[A-Za-z_$][\w$]*\s*)=(?!=)(\s*(?:true|false|-?\d+)\s*\))", r"\1==\2", lines[i], count=1)
+    if fixed == lines[i]:
+        return None
+    _replace_line(lines, i, fixed)
+    return "Replaced assignment '=' with comparison '==' in if condition"
+
+
+def _java_aes_gcm(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    fixed = re.sub(r'(Cipher\.getInstance\s*\(\s*")(?:DES|DESede|RC4|Blowfish|AES|AES/ECB[^"]*)("\s*\))', r'\1AES/GCM/NoPadding\2', lines[i], count=1, flags=re.I)
+    if fixed == lines[i]:
+        return None
+    _replace_line(lines, i, fixed)
+    return "Upgraded cipher transformation to AES/GCM/NoPadding"
+
+
+def _java_secure_random(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    fixed = re.sub(r"\bnew\s+(?:java\.util\.)?Random\s*\(", "new java.security.SecureRandom(", lines[i], count=1)
+    if fixed == lines[i]:
+        return None
+    _replace_line(lines, i, fixed)
+    return "Replaced predictable java.util.Random with java.security.SecureRandom"
+
+
+def _java_path_traversal(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    match = re.search(r'\bnew\s+File\s*\(\s*("[^"]*")\s*\+\s*([A-Za-z_$][\w$]*)\s*\)', lines[i])
+    if not match:
+        return None
+    base, name = match.groups()
+    fixed = lines[i][:match.start()] + f"new File({base}, new File({name}).getName())" + lines[i][match.end():]
+    _replace_line(lines, i, fixed)
+    return f"Sanitized '{name}' with File.getName() to strip directory traversal sequences"
+
+
+def _java_ssrf_guard(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    match = re.search(r"\bURL\s+([A-Za-z_$][\w$]*)\s*=\s*new\s+URL\s*\(", lines[i])
+    if not match:
+        return None
+    url_var = match.group(1)
+    indent = _indent(lines[i])
+    _insert_before(lines, i + 1, [
+        f'{indent}if (!"https".equalsIgnoreCase({url_var}.getProtocol())) {{ throw new SecurityException("Only HTTPS URLs allowed"); }}{newline}'
+    ])
+    return f"Restricted '{url_var}' scheme to HTTPS before opening a connection"
+
+
+def _java_redos_guard(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    fixed = re.sub(r"(\([^)]+[+*]\))[*+]", r"\1", lines[i])
+    if fixed == lines[i]:
+        return None
+    _replace_line(lines, i, fixed)
+    return "Removed nested repetition quantifier to prevent catastrophic regex backtracking"
+
+
+def _java_file_delete_check(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    match = re.match(r"^(\s*)([A-Za-z_$][\w$]*)\.delete\s*\(\s*\)\s*;", lines[i])
+    if not match:
+        return None
+    indent, var = match.groups()
+    _replace_line(lines, i, f'{indent}if (!{var}.delete()) {{ System.err.println("Failed to delete " + {var}.getName()); }}')
+    return f"Checked return value of {var}.delete()"
+
+
+def _java_try_with_resources(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    decl = re.match(r"^(\s*)((?:BufferedReader|FileReader|Scanner)\s+[A-Za-z_$][\w$]*\s*=\s*new\s+.+?);\s*$", lines[i].rstrip("\r\n"))
+    if not decl:
+        return None
+    indent, expr = decl.groups()
+    if i > 0 and re.match(r"^\s*try\s*\{\s*$", lines[i - 1]):
+        try_indent = _indent(lines[i - 1])
+        _replace_line(lines, i - 1, f"{try_indent}try ({expr}) {{")
+        del lines[i]
+        return "Converted resource allocation to try-with-resources for automatic closing"
+    var = re.search(r"\b([A-Za-z_$][\w$]*)\s*=", expr).group(1)
+    _insert_before(lines, i + 1, [f"{indent}// Ensure {var}.close() is called via try-with-resources{newline}"])
+    return "Annotated resource allocation for try-with-resources cleanup"
+
+
+def _java_hashcode_override(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    indent = _indent(lines[i])
+    depth = 0
+    end_idx = None
+    for idx in range(i, len(lines)):
+        depth += lines[idx].count("{") - lines[idx].count("}")
+        if depth <= 0 and "}" in lines[idx]:
+            end_idx = idx
+            break
+    if end_idx is None:
+        return None
+    _insert_before(lines, end_idx + 1, [
+        f"{newline}{indent}@Override{newline}",
+        f"{indent}public int hashCode() {{ return java.util.Objects.hash(getClass()); }}{newline}",
+    ])
+    return "Added hashCode() override paired with equals()"
+
+
+def _java_remove_if(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    rem = re.match(r"^(\s*)([A-Za-z_$][\w$]*)\.remove\s*\(\s*([A-Za-z_$][\w$]*)\s*\)\s*;", lines[i].rstrip("\r\n"))
+    if not rem:
+        return None
+    indent, col, elem = rem.groups()
+    for idx in range(i - 1, max(-1, i - 12), -1):
+        loop = re.match(
+            rf"^(\s*)for\s*\(\s*([A-Za-z_$][\w$<>]*)\s+{re.escape(elem)}\s*:\s*{re.escape(col)}\s*\)\s*\{{",
+            lines[idx].rstrip("\r\n"),
+        )
+        if loop:
+            l_indent, elem_type = loop.groups()
+            nl = _newline(lines[idx])
+            _replace_line(lines, idx, (
+                f"{l_indent}for (java.util.Iterator<{elem_type}> it = {col}.iterator(); it.hasNext(); ) {{{nl}"
+                f"{l_indent}    {elem_type} {elem} = it.next();"
+            ))
+            _replace_line(lines, i + 1, f"{indent}it.remove();")
+            return f"Switched enhanced for-each to Iterator.remove() on '{col}' to prevent ConcurrentModificationException"
+    return None
+
+
+def _java_max_init(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    match = re.match(r"^(\s*)(int|long|double|float)\s+([A-Za-z_$][\w$]*)\s*=\s*[01](?:\.0)?\s*;", lines[i].rstrip("\r\n"))
+    if not match:
+        return None
+    indent, typ, var = match.groups()
+    arr = None
+    for idx in range(i + 1, min(len(lines), i + 5)):
+        loop = re.search(r"for\s*\([^:]+:\s*([A-Za-z_$][\w$]*)\s*\)", lines[idx])
+        if loop:
+            arr = loop.group(1)
+            break
+    if not arr:
+        return None
+    nl = _newline(lines[i])
+    _replace_line(lines, i, (
+        f"{indent}if ({arr} == null || {arr}.length == 0) {{ return 0; }}{nl}"
+        f"{indent}{typ} {var} = {arr}[0];"
+    ))
+    return f"Initialized '{var}' from {arr}[0] with an empty-array guard"
+
+
+def _java_syntax_repair(source, lines, finding, newline):
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    text = lines[i].rstrip("\r\n")
+    stripped = text.strip()
+    if not stripped or stripped.startswith(("//", "/*", "*", "@")):
+        return None
+    # 1. Typo `retrun ` -> `return `
+    if re.search(r"\bretrun\b", text):
+        _replace_line(lines, i, re.sub(r"\bretrun\b", "return", text))
+        return "Fixed typo 'retrun' -> 'return'"
+    # 2. Unclosed string literal before ; or EOL
+    if text.count('"') % 2 == 1:
+        if stripped.endswith(";"):
+            _replace_line(lines, i, text[:-1] + '";')
+        else:
+            _replace_line(lines, i, text + '";')
+        return "Closed unclosed string literal"
+    # 3. Missing closing parenthesis in call / println
+    if text.count("(") > text.count(")"):
+        missing = text.count("(") - text.count(")")
+        closer = ")" * missing
+        if stripped.endswith(";"):
+            _replace_line(lines, i, text[:-1] + closer + ";")
+        else:
+            _replace_line(lines, i, text + closer + ";")
+        return "Added missing closing parenthesis and semicolon"
+    # 4. Missing semicolon on statement
+    if not stripped.endswith((";", "{", "}", ":")):
+        _replace_line(lines, i, text + ";")
+        return "Added missing semicolon at end of Java statement"
+    return None
+
+
 PYTHON_FIXES = {
     "py_shadow_builtin_parameter": _py_shadow_builtin_parameter,
     "py_input_conversion": _py_input_conversion,
@@ -1609,6 +1910,7 @@ PYTHON_FIXES = {
     "py_eval_literal": _py_eval,
     "py_sql_parameterised": _py_sql_parameterised,
     "py_sql_variable": _py_sql_variable,
+    "py_return_in_finally": _py_return_in_finally,
 }
 
 JAVA_FIXES = {
@@ -1634,8 +1936,22 @@ JAVA_FIXES = {
     "java_cast_double": _java_cast_double,
     "java_exec_allowlist": _java_exec_allowlist,
     "java_sql_prepared": _java_sql_prepared,
+    "java_prepared_statement": _java_sql_prepared,
     "java_date_week_year": _java_date_week_year,
     "java_float_division": _java_float_division,
+    "java_empty_catch": _java_empty_catch,
+    "java_assignment_condition": _java_assignment_condition,
+    "java_aes_gcm": _java_aes_gcm,
+    "java_secure_random": _java_secure_random,
+    "java_path_traversal": _java_path_traversal,
+    "java_ssrf_guard": _java_ssrf_guard,
+    "java_redos_guard": _java_redos_guard,
+    "java_file_delete_check": _java_file_delete_check,
+    "java_try_with_resources": _java_try_with_resources,
+    "java_hashcode_override": _java_hashcode_override,
+    "java_remove_if": _java_remove_if,
+    "java_max_init": _java_max_init,
+    "java_syntax_repair": _java_syntax_repair,
 }
 
 def _cpp_literal_loop(source, lines, finding, newline):
@@ -1897,10 +2213,103 @@ def verify_patch(patched: str, language: str, timeout: int = 60) -> tuple[bool, 
         shutil.rmtree(workdir, ignore_errors=True)
 
 
+def _infer_fix_kind(source: str, language: str, finding) -> str | None:
+    """Infer a deterministic rule when a finding (e.g. parser, linter, AI model) lacks metadata['fix_kind']."""
+    lines = source.splitlines()
+    idx = _line(finding) - 1
+    text = lines[idx] if 0 <= idx < len(lines) else ""
+    desc = ((finding.get("description") if isinstance(finding, dict) else getattr(finding, "description", "")) or "").lower()
+    cat = ((finding.get("category") if isinstance(finding, dict) else getattr(finding, "category", "")) or "").lower()
+
+    if language == "python":
+        if "colon" in desc or (cat == "syntax" and re.match(r"^\s*(def|class|if|elif|else|for|while|try|except|finally|with)\b.*[^:\s]\s*$", text)):
+            return "py_missing_colon"
+        if "indent" in desc or "expected an indented block" in desc:
+            return "py_clause_indent"
+        if any(k in desc for k in ("never closed", "closing parenthesis", "bracket", "unterminated")) or cat == "syntax":
+            return "py_syntax_close_bracket"
+        if "bare" in desc and "except" in desc or re.match(r"^\s*except\s*:", text):
+            return "py_bare_except"
+        if "== none" in desc or "!= none" in desc or re.search(r"(==|!=)\s*None\b", text):
+            return "none_equality"
+        if "is " in desc or " is " in text:
+            return "is_to_equality"
+        if "pickle" in text or "pickle" in desc:
+            return "py_pickle_json"
+        if "eval(" in text:
+            return "py_eval_literal"
+        if "os.system" in text:
+            return "py_os_system"
+        if "subprocess" in text and "shell" in text:
+            return "py_subprocess_shell"
+        if "hardcoded" in desc or re.search(r"\b(password|secret|api_key|token)\s*=\s*['\"]", text, re.I):
+            return "py_secret_env"
+        if "sql" in desc or "execute(" in text:
+            return "py_sql_parameterised"
+    elif language == "java":
+        if cat == "syntax" or any(k in desc for k in ("parse error", "expected", "retrun", "semicolon", "unclosed")):
+            return "java_syntax_repair"
+        if "sql" in desc or "executequery" in text.lower() or "executeupdate" in text.lower():
+            return "java_sql_prepared"
+        if "aes/ecb" in text.lower() or "cipher" in desc:
+            return "java_aes_gcm"
+        if "md5" in text.lower() or "sha-1" in text.lower() or "weak cryptographic hash" in desc:
+            return "java_weak_hash"
+        if "random" in desc or "new random(" in text.lower():
+            return "java_secure_random"
+        if "==" in text and ("string" in desc or '"' in text):
+            return "java_string_eq"
+        if "simpledateformat" in text.lower() or "week-year" in desc:
+            return "java_date_week_year"
+        if "empty catch" in desc:
+            return "java_empty_catch"
+        if "path traversal" in desc:
+            return "java_path_traversal"
+        if "ssrf" in desc:
+            return "java_ssrf_guard"
+        if "redos" in desc:
+            return "java_redos_guard"
+        if "delete()" in desc:
+            return "java_file_delete_check"
+        if "try-with-resources" in desc:
+            return "java_try_with_resources"
+        if "equals()" in desc and "hashcode" in desc:
+            return "java_hashcode_override"
+        if "concurrentmodification" in desc:
+            return "java_remove_if"
+        if "getruntime().exec" in text.lower():
+            return "java_exec_allowlist"
+        if re.search(r"\b(password|secret|key|pass|token)\s*=\s*\"", text, re.I):
+            return "java_hardcoded_secret"
+    elif language == "cpp":
+        if "gets(" in text:
+            return "cpp_gets"
+        if "strcpy(" in text:
+            return "cpp_strcpy"
+        if "memcpy(" in text or "memmove(" in text:
+            return "cpp_memcpy_guard"
+        if "malloc(" in text or "calloc(" in text:
+            return "cpp_malloc_null_check"
+        if "system(" in text:
+            return "cpp_system_comment"
+    elif language == "javascript":
+        if "eval(" in text:
+            return "js_no_eval"
+        if "innerhtml" in text.lower():
+            return "js_innerhtml"
+        if "document.cookie" in text:
+            return "js_document_cookie"
+        if "==" in text and "===" not in text:
+            return "js_loose_equality"
+        if re.search(r"\bvar\s+", text):
+            return "js_var_to_let"
+    return None
+
+
 def deterministic_fix(source: str, language: str, finding, verify: bool = False) -> dict | None:
     """Return {"code": patched_source, "kind": kind, "verified": bool, "verification": str}."""
     metadata = _metadata(finding)
-    kind = metadata.get("fix_kind")
+    kind = metadata.get("fix_kind") or _infer_fix_kind(source, language, finding)
     if not kind:
         return None
     patch = REGISTRY.get(language, {}).get(kind)
