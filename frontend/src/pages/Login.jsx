@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Code2, LogIn, ShieldCheck, UserPlus } from 'lucide-react'
+import { LogIn, ShieldCheck, UserPlus } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import BrandMark from '../components/BrandMark'
 
 /**
  * Sign in and create an account — the same page, two modes.
@@ -43,7 +44,7 @@ export default function Login({ mode = 'login' }) {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <Link to="/" className="auth-brand"><span className="brand-mark"><Code2 /></span>DebugMind <b>AI</b></Link>
+        <Link to="/" className="brand auth-brand"><BrandMark size={38} /><span>DebugMind <b>AI</b></span></Link>
         <h1>{isRegister ? 'Create your account' : 'Sign in'}</h1>
         <p className="auth-sub">
           {isRegister

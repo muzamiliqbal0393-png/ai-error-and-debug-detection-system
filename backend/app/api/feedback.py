@@ -67,4 +67,12 @@ def review(feedback_id: str, request: ReviewRequest, db: Session = Depends(get_d
     if request.comment:
         record.comment = (record.comment + "\n" if record.comment else "") + f"[review] {request.comment}"
     db.commit()
+    if record.eligible_for_training:
+        try:
+            from app.services.self_learning import get_learner
+            get_learner().learn_from_feedback(
+                record.original_code or "", record.fixed_code or "", record.error_type or "runtime", "accepted", origin="review"
+            )
+        except Exception:
+            pass
     return {"id": record.id, "reviewed": True, "eligible_for_training": record.eligible_for_training}

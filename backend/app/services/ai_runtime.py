@@ -136,6 +136,11 @@ class ModelRuntime:
                 "message": "Run ml/training/train_defect_3lang_classifier.py to enable 3-language defect ML.",
             }
         )
+        try:
+            from app.services.self_learning import get_learner
+            models["adaptive_learner"] = get_learner().status()
+        except Exception:
+            pass
         return {**common, "mode": "hybrid_configured" if self.settings.ai_enabled else "static_with_labeled_fallbacks", "models": models}
 
     def _resolve_tfidf_path(self, configured: str, default_filename: str) -> Path | None:
@@ -201,11 +206,21 @@ class ModelRuntime:
             model = models_by_lang.get(language) or self._security_3lang["model"]
             probabilities = model.predict_proba([code])[0]
             classes = list(model.classes_)
-            best = int(probabilities.argmax())
+            prob_map = {str(cls): float(prob) for cls, prob in zip(classes, probabilities)}
+            try:
+                from app.services.self_learning import get_learner
+                adaptive = get_learner().predict_security(code)
+                if adaptive and adaptive["learned_samples"] >= 20 and max(prob_map.values()) < 0.72 and adaptive["confidence"] >= 0.72:
+                    w = min(0.25, 0.005 * adaptive["learned_samples"])
+                    for cls in prob_map:
+                        prob_map[cls] = (1.0 - w) * prob_map[cls] + w * adaptive["probabilities"].get(cls, prob_map[cls])
+            except Exception:
+                pass
+            best_label = max(prob_map, key=prob_map.get)
             return {
-                "label": str(classes[best]),
-                "confidence": round(float(probabilities[best]), 4),
-                "probabilities": {str(cls): round(float(prob), 4) for cls, prob in zip(classes, probabilities)},
+                "label": best_label,
+                "confidence": round(float(prob_map[best_label]), 4),
+                "probabilities": {k: round(v, 4) for k, v in prob_map.items()},
                 "source": "trained_model:security-3lang-tfidf",
                 "scope": self._security_3lang.get("scope", "3-language security vs clean"),
                 "language": language,
@@ -236,11 +251,21 @@ class ModelRuntime:
                 model = models_by_lang.get(lang) or self._defect_3lang["model"]
                 probs = model.predict_proba([text])[0]
                 classes = [str(c) for c in model.classes_]
-                best = int(probs.argmax())
+                prob_map = {classes[i]: float(probs[i]) for i in range(len(classes))}
+                try:
+                    from app.services.self_learning import get_learner
+                    adaptive = get_learner().predict_defect(text)
+                    if adaptive and adaptive["learned_samples"] >= 20 and max(prob_map.values()) < 0.70 and adaptive["confidence"] >= 0.72:
+                        w = min(0.25, 0.005 * adaptive["learned_samples"])
+                        for cls in prob_map:
+                            prob_map[cls] = (1.0 - w) * prob_map[cls] + w * adaptive["probabilities"].get(cls, prob_map[cls])
+                except Exception:
+                    pass
+                best_label = max(prob_map, key=prob_map.get)
                 results.append({
-                    "label": classes[best],
-                    "confidence": float(probs[best]),
-                    "probabilities": {classes[i]: float(probs[i]) for i in range(len(classes))},
+                    "label": best_label,
+                    "confidence": float(prob_map[best_label]),
+                    "probabilities": prob_map,
                     "source": "trained_model:defect-3lang-tfidf",
                     "language": lang,
                 })

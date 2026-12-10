@@ -21,6 +21,12 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    try:
+        from app.services.self_learning import get_learner
+        with SessionLocal() as db:
+            get_learner().sync_from_database(db)
+    except Exception:
+        pass
     yield
 
 

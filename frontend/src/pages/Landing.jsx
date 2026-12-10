@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Braces, BrainCircuit, Check, CheckCircle2, ChevronRight, Code2, Database, FileCode2, Github, Layers3, Play, ScanSearch, ShieldCheck, Sparkles, WandSparkles, X } from 'lucide-react'
 import { PublicHeader } from '../components/Layout'
+import BrandMark from '../components/BrandMark'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 
 const HERO_BACKDROPS = [
@@ -112,4 +113,4 @@ export default function Landing() {
   </div>
 }
 
-function PublicHeaderBrand() { return <span className="brand"><span className="brand-mark"><Code2 /></span><span>DebugMind <b>AI</b></span></span> }
+function PublicHeaderBrand() { return <span className="brand"><BrandMark size={34} /><span>DebugMind <b>AI</b></span></span> }

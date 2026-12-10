@@ -199,3 +199,18 @@ def metrics():
     if not result:
         return {"status": "not_evaluated", "message": "No evaluation report exists. Run ml/evaluation/evaluate.py on a held-out test set; no performance values are shown.", "artifacts": {}}
     return {"status": "evaluated", **result, "artifacts": result}
+
+
+@router.get("/learning/status")
+def learning_status():
+    """Report real incremental self-learning progress from user analyses & accepted fixes."""
+    from app.services.self_learning import get_learner
+    return get_learner().status()
+
+
+@router.post("/learning/sync")
+def learning_sync():
+    """Synchronize the online adaptive learner from stored PostgreSQL/SQLite analyses and accepted fixes."""
+    from app.services.self_learning import get_learner
+    with SessionLocal() as db:
+        return get_learner().sync_from_database(db)

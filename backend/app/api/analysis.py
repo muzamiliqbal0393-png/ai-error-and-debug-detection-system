@@ -32,6 +32,11 @@ def analyze(request: AnalyzeRequest, http_request: Request, db: Session = Depend
     if account is not None:
         analysis.owner_id = account.id
         db.commit()
+    try:
+        from app.services.self_learning import get_learner
+        get_learner().learn_from_analysis(analysis.source_code, analysis.errors)
+    except Exception:
+        pass
     return serialize_analysis(analysis)
 
 
@@ -182,8 +187,17 @@ def feedback(request: FeedbackRequest, db: Session = Depends(get_db)):
     if request.action == "accepted":
         analysis.corrected_code = request.fixed_code
     db.commit()
+    online_learning = {}
+    try:
+        from app.services.self_learning import get_learner
+        online_learning = get_learner().learn_from_feedback(
+            request.original_code, request.fixed_code, request.error_type, request.action, origin="feedback"
+        )
+    except Exception:
+        pass
     return {"id": record.id, "status": "recorded", "reviewed": False, "eligible_for_training": False,
-            "message": "Feedback stored. It must pass the controlled review workflow before training export."}
+            "online_learning": online_learning,
+            "message": "Feedback stored and learned incrementally. Training-corpus export still requires review approval."}
 
 
 @router.post("/project/upload", status_code=201)

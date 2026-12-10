@@ -6,6 +6,7 @@ import { BarChart3, BookOpen, BrainCircuit, ChevronRight, Code2, FolderTree, His
 import { useHealth } from '../hooks/useHealth'
 import { useAuth } from '../context/AuthContext'
 import { useScrollReveal } from '../hooks/useScrollReveal'
+import BrandMark from './BrandMark'
 // import { docsUrl } from '../services/api'
 
 const navigation = [
@@ -22,7 +23,7 @@ const navigation = [
 ]
 
 export function Brand({ compact = false }) {
-  return <Link to="/" className="brand"><span className="brand-mark"><Code2 /></span>{!compact && <span>DebugMind <b>AI</b></span>}</Link>
+  return <Link to="/" className="brand"><BrandMark size={34} />{!compact && <span>DebugMind <b>AI</b></span>}</Link>
 }
 
 export default function Layout() {
@@ -41,6 +42,10 @@ export default function Layout() {
     {open && <button className="sidebar-backdrop" onClick={() => setOpen(false)} aria-label="Close menu" />}
     <aside className={`sidebar ${open ? 'sidebar-open' : ''}`}>
       <div className="sidebar-top"><Brand /><button className="icon-btn mobile-only" onClick={() => setOpen(false)}><X /></button></div>
+      <div className="nav-ai-card" aria-hidden="true">
+        <img src="/images/ai-debugging-hero.webp" alt="" loading="lazy" />
+        <div><span>Hybrid AI Core</span><small>Self-learning active</small></div>
+      </div>
       <div className="workspace-label">WORKSPACE</div>
       <nav className="sidebar-nav">
         {navigation.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} className={({ isActive }) => isActive ? 'active' : ''}><Icon /><span>{label}</span><ChevronRight className="nav-arrow" /></NavLink>)}
@@ -73,9 +78,9 @@ export default function Layout() {
 
 function BadgeStatus({ health }) {
   const ai = health?.models?.enabled
-  return <span className="engine-status" title="AI model state is reported explicitly by the backend"><BrainCircuit /><span>{ai ? 'Hybrid AI enabled' : 'Static engine active'}</span><i className={ai ? 'violet' : ''} /></span>
+  return <span className="engine-status" title="AI model state is reported explicitly by the backend"><img src="/images/ai-debugging-hero.webp" alt="" className="topbar-ai-thumb" /><BrainCircuit /><span>{ai ? 'Hybrid AI enabled' : 'Static engine active'}</span><i className={ai ? 'violet' : ''} /></span>
 }
 
 export function PublicHeader() {
-  return <header className="public-header"><Brand /><nav><a href="/#features">Features</a><a href="/#workflow">How it works</a><a href="/#technology">Technology</a><Link to="/about">About</Link></nav><div>{/* <a href={docsUrl} target="_blank" rel="noreferrer" className="topbar-link">API docs</a> */}<Link to="/analyzer" className="btn btn-secondary btn-sm">Open Workspace</Link><Link to="/login" className="btn btn-primary btn-sm">Sign in <ChevronRight /></Link></div></header>
+  return <header className="public-header"><Brand /><nav><a href="/#features">Features</a><a href="/#workflow">How it works</a><a href="/#technology">Technology</a><Link to="/about">About</Link></nav><div><span className="public-ai-pill"><img src="/images/ai-debugging-hero.webp" alt="" /><span>AI Powered</span></span><Link to="/analyzer" className="btn btn-secondary btn-sm">Open Workspace</Link><Link to="/login" className="btn btn-primary btn-sm">Sign in <ChevronRight /></Link></div></header>
 }
