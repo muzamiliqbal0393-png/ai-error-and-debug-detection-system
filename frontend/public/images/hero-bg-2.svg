@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <radialGradient id="bg2-base" cx="72%" cy="46%" r="70%">
+      <stop offset="0%" stop-color="#192356"/>
+      <stop offset="48%" stop-color="#0b1029"/>
+      <stop offset="100%" stop-color="#040713"/>
+    </radialGradient>
+    <radialGradient id="glow-v" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.55"/>
+      <stop offset="60%" stop-color="#3b82f6" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#040713" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-c" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#040713" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#60a5fa" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="card-glass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e2958" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#0c122c" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="stroke-neon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#d946ef"/>
+    </linearGradient>
+    <filter id="blur-soft"><feGaussianBlur stdDeviation="28"/></filter>
+    <filter id="neon-blur"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg2-base)"/>
+  <!-- Perspective floor & subtle dot matrix -->
+  <g opacity="0.18" stroke="#60a5fa" stroke-width="1">
+    <path d="M0 720 L1600 660 M0 780 L1600 720 M0 845 L1600 790"/>
+    <path d="M520 900 L960 580 M780 900 L1100 580 M1060 900 L1240 580 M1350 900 L1410 580"/>
+  </g>
+  <circle cx="1130" cy="430" r="340" fill="url(#glow-v)" filter="url(#blur-soft)"/>
+  <circle cx="960" cy="540" r="260" fill="url(#glow-c)" filter="url(#blur-soft)"/>
+  <!-- sweeping diagonal light ribbons -->
+  <path d="M-80 790 Q 480 650 860 470 T 1650 110" fill="none" stroke="url(#beam)" stroke-width="3" opacity="0.7"/>
+  <path d="M-40 830 Q 560 690 920 510 T 1650 180" fill="none" stroke="url(#beam)" stroke-width="1.5" opacity="0.45"/>
+
+  <!-- Orbital AST & Neural Tree Rings -->
+  <ellipse cx="1140" cy="450" rx="340" ry="125" transform="rotate(-14 1140 450)" fill="none" stroke="#60a5fa" stroke-width="2.2" opacity="0.65" filter="url(#neon-blur)"/>
+  <ellipse cx="1140" cy="450" rx="280" ry="95" transform="rotate(8 1140 450)" fill="none" stroke="#c084fc" stroke-width="1.6" opacity="0.5"/>
+
+  <!-- Holographic AST Nodes & Neural Edges -->
+  <g stroke="#60a5fa" stroke-width="2" opacity="0.85" filter="url(#neon-blur)">
+    <line x1="1135" y1="220" x2="975" y2="345"/>
+    <line x1="1135" y1="220" x2="1295" y2="345"/>
+    <line x1="975" y1="345" x2="885" y2="480"/>
+    <line x1="975" y1="345" x2="1055" y2="480"/>
+    <line x1="1295" y1="345" x2="1205" y2="480"/>
+    <line x1="1295" y1="345" x2="1395" y2="480"/>
+    <line x1="1055" y1="480" x2="1135" y2="615"/>
+    <line x1="1205" y1="480" x2="1135" y2="615"/>
+  </g>
+  <g filter="url(#neon-blur)">
+    <circle cx="1135" cy="220" r="24" fill="#172554" stroke="#38bdf8" stroke-width="3"/>
+    <circle cx="975" cy="345" r="20" fill="#1e1b4b" stroke="#818cf8" stroke-width="2.5"/>
+    <circle cx="1295" cy="345" r="20" fill="#1e1b4b" stroke="#c084fc" stroke-width="2.5"/>
+    <circle cx="885" cy="480" r="16" fill="#0f172a" stroke="#34d399" stroke-width="2.5"/>
+    <circle cx="1055" cy="480" r="18" fill="#2e1065" stroke="#f43f5e" stroke-width="3"/>
+    <circle cx="1205" cy="480" r="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+    <circle cx="1395" cy="480" r="16" fill="#0f172a" stroke="#34d399" stroke-width="2.5"/>
+    <circle cx="1135" cy="615" r="26" fill="#064e3b" stroke="#34d399" stroke-width="3"/>
+  </g>
+
+  <!-- Holographic Code & Telemetry Floating Cards -->
+  <g transform="translate(820 140)">
+    <rect width="230" height="122" rx="14" fill="url(#card-glass)" stroke="url(#stroke-neon)" stroke-width="2"/>
+    <rect x="20" y="24" width="76" height="10" rx="5" fill="#c084fc" opacity="0.85"/>
+    <rect x="20" y="48" width="175" height="9" rx="4.5" fill="#60a5fa" opacity="0.65"/>
+    <rect x="20" y="68" width="140" height="9" rx="4.5" fill="#38bdf8" opacity="0.45"/>
+    <rect x="20" y="88" width="110" height="9" rx="4.5" fill="#34d399" opacity="0.7"/>
+  </g>
+  <g transform="translate(1240 535)">
+    <rect width="265" height="142" rx="14" fill="url(#card-glass)" stroke="#34d399" stroke-width="2"/>
+    <circle cx="38" cy="42" r="16" fill="#065f46" stroke="#34d399" stroke-width="2.5"/>
+    <path d="M31 42 L36 47 L46 36" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round"/>
+    <rect x="68" y="31" width="150" height="10" rx="5" fill="#a7f3d0" opacity="0.9"/>
+    <rect x="68" y="50" width="95" height="8" rx="4" fill="#60a5fa" opacity="0.5"/>
+    <rect x="24" y="84" width="215" height="10" rx="5" fill="#38bdf8" opacity="0.35"/>
+    <rect x="24" y="106" width="165" height="10" rx="5" fill="#818cf8" opacity="0.45"/>
+  </g>
+</svg>

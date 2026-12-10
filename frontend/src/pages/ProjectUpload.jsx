@@ -37,7 +37,7 @@ export default function ProjectUpload() {
       description="Zip a Python, Java, or C++ project and analyze every source file together with a real dependency map." />
 
     <div className="project-grid">
-      <section className="card">
+      <section className="card scroll-reveal reveal-left">
         <div className="card-header"><div><h2>Upload a .zip archive</h2><p>Safe extraction with per-file findings</p></div><Archive /></div>
         <div className={`dropzone ${dragging ? 'dragging' : ''}`}
           onDragOver={(e) => { e.preventDefault(); setDragging(true) }}

@@ -5,6 +5,7 @@ import { BarChart3, BookOpen, BrainCircuit, ChevronRight, Code2, FolderTree, His
 // ClipboardCheck, Database, FlaskConical, Settings as SettingsIcon
 import { useHealth } from '../hooks/useHealth'
 import { useAuth } from '../context/AuthContext'
+import { useScrollReveal } from '../hooks/useScrollReveal'
 // import { docsUrl } from '../services/api'
 
 const navigation = [
@@ -30,6 +31,7 @@ export default function Layout() {
   const { account, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  useScrollReveal(location.pathname)
   async function signOut() {
     await logout()
     navigate('/login', { replace: true })
@@ -64,7 +66,7 @@ export default function Layout() {
     </aside>
     <main className="main-shell">
       <header className="topbar"><button className="icon-btn mobile-only" onClick={() => setOpen(true)}><Menu /></button><div className="breadcrumb"><span>DebugMind AI</span><ChevronRight /><b>{navigation.find((item) => location.pathname.startsWith(item.to))?.label || (location.pathname.startsWith('/analysis') ? 'Analysis Results' : 'Workspace')}</b></div><div className="topbar-actions">{/* <a href={docsUrl} target="_blank" rel="noreferrer" className="topbar-link"><BookOpen /> API docs</a> */}<BadgeStatus health={health} /></div></header>
-      <div className="page-container"><Outlet /></div>
+      <div className="page-container"><div className="page-transition-stage" key={location.pathname}><Outlet /></div></div>
     </main>
   </div>
 }

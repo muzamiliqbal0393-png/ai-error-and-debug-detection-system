@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <radialGradient id="bg3-base" cx="76%" cy="50%" r="68%">
+      <stop offset="0%" stop-color="#22174c"/>
+      <stop offset="50%" stop-color="#0a0e27"/>
+      <stop offset="100%" stop-color="#040713"/>
+    </radialGradient>
+    <radialGradient id="glow-red" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fb7185" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#040713" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-em" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#040713" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#172047" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#090e24" stop-opacity="0.72"/>
+    </linearGradient>
+    <filter id="b3"><feGaussianBlur stdDeviation="30"/></filter>
+    <filter id="n3"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg3-base)"/>
+  <circle cx="940" cy="470" r="240" fill="url(#glow-red)" filter="url(#b3)"/>
+  <circle cx="1310" cy="430" r="280" fill="url(#glow-em)" filter="url(#b3)"/>
+
+  <!-- Background light beams -->
+  <path d="M0 720 C 360 660, 620 520, 1600 180" fill="none" stroke="#818cf8" stroke-width="2" opacity="0.45"/>
+  <path d="M0 780 C 420 710, 740 580, 1600 290" fill="none" stroke="#34d399" stroke-width="2" opacity="0.4"/>
+
+  <!-- Left Holographic Code Card: Defect Highlighted -->
+  <g transform="translate(760 225) skewY(-3)">
+    <rect width="340" height="410" rx="18" fill="url(#glass3)" stroke="#fb7185" stroke-width="2" filter="url(#n3)"/>
+    <circle cx="28" cy="28" r="5" fill="#fb7185"/><circle cx="46" cy="28" r="5" fill="#fbbf24"/><circle cx="64" cy="28" r="5" fill="#34d399"/>
+    <rect x="26" y="66" width="180" height="10" rx="5" fill="#64748b" opacity="0.6"/>
+    <rect x="26" y="96" width="240" height="10" rx="5" fill="#818cf8" opacity="0.7"/>
+    <rect x="14" y="128" width="312" height="58" rx="8" fill="#881337" fill-opacity="0.55" stroke="#fb7185" stroke-width="1.5"/>
+    <rect x="28" y="146" width="210" height="10" rx="5" fill="#fda4af"/>
+    <rect x="28" y="166" width="130" height="8" rx="4" fill="#fb7185" opacity="0.75"/>
+    <rect x="26" y="214" width="265" height="10" rx="5" fill="#60a5fa" opacity="0.55"/>
+    <rect x="26" y="244" width="195" height="10" rx="5" fill="#94a3b8" opacity="0.4"/>
+    <rect x="26" y="274" width="230" height="10" rx="5" fill="#818cf8" opacity="0.5"/>
+    <rect x="26" y="330" width="120" height="30" rx="15" fill="#e11d48" fill-opacity="0.3" stroke="#fb7185"/>
+  </g>
+
+  <!-- Glowing Transformation Bridge -->
+  <path d="M1070 390 L1185 390" stroke="#38bdf8" stroke-width="4" stroke-dasharray="10 8" filter="url(#n3)"/>
+  <circle cx="1128" cy="390" r="24" fill="#1e1b4b" stroke="#a855f7" stroke-width="3" filter="url(#n3)"/>
+  <path d="M1120 390 L1136 390 M1128 382 L1136 390 L1128 398" fill="none" stroke="#e9d5ff" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Right Holographic Code Card: Verified Repaired Patch -->
+  <g transform="translate(1165 185) skewY(3)">
+    <rect width="350" height="430" rx="18" fill="url(#glass3)" stroke="#34d399" stroke-width="2.5" filter="url(#n3)"/>
+    <circle cx="28" cy="28" r="5" fill="#34d399"/><circle cx="46" cy="28" r="5" fill="#38bdf8"/><circle cx="64" cy="28" r="5" fill="#a855f7"/>
+    <rect x="26" y="68" width="190" height="10" rx="5" fill="#60a5fa" opacity="0.65"/>
+    <rect x="26" y="98" width="245" height="10" rx="5" fill="#a78bfa" opacity="0.7"/>
+    <rect x="14" y="130" width="322" height="72" rx="8" fill="#064e3b" fill-opacity="0.62" stroke="#34d399" stroke-width="1.5"/>
+    <rect x="28" y="148" width="235" height="10" rx="5" fill="#6ee7b7"/>
+    <rect x="28" y="170" width="175" height="9" rx="4.5" fill="#a7f3d0" opacity="0.8"/>
+    <rect x="26" y="232" width="265" height="10" rx="5" fill="#38bdf8" opacity="0.55"/>
+    <rect x="26" y="262" width="215" height="10" rx="5" fill="#818cf8" opacity="0.5"/>
+    <rect x="26" y="292" width="170" height="10" rx="5" fill="#34d399" opacity="0.65"/>
+    <!-- Verified Shield Badge -->
+    <g transform="translate(230 315)">
+      <path d="M44 6 L82 22 V52 C82 74 65 92 44 100 C23 92 6 74 6 52 V22 Z" fill="#065f46" stroke="#34d399" stroke-width="3"/>
+      <path d="M29 52 L40 63 L60 40" fill="none" stroke="#a7f3d0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

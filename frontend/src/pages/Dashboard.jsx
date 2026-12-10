@@ -30,21 +30,21 @@ export default function Dashboard() {
   const totalSeverity = Object.values(data.severities || {}).reduce((sum, value) => sum + value, 0)
   return <>
     <PageHeader eyebrow="WORKSPACE OVERVIEW" title="Good code starts with clarity." description="A live view of your persisted analyses, findings, and model readiness." actions={<Link to="/analyzer" className="btn btn-primary"><Plus /> New analysis</Link>} />
-    <div className="stats-grid">
+    <div className="stats-grid scroll-reveal reveal-left">
       <StatCard icon={Activity} label="Total analyses" value={totals.analyses} detail={`Persisted in ${engine}`} tone="violet" />
       <StatCard icon={Bug} label="Bugs detected" value={totals.bugs} detail="Across all reports" tone="blue" />
       <StatCard icon={ShieldAlert} label="Critical errors" value={totals.critical} detail="Highest severity findings" tone="red" />
       <StatCard icon={CheckCircle2} label="Accepted fixes" value={totals.fixed} detail="Developer-approved code" tone="green" />
     </div>
     <div className="dashboard-grid">
-      <section className="card chart-card"><div className="card-header"><div><h2>Error distribution</h2><p>Actual findings by category</p></div><Badge tone="neutral">All time</Badge></div><Suspense fallback={<div className="chart-skeleton" />}><CategoryChart data={data.categories} /></Suspense></section>
-      <section className="card chart-card"><div className="card-header"><div><h2>Severity profile</h2><p>Review priorities at a glance</p></div></div><div className="severity-chart-wrap"><Suspense fallback={<div className="chart-skeleton" />}><CategoryChart data={data.severities} type="pie" height={190} /></Suspense><div className="chart-legend">{Object.entries(data.severities)
+      <section className="card chart-card scroll-reveal reveal-left"><div className="card-header"><div><h2>Error distribution</h2><p>Actual findings by category</p></div><Badge tone="neutral">All time</Badge></div><Suspense fallback={<div className="chart-skeleton" />}><CategoryChart data={data.categories} /></Suspense></section>
+      <section className="card chart-card scroll-reveal reveal-right"><div className="card-header"><div><h2>Severity profile</h2><p>Review priorities at a glance</p></div></div><div className="severity-chart-wrap"><Suspense fallback={<div className="chart-skeleton" />}><CategoryChart data={data.severities} type="pie" height={190} /></Suspense><div className="chart-legend">{Object.entries(data.severities)
             // A review queue reads left-to-right by urgency, not alphabetically.
             .sort(([a], [b]) => (SEVERITY_ORDER[a] ?? 9) - (SEVERITY_ORDER[b] ?? 9))
             .map(([name, value]) => <div key={name}><SeverityBadge severity={name} /><strong>{value}</strong><span className="legend-share">{Math.round(value / (totalSeverity || 1) * 100)}%</span></div>)}{!Object.keys(data.severities).length && <span>No severity records yet.</span>}</div></div></section>
     </div>
     <div className="dashboard-lower">
-      <section className="card recent-card"><div className="card-header"><div><h2>Recent analyses</h2><p>Your latest debugging activity</p></div><Link to="/history" className="text-link">View all <ArrowRight /></Link></div>
+      <section className="card recent-card scroll-reveal reveal-3d"><div className="card-header"><div><h2>Recent analyses</h2><p>Your latest debugging activity</p></div><Link to="/history" className="text-link">View all <ArrowRight /></Link></div>
         {data.recent.length ? <div className="analysis-list">{data.recent.map((item) => <Link to={`/analysis/${item.id}`} className="analysis-row" key={item.id}><div className={`file-icon file-${item.language}`}><Code2 /></div><div className="analysis-main"><strong>{item.filename || `Untitled ${item.language} snippet`}</strong><span><Clock3 /> {new Date(item.created_at).toLocaleString()} · {item.language}</span></div><div className="analysis-tags">{Object.entries(item.summary.by_category || {}).filter(([, count]) => count).slice(0, 2).map(([name]) => <Badge key={name} tone={`category-${name}`}>{name}</Badge>)}</div><span className={`issue-count ${item.summary.total ? 'has-issues' : 'clean'}`}>{item.summary.total ? `${item.summary.total} issue${item.summary.total > 1 ? 's' : ''}` : 'No findings'}</span><ArrowRight /></Link>)}</div> : <EmptyState icon={Code2} title="Your workspace is ready" description="Run your first analysis to populate real charts and history." action={<Link className="btn btn-primary" to="/analyzer">Analyze source code</Link>} />}
       </section>
       {/* Paused Model Readiness & Evaluation card (retained for future ML activation)
