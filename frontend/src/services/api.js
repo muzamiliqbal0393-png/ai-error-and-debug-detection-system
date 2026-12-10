@@ -109,6 +109,10 @@ export function downloadAnalysisMarkdown(id) {
   return downloadFile(`/api/history/${id}/report.md`, `debugmind-report-${id.slice(0, 8)}.md`)
 }
 
+export function downloadAnalysisPdf(id) {
+  return downloadFile(`/api/history/${id}/report.pdf`, `debugmind-report-${id.slice(0, 8)}.pdf`)
+}
+
 export function downloadHistoryCsv(params = {}) {
   const query = Object.fromEntries(Object.entries(params).filter(([, value]) => value !== '' && value != null))
   return downloadFile(`/api/history/export.csv?${new URLSearchParams(query)}`, 'debugmind-history.csv')

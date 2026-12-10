@@ -1,20 +1,22 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { BarChart3, BookOpen, ClipboardCheck, Settings as SettingsIcon, FlaskConical, FolderTree, BrainCircuit, ChevronRight, Code2, Database, History, LogOut, Menu, ShieldCheck, X } from 'lucide-react'
+import { BarChart3, BookOpen, BrainCircuit, ChevronRight, Code2, FolderTree, History, LogIn, LogOut, Menu, ShieldCheck, X } from 'lucide-react'
+// Paused MLOps nav icons retained for future re-enablement:
+// ClipboardCheck, Database, FlaskConical, Settings as SettingsIcon
 import { useHealth } from '../hooks/useHealth'
 import { useAuth } from '../context/AuthContext'
-import { docsUrl } from '../services/api'
+// import { docsUrl } from '../services/api'
 
 const navigation = [
   { to: '/dashboard', label: 'Overview', icon: BarChart3 },
   { to: '/analyzer', label: 'Code Analyzer', icon: Code2 },
   { to: '/history', label: 'Analysis History', icon: History },
-  { to: '/review', label: 'Review Queue', icon: ClipboardCheck },
-  { to: '/training', label: 'Model Training', icon: BrainCircuit },
-  { to: '/datasets', label: 'Datasets', icon: Database },
-      { to: '/project', label: 'Project Upload', icon: FolderTree },
-      { to: '/evaluation', label: 'Evaluation', icon: FlaskConical },
-      { to: '/settings', label: 'Project Settings', icon: SettingsIcon },
+  // { to: '/review', label: 'Review Queue', icon: ClipboardCheck },
+  // { to: '/training', label: 'Model Training', icon: BrainCircuit },
+  // { to: '/datasets', label: 'Datasets', icon: Database },
+  { to: '/project', label: 'Project Upload', icon: FolderTree },
+  // { to: '/evaluation', label: 'Evaluation', icon: FlaskConical },
+  // { to: '/settings', label: 'Project Settings', icon: SettingsIcon },
   { to: '/about', label: 'About Project', icon: BookOpen },
 ]
 
@@ -44,16 +46,24 @@ export default function Layout() {
       <div className="sidebar-spacer" />
       <div className="integrity-card"><div><ShieldCheck /><strong>Safe by design</strong></div><p>Submitted code is parsed, never executed on the API host.</p><Link to="/about">Security architecture <ChevronRight /></Link></div>
       <div className="sidebar-account">
-        <div className="account-ident">
-          <span className="account-avatar" aria-hidden="true">{(account?.display_name || account?.email || '?').slice(0, 1).toUpperCase()}</span>
-          <div><strong title={account?.email}>{account?.display_name || account?.email || 'Signed in'}</strong><small>{account?.email || ''}</small></div>
-        </div>
-        <button className="icon-btn" onClick={signOut} title="Sign out" aria-label="Sign out"><LogOut /></button>
+        {account ? <>
+          <div className="account-ident">
+            <span className="account-avatar" aria-hidden="true">{(account?.display_name || account?.email || '?').slice(0, 1).toUpperCase()}</span>
+            <div><strong title={account?.email}>{account?.display_name || account?.email || 'Signed in'}</strong><small>{account?.email || ''}</small></div>
+          </div>
+          <button className="icon-btn" onClick={signOut} title="Sign out" aria-label="Sign out"><LogOut /></button>
+        </> : <>
+          <div className="account-ident">
+            <span className="account-avatar" aria-hidden="true">G</span>
+            <div><strong>Guest workspace</strong><small>Sign up to download fixed files</small></div>
+          </div>
+          <Link className="icon-btn" to={`/register?next=${encodeURIComponent(location.pathname + location.search)}`} title="Sign up / Sign in" aria-label="Sign up"><LogIn /></Link>
+        </>}
       </div>
       <div className="sidebar-footer"><span className={`status-dot ${health?.status === 'ok' ? 'online' : 'offline'}`} /><div><strong>{health?.status === 'ok' ? 'Backend connected' : health?.status === 'degraded' ? 'Backend degraded' : 'Backend unavailable'}</strong><small>FastAPI · {engine}</small></div><span className="version">v1.0</span></div>
     </aside>
     <main className="main-shell">
-      <header className="topbar"><button className="icon-btn mobile-only" onClick={() => setOpen(true)}><Menu /></button><div className="breadcrumb"><span>DebugMind AI</span><ChevronRight /><b>{navigation.find((item) => location.pathname.startsWith(item.to))?.label || (location.pathname.startsWith('/analysis') ? 'Analysis Results' : 'Workspace')}</b></div><div className="topbar-actions"><a href={docsUrl} target="_blank" rel="noreferrer" className="topbar-link"><BookOpen /> API docs</a><BadgeStatus health={health} /></div></header>
+      <header className="topbar"><button className="icon-btn mobile-only" onClick={() => setOpen(true)}><Menu /></button><div className="breadcrumb"><span>DebugMind AI</span><ChevronRight /><b>{navigation.find((item) => location.pathname.startsWith(item.to))?.label || (location.pathname.startsWith('/analysis') ? 'Analysis Results' : 'Workspace')}</b></div><div className="topbar-actions">{/* <a href={docsUrl} target="_blank" rel="noreferrer" className="topbar-link"><BookOpen /> API docs</a> */}<BadgeStatus health={health} /></div></header>
       <div className="page-container"><Outlet /></div>
     </main>
   </div>
@@ -65,5 +75,5 @@ function BadgeStatus({ health }) {
 }
 
 export function PublicHeader() {
-  return <header className="public-header"><Brand /><nav><a href="/#features">Features</a><a href="/#workflow">How it works</a><a href="/#technology">Technology</a><Link to="/about">About</Link></nav><div><a href={docsUrl} target="_blank" rel="noreferrer" className="topbar-link">API docs</a><Link to="/login" className="btn btn-primary btn-sm">Sign in <ChevronRight /></Link></div></header>
+  return <header className="public-header"><Brand /><nav><a href="/#features">Features</a><a href="/#workflow">How it works</a><a href="/#technology">Technology</a><Link to="/about">About</Link></nav><div>{/* <a href={docsUrl} target="_blank" rel="noreferrer" className="topbar-link">API docs</a> */}<Link to="/analyzer" className="btn btn-secondary btn-sm">Open Workspace</Link><Link to="/login" className="btn btn-primary btn-sm">Sign in <ChevronRight /></Link></div></header>
 }

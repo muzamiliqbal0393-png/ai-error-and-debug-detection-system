@@ -11,14 +11,15 @@ const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Analyzer = lazy(() => import('./pages/Analyzer'))
 const Results = lazy(() => import('./pages/Results'))
-const ReviewQueue = lazy(() => import('./pages/ReviewQueue'))
+// Temporarily paused MLOps / admin pages (files retained in frontend/src/pages)
+// const ReviewQueue = lazy(() => import('./pages/ReviewQueue'))
 const History = lazy(() => import('./pages/History'))
-const Training = lazy(() => import('./pages/Training'))
-const Datasets = lazy(() => import('./pages/Datasets'))
+// const Training = lazy(() => import('./pages/Training'))
+// const Datasets = lazy(() => import('./pages/Datasets'))
 const About = lazy(() => import('./pages/About'))
 const ProjectUpload = lazy(() => import('./pages/ProjectUpload'))
-const Evaluation = lazy(() => import('./pages/Evaluation'))
-const Settings = lazy(() => import('./pages/Settings'))
+// const Evaluation = lazy(() => import('./pages/Evaluation'))
+// const Settings = lazy(() => import('./pages/Settings'))
 
 export default function App() {
   return <AuthProvider>
@@ -31,20 +32,24 @@ export default function App() {
         <Route path="/forgot" element={<ForgotPassword mode="forgot" />} />
         <Route path="/reset" element={<ForgotPassword mode="reset" />} />
 
-        {/* everything behind the account guard */}
-        <Route element={<RequireAccount><Layout /></RequireAccount>}>
+        {/* guest-accessible workspace; downloading fixed files requires sign-up */}
+        <Route element={<Layout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/analyzer" element={<Analyzer />} />
           <Route path="/analysis/:id" element={<Results />} />
           <Route path="/history" element={<History />} />
+          <Route path="/project" element={<ProjectUpload />} />
+          <Route path="/about" element={<About />} />
+        </Route>
+
+        {/* Paused routes kept for future activation behind RequireAccount */}
+        {/* <Route element={<RequireAccount><Layout /></RequireAccount>}>
           <Route path="/review" element={<ReviewQueue />} />
           <Route path="/training" element={<Training />} />
           <Route path="/datasets" element={<Datasets />} />
-          <Route path="/project" element={<ProjectUpload />} />
           <Route path="/evaluation" element={<Evaluation />} />
           <Route path="/settings" element={<Settings />} />
-          <Route path="/about" element={<About />} />
-        </Route>
+        </Route> */}
 
         <Route path="*" element={<Landing />} />
       </Routes>

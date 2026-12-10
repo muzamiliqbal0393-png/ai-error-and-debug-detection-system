@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, BookOpen, Bot, CheckCircle2, ChevronRight, CircleAlert, Copy, Download, FileCheck2, FileText, GitCompareArrows, Info, Lightbulb, Link2, LoaderCircle, MessageSquareText, Search, ShieldCheck, Sparkles, ThumbsDown, ThumbsUp, WandSparkles } from 'lucide-react'
-import { api, downloadAnalysisMarkdown, downloadJson, downloadText } from '../services/api'
+import { api, downloadAnalysisMarkdown, downloadAnalysisPdf, downloadJson, downloadText } from '../services/api'
 import { Badge, CategoryBadge, EmptyState, ErrorState, LoadingState, PageHeader, SeverityBadge } from '../components/UI'
 import CodeEditor from '../editor/CodeEditor'
 import { useToast } from '../components/Toast'
+import { useAuth } from '../context/AuthContext'
 
 const extensions = { python: 'py', java: 'java', cpp: 'cpp', javascript: 'js' }
 const severityRank = { critical: 0, high: 1, medium: 2, low: 3 }
 
 export default function Results() {
-  const { id } = useParams(), notify = useToast()
+  const { id } = useParams(), notify = useToast(), navigate = useNavigate(), location = useLocation()
+  const { isAuthenticated } = useAuth()
   const [report, setReport] = useState(null), [error, setError] = useState(''), [selectedId, setSelectedId] = useState(null)
   const [fixedPreview, setFixedPreview] = useState(''), [fixLoading, setFixLoading] = useState(false), [applied, setApplied] = useState(false)
   const [explanation, setExplanation] = useState(null), [explainLoading, setExplainLoading] = useState(false), [feedback, setFeedback] = useState(null)
@@ -19,7 +21,20 @@ export default function Results() {
   const load = useCallback(() => api.analysis(id).then((data) => { setReport(data); setSelectedId(data.findings[0]?.id || null) }).catch((err) => setError(err.message)), [id])
   useEffect(() => { load() }, [load])
   const selected = report?.findings.find((item) => item.id === selectedId)
-  useEffect(() => { setFixedPreview(report?.source_code || ''); setApplied(false); setExplanation(null); setFeedback(null) }, [selectedId, report?.source_code])
+  useEffect(() => {
+    const pendingKey = `debugmind.pendingFix.${id}`
+    const pending = isAuthenticated ? sessionStorage.getItem(pendingKey) : null
+    if (pending && report?.source_code && pending !== report.source_code) {
+      setFixedPreview(pending)
+      setApplied(true)
+      sessionStorage.removeItem(pendingKey)
+      notify('Signed in! Your fixed code is restored — click Corrected code to download.', 'success', 7000)
+    } else {
+      setFixedPreview(report?.source_code || '')
+      setApplied(false)
+    }
+    setExplanation(null); setFeedback(null)
+  }, [selectedId, report?.source_code, id, isAuthenticated, notify])
   const visible = useMemo(() => {
     if (!report) return []
     const needle = query.trim().toLowerCase()
@@ -80,10 +95,24 @@ export default function Results() {
     try { await downloadAnalysisMarkdown(report.id); notify('Markdown report downloaded') }
     catch (err) { notify(err.message, 'error') } finally { setExporting(false) }
   }
+  const exportPdf = async () => {
+    setExporting(true)
+    try { await downloadAnalysisPdf(report.id); notify('PDF report downloaded') }
+    catch (err) { notify(err.message, 'error') } finally { setExporting(false) }
+  }
+  const downloadCorrected = () => {
+    if (!isAuthenticated) {
+      try { sessionStorage.setItem(`debugmind.pendingFix.${report.id}`, fixedPreview) } catch { /* ignore */ }
+      notify('Please sign up first to download the fixed file.', 'info', 7000)
+      navigate(`/register?next=${encodeURIComponent(location.pathname + location.search)}`)
+      return
+    }
+    downloadText(fixedPreview, `fixed-${filename}`)
+  }
   const filename = report.filename || `corrected.${extensions[report.language]}`
   return <>
     <div className="results-back"><Link to="/analyzer"><ArrowLeft /> New analysis</Link><span>/</span><span>Report {report.id.slice(0, 8)}</span></div>
-    <PageHeader eyebrow="STRUCTURED DEBUGGING REPORT" title={report.filename || 'Source analysis'} description={`${report.language === 'cpp' ? 'C++' : report.language === 'javascript' ? 'JavaScript' : report.language} · ${new Date(report.created_at).toLocaleString()} · ${report.duration_ms.toFixed(1)} ms`} actions={<div className="results-actions"><button className="btn btn-secondary" onClick={async () => { try { await navigator.clipboard.writeText(`${window.location.origin}/analysis/${report.id}`); notify('Shareable report link copied') } catch (err) { notify(err.message, 'error') } }}><Link2 /> Share</button><button className="btn btn-secondary" disabled={exporting} onClick={exportMarkdown}>{exporting ? <LoaderCircle className="spin" /> : <FileText />} {exporting ? 'Exporting…' : 'Markdown'}</button><button className="btn btn-secondary" onClick={() => downloadJson(report, `debugmind-report-${report.id.slice(0, 8)}.json`)}><Download /> JSON</button><button className="btn btn-primary" disabled={!fixedPreview || fixedPreview === report.source_code} onClick={() => downloadText(fixedPreview, `fixed-${filename}`)}><FileCheck2 /> Corrected code</button></div>} />
+    <PageHeader eyebrow="STRUCTURED DEBUGGING REPORT" title={report.filename || 'Source analysis'} description={`${report.language === 'cpp' ? 'C++' : report.language === 'javascript' ? 'JavaScript' : report.language} · ${new Date(report.created_at).toLocaleString()} · ${report.duration_ms.toFixed(1)} ms`} actions={<div className="results-actions"><button className="btn btn-secondary" onClick={async () => { try { await navigator.clipboard.writeText(`${window.location.origin}/analysis/${report.id}`); notify('Shareable report link copied') } catch (err) { notify(err.message, 'error') } }}><Link2 /> Share</button><button className="btn btn-secondary" disabled={exporting} onClick={exportPdf}>{exporting ? <LoaderCircle className="spin" /> : <FileText />} PDF</button><button className="btn btn-secondary" disabled={exporting} onClick={exportMarkdown}>{exporting ? <LoaderCircle className="spin" /> : <FileText />} {exporting ? 'Exporting…' : 'Markdown'}</button><button className="btn btn-secondary" onClick={() => downloadJson(report, `debugmind-report-${report.id.slice(0, 8)}.json`)}><Download /> JSON</button><button className="btn btn-primary" disabled={!fixedPreview || fixedPreview === report.source_code} onClick={downloadCorrected}><FileCheck2 /> Corrected code</button></div>} />
     <div className="result-summary-grid"><div className="summary-total card"><div className={`summary-score ${report.summary.total ? '' : 'clean'}`}>{report.summary.total}</div><div><strong>Total findings</strong><span>{report.summary.analysis_mode.replaceAll('_', ' ')}</span></div></div>{['critical', 'high', 'medium', 'low'].map((severity) => <div className="summary-severity card" key={severity}><SeverityBadge severity={severity} /><strong>{report.summary.by_severity[severity] || 0}</strong><span>{severity} severity</span></div>)}</div>
     <div className="report-integrity"><ShieldCheck /><span><strong>Host execution:</strong> disabled</span><i /><span><strong>Analysis mode:</strong> {report.summary.analysis_mode.replaceAll('_', ' ')}</span><i /><span><strong>Fixes available:</strong> {report.summary.fixes_available}</span><i /><span><strong>AI class:</strong> {report.model_status.ai_classification ? `${report.model_status.ai_classification.label} (${(report.model_status.ai_classification.confidence * 100).toFixed(1)}%)` : 'not run'}</span></div>
     {!report.findings.length ? <section className="card"><EmptyState icon={CheckCircle2} title="No findings from the enabled analyzers" description="This is not a proof that the code is defect-free. Review analyzer coverage and add focused tests for runtime behavior." action={<Link to="/analyzer" className="btn btn-primary">Analyze another file</Link>} /></section> : <div className="results-layout">

@@ -15,11 +15,13 @@ const SEVERITY_ORDER = { critical: 0, high: 1, medium: 2, low: 3 }
 
 export default function Dashboard() {
   const { engine } = useHealth()
-  const [data, setData] = useState(null), [models, setModels] = useState(null), [metrics, setMetrics] = useState(null)
+  const [data, setData] = useState(null)
+  // Paused model readiness / evaluation state (kept for future activation)
+  // const [models, setModels] = useState(null), [metrics, setMetrics] = useState(null)
   const [error, setError] = useState('')
   const load = useCallback(() => {
     setError('')
-    Promise.all([api.dashboard(), api.models(), api.metrics()]).then(([summary, modelData, metricData]) => { setData(summary); setModels(modelData); setMetrics(metricData) }).catch((err) => setError(err.message))
+    api.dashboard().then((summary) => { setData(summary) }).catch((err) => setError(err.message))
   }, [])
   useEffect(() => { load() }, [load])
   if (error) return <ErrorState message={error} retry={load} />
@@ -45,14 +47,17 @@ export default function Dashboard() {
       <section className="card recent-card"><div className="card-header"><div><h2>Recent analyses</h2><p>Your latest debugging activity</p></div><Link to="/history" className="text-link">View all <ArrowRight /></Link></div>
         {data.recent.length ? <div className="analysis-list">{data.recent.map((item) => <Link to={`/analysis/${item.id}`} className="analysis-row" key={item.id}><div className={`file-icon file-${item.language}`}><Code2 /></div><div className="analysis-main"><strong>{item.filename || `Untitled ${item.language} snippet`}</strong><span><Clock3 /> {new Date(item.created_at).toLocaleString()} · {item.language}</span></div><div className="analysis-tags">{Object.entries(item.summary.by_category || {}).filter(([, count]) => count).slice(0, 2).map(([name]) => <Badge key={name} tone={`category-${name}`}>{name}</Badge>)}</div><span className={`issue-count ${item.summary.total ? 'has-issues' : 'clean'}`}>{item.summary.total ? `${item.summary.total} issue${item.summary.total > 1 ? 's' : ''}` : 'No findings'}</span><ArrowRight /></Link>)}</div> : <EmptyState icon={Code2} title="Your workspace is ready" description="Run your first analysis to populate real charts and history." action={<Link className="btn btn-primary" to="/analyzer">Analyze source code</Link>} />}
       </section>
+      {/* Paused Model Readiness & Evaluation card (retained for future ML activation)
       <section className="card model-overview"><div className="card-header"><div><h2>Model readiness</h2><p>Live runtime—not simulated status</p></div><BrainStatus enabled={models?.runtime?.enabled} /></div><div className="model-list">{Object.entries(models?.runtime?.models || {}).map(([key, status]) => {
         const meta = MODEL_DISPLAY[key] || { code: key.slice(0, 2).toUpperCase(), name: key, task: 'Trained ML model' }
         return <div className="model-row" key={key}><div className="model-logo">{meta.code}</div><div><strong>{meta.name}</strong><span>{meta.task}</span></div><Badge tone={status?.state === 'configured_lazy' ? 'medium' : 'neutral'}>{status?.state?.replaceAll('_', ' ') || 'unknown'}</Badge></div>
       })}</div><div className="evaluation-status"><Activity /><div><strong>Evaluation: {metrics?.status === 'evaluated' ? 'reports available' : 'not run yet'}</strong><p>{metrics?.status === 'evaluated' ? 'Open Evaluation to inspect held-out CodeBERT v14 & 3-Language results.' : 'No accuracy is displayed until a held-out evaluation creates a report.'}</p></div></div><Link to="/evaluation" className="btn btn-secondary btn-block">Open evaluation results <ArrowRight /></Link></section>
+      */}
     </div>
   </>
 }
 
+/*
 const MODEL_DISPLAY = {
   security_3lang: { code: 'S3', name: '3-Lang Security', task: 'Python, Java & C++ security detection' },
   defect_3lang: { code: 'D3', name: '3-Lang Classifier', task: '5-class syntax/runtime/logic/security' },
@@ -63,3 +68,4 @@ const MODEL_DISPLAY = {
 }
 
 function BrainStatus({ enabled }) { return <Badge tone={enabled ? 'low' : 'neutral'} dot>{enabled ? 'AI enabled' : 'Static active'}</Badge> }
+*/

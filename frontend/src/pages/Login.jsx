@@ -20,8 +20,9 @@ export default function Login({ mode = 'login' }) {
   const { login, register, isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const next = new URLSearchParams(location.search).get('next') || '/dashboard'
+  const next = new URLSearchParams(location.search).get('next') || '/analyzer'
 
+  useEffect(() => { setIsRegister(mode === 'register'); setError('') }, [mode])
   useEffect(() => { if (isAuthenticated) navigate(next, { replace: true }) }, [isAuthenticated, next, navigate])
 
   async function submit(event) {

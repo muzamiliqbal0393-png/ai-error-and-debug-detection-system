@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Braces, BrainCircuit, Check, CheckCircle2, ChevronRight, Code2, Database, FileCode2, Github, Layers3, Play, ScanSearch, ShieldCheck, Sparkles, WandSparkles, X } from 'lucide-react'
 import { PublicHeader } from '../components/Layout'
-import { docsUrl } from '../services/api'
+// import { docsUrl } from '../services/api'
 
 const features = [
   { icon: ScanSearch, title: 'Hybrid bug detection', text: 'Python AST, Tree-sitter (Java/C++), and trained 3-language ML + CodeBERT inferencing merge into one ranked report.', color: 'violet', href: '/analyzer', linkLabel: 'Run an analysis' },
   { icon: WandSparkles, title: 'Verified auto-repair', text: 'Generate deterministic re-parsed patches and CodeT5 repairs with before/after diffs and developer review.', color: 'blue', href: '/history', linkLabel: 'See real reports' },
   { icon: BrainCircuit, title: 'Explanations & PDF reports', text: 'Understand the root cause, impact, and fix step—and export full multi-page PDF or Markdown reports.', color: 'pink', href: '/about', linkLabel: 'How it works' },
-  { icon: ShieldCheck, title: 'Security built in', text: 'Detect SQLi, SSRF, ReDoS, insecure deserialization, weak crypto, buffer overflows, and unchecked malloc().', color: 'green', href: '/evaluation', linkLabel: 'Measured results' },
+  { icon: ShieldCheck, title: 'Security built in', text: 'Detect SQLi, SSRF, ReDoS, insecure deserialization, weak crypto, buffer overflows, and unchecked malloc().', color: 'green', href: '/project', linkLabel: 'Scan project ZIP' },
 ]
 
 export default function Landing() {
@@ -55,7 +55,7 @@ export default function Landing() {
 
       <section className="section-pad tech-section" id="technology">
         <div className="tech-panel">
-          <div className="tech-copy"><div className="eyebrow">GENUINE ML, CLEAR FALLBACKS</div><h2>Real models when configured.<br /><span>Honest answers when they’re not.</span></h2><p>Fine-tune Microsoft CodeBERT for five-class classification and CodeT5 for sequence-to-sequence repair. Add StarCoder2 for generated explanations on suitable hardware.</p><ul><li><Check /> Real training logs and saved checkpoints</li><li><Check /> Held-out precision, recall, F1, and confusion matrices</li><li><Check /> No invented accuracy, downloads, or model output</li></ul><Link to="/training" className="btn btn-secondary">Open training workspace <ArrowRight /></Link></div>
+          <div className="tech-copy"><div className="eyebrow">GENUINE ML, CLEAR FALLBACKS</div><h2>Real models when configured.<br /><span>Honest answers when they’re not.</span></h2><p>Fine-tune Microsoft CodeBERT for five-class classification and CodeT5 for sequence-to-sequence repair. Add StarCoder2 for generated explanations on suitable hardware.</p><ul><li><Check /> Real training logs and saved checkpoints</li><li><Check /> Held-out precision, recall, F1, and confusion matrices</li><li><Check /> No invented accuracy, downloads, or model output</li></ul><Link to="/analyzer" className="btn btn-secondary">Open Code Analyzer <ArrowRight /></Link></div>
           <div className="pipeline-visual"><div className="pipeline-node"><FileCode2 /><span>Source code<small>Python · Java · C++</small></span></div><i /><div className="pipeline-node"><Braces /><span>Preprocessing<small>AST · Tree-sitter · CWE rules</small></span></div><i /><div className="pipeline-row"><div className="pipeline-node accent"><BrainCircuit /><span>3-Lang ML<small>Security &amp; Defect</small></span></div><div className="pipeline-node accent"><Sparkles /><span>CodeBERT v14<small>Colab 5-class</small></span></div><div className="pipeline-node accent"><WandSparkles /><span>CodeT5 v7<small>Verified repair</small></span></div></div><i /><div className="pipeline-node success"><CheckCircle2 /><span>Structured report<small>Ranked · PDF · reviewable</small></span></div></div>
         </div>
       </section>
@@ -68,7 +68,7 @@ export default function Landing() {
         <video controls autoPlay muted playsInline preload="metadata" src="/videos/debugmind-demo.webm">Your browser does not support the demo video.</video>
       </div>
     </div>}
-    <footer className="public-footer"><div><PublicHeaderBrand /><p>AI-powered software debugging and detection.<br />Muzamil Iqbal · Asma Arif · Areesha Akram<br />University of Narowal · BS Computer Science · 5th Semester</p></div><div><strong>Product</strong><Link to="/analyzer">Code Analyzer</Link><Link to="/dashboard">Dashboard</Link><Link to="/history">History</Link></div><div><strong>ML workspace</strong><Link to="/training">Model Training</Link><Link to="/datasets">Dataset Management</Link><a href={docsUrl} target="_blank" rel="noreferrer">API Documentation</a></div><div><strong>Project</strong><Link to="/about">Methodology</Link><Link to="/about">Security</Link><a href="https://github.com/microsoft/CodeBERT" target="_blank" rel="noreferrer">CodeBERT <Github /></a></div><small>© 2026 DebugMind AI · Academic machine learning project</small></footer>
+    <footer className="public-footer"><div><PublicHeaderBrand /><p>AI-powered software debugging and detection.<br />Muzamil Iqbal · Asma Arif · Areesha Akram<br />University of Narowal · BS Computer Science · 5th Semester</p></div><div><strong>Product</strong><Link to="/analyzer">Code Analyzer</Link><Link to="/dashboard">Dashboard</Link><Link to="/history">History</Link></div><div><strong>Workspace</strong><Link to="/project">Project Upload</Link><Link to="/register">Create Account</Link>{/* <Link to="/training">Model Training</Link><Link to="/datasets">Dataset Management</Link><a href={docsUrl} target="_blank" rel="noreferrer">API Documentation</a> */}</div><div><strong>Project</strong><Link to="/about">Methodology</Link><Link to="/about">Security</Link><a href="https://github.com/microsoft/CodeBERT" target="_blank" rel="noreferrer">CodeBERT <Github /></a></div><small>© 2026 DebugMind AI · Academic machine learning project</small></footer>
   </div>
 }
 

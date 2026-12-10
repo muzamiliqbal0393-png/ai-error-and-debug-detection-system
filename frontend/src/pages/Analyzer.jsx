@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Bot, Braces, Check, Copy, Download, FileCode2, Info, LoaderCircle, Play, RotateCcw, ShieldCheck, UploadCloud } from 'lucide-react'
+import { Braces, Check, Copy, Download, FileCode2, LoaderCircle, Play, RotateCcw, ShieldCheck, UploadCloud } from 'lucide-react'
+// Paused runtime card icons: Bot, Info
 import CodeEditor from '../editor/CodeEditor'
 import { api, downloadText } from '../services/api'
 import { Badge, PageHeader } from '../components/UI'
@@ -34,9 +35,10 @@ export default function Analyzer() {
   const [executeEvidence, setExecuteEvidence] = useState(false)
   const [sampleIndex, setSampleIndex] = useState(0), [cursor, setCursor] = useState({ lineNumber: 1, column: 1 })
   const [analyzing, setAnalyzing] = useState(false), [dragging, setDragging] = useState(false)
-  const [health, setHealth] = useState(null), [uploading, setUploading] = useState(false), [formatting, setFormatting] = useState(false)
+  const [uploading, setUploading] = useState(false), [formatting, setFormatting] = useState(false)
+  // Paused health runtime polling: const [health, setHealth] = useState(null)
   const editorRef = useRef(null), fileRef = useRef(null), analyzeRef = useRef(null), navigate = useNavigate(), notify = useToast()
-  useEffect(() => { api.health().then(setHealth).catch(() => {}) }, [])
+  // useEffect(() => { api.health().then(setHealth).catch(() => {}) }, [])
   const changeLanguage = (next) => { setLanguage(next); setSampleIndex(0); setCode(samples[next]); setFilename(sampleLibrary[next][0].filename) }
   const chooseSample = (index) => { setSampleIndex(index); if (index < 0) return; const sample = sampleLibrary[language][index]; setCode(sample.code); setFilename(sample.filename) }
   const upload = async (file) => {
@@ -71,12 +73,16 @@ export default function Analyzer() {
           <label className="field-label">Programming language</label><div className="language-selector">{['python', 'java', 'cpp', 'javascript'].map((item) => <button key={item} className={language === item ? 'selected' : ''} onClick={() => changeLanguage(item)}><span className={`language-dot lang-${item}`} />{item === 'cpp' ? 'C++' : item === 'javascript' ? 'JavaScript' : item[0].toUpperCase() + item.slice(1)}{language === item && <Check />}</button>)}</div>
           <div className="divider" /><label className="field-label" htmlFor="example-scenario">Example scenario</label><select id="example-scenario" className="sample-select" value={sampleIndex} onChange={(e) => chooseSample(Number(e.target.value))}><option value={-1}>Custom / edited source</option>{sampleLibrary[language].map((sample, index) => <option key={sample.label} value={index}>{sample.label}</option>)}</select><small className="sample-note">Curated source input · findings produced by real analyzers</small>
           <div className="divider" /><label className="field-label">Upload source file</label><div className={`dropzone ${dragging ? 'dragging' : ''}`} onDragOver={(e) => { e.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={(e) => { e.preventDefault(); upload(e.dataTransfer.files[0]) }} onClick={() => fileRef.current.click()}><input ref={fileRef} type="file" hidden accept=".py,.java,.cpp,.cc,.cxx,.h,.hpp,.js,.mjs,.cjs,.jsx" onChange={(e) => upload(e.target.files[0])} />{uploading ? <LoaderCircle className="spin" /> : <UploadCloud />}<strong>{dragging ? 'Drop to load source' : 'Drag & drop your file'}</strong><span>or <u>browse files</u></span><small>.py, .java, .cpp, .js · UTF-8 · max 1 MB</small></div>
-          <label className="toggle-row"><div><strong>Include configured AI</strong><span>CodeBERT and CodeT5 when available</span></div><input type="checkbox" checked={includeAI} onChange={(e) => setIncludeAI(e.target.checked)} /><i /></label>
+          <label className="toggle-row"><div><strong>Include configured AI</strong><span>3-Language ML models when available</span></div><input type="checkbox" checked={includeAI} onChange={(e) => setIncludeAI(e.target.checked)} /><i /></label>
+          {/* Paused host execution toggle (host execution disabled by security policy)
           <label className="toggle-row"><div><strong>Execution evidence (opt-in)</strong><span>Runs this snippet in a resource-limited worker to confirm runtime faults. Leave off for static-only analysis.</span></div><input type="checkbox" checked={executeEvidence} onChange={(e) => setExecuteEvidence(e.target.checked)} /><i /></label>
+          */}
           <button className="btn btn-primary btn-lg analyze-btn" disabled={analyzing || !code.trim()} onClick={analyze}>{analyzing ? <><LoaderCircle className="spin" /> Running real analysis…</> : <><Play /> Analyze Code <span>⌘ ↵</span></>}</button>
           <button className="btn btn-ghost btn-block" onClick={() => { setCode(''); setSampleIndex(-1); notify('Editor cleared', 'info') }}><RotateCcw /> Clear & reset</button>
         </section>
+        {/* Paused Runtime transparency card (kept for future full ML server tier)
         <section className="card runtime-card"><div className="runtime-heading"><Bot /><strong>Runtime transparency</strong></div><p>{health?.models?.enabled ? 'AI is enabled. Model states below are reported by the backend.' : 'AI is currently disabled. You will receive genuine static findings and labeled fallback explanations.'}</p><div className="runtime-models">{health?.models?.models && Object.entries(health.models.models).map(([name, status]) => <div key={name}><span>{name === 'starcoder' ? 'StarCoder2' : name === 'codet5' ? 'CodeT5' : name === 'security_twin' ? 'Security Twin' : name === 'security_3lang' ? '3-Lang Security' : (name === 'defect_3lang' || name === 'defect_tfidf') ? '3-Lang Classifier' : 'CodeBERT'}</span><Badge tone={status.state === 'configured_lazy' ? 'medium' : 'neutral'}>{status.state.replaceAll('_', ' ')}</Badge></div>)}</div><div className="runtime-note"><Info /> No accuracy or AI output is fabricated when a checkpoint is unavailable.</div></section>
+        */}
       </aside>
     </div>
   </>
