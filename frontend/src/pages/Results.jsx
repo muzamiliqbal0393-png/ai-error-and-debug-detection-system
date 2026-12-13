@@ -17,7 +17,7 @@ export default function Results() {
   const [fixedPreview, setFixedPreview] = useState(''), [fixLoading, setFixLoading] = useState(false), [applied, setApplied] = useState(false)
   const [explanation, setExplanation] = useState(null), [explainLoading, setExplainLoading] = useState(false), [feedback, setFeedback] = useState(null)
   const [filter, setFilter] = useState('all'), [severityFilter, setSeverityFilter] = useState('all')
-  const [query, setQuery] = useState(''), [sort, setSort] = useState('severity'), [exporting, setExporting] = useState(false)
+  const [query, setQuery] = useState(''), [sort, setSort] = useState('severity'), [exporting, setExporting] = useState(false), [manualGuidance, setManualGuidance] = useState(null)
   const load = useCallback(() => api.analysis(id).then((data) => { setReport(data); setSelectedId(data.findings[0]?.id || null) }).catch((err) => setError(err.message)), [id])
   useEffect(() => { load() }, [load])
   const selected = report?.findings.find((item) => item.id === selectedId)
@@ -33,7 +33,7 @@ export default function Results() {
       setFixedPreview(report?.source_code || '')
       setApplied(false)
     }
-    setExplanation(null); setFeedback(null)
+    setExplanation(null); setFeedback(null); setManualGuidance(null)
   }, [selectedId, report?.source_code, id, isAuthenticated, notify])
   const visible = useMemo(() => {
     if (!report) return []
@@ -59,8 +59,10 @@ export default function Results() {
     try {
       const result = await api.fix({ analysis_id: report.id, error_id: selected.id, use_ai: true })
       if (result.manual_only || !result.fixed_code) {
+        setManualGuidance({ line: selected.line, suggestion: result.suggestion || selected.suggestion, message: result.message })
         notify(result.message || 'Apply the written suggestion manually for this finding.', 'info', 8000)
       } else {
+        setManualGuidance(null)
         setFixedPreview(result.fixed_code); setApplied(true)
         notify(`${result.fix_source === 'codet5' ? 'CodeT5' : 'Deterministic'} patch generated—review before accepting`)
       }
@@ -90,29 +92,31 @@ export default function Results() {
     try { await api.feedback({ analysis_id: report.id, error_id: selected.id, action, original_code: report.source_code, fixed_code: fixedPreview, error_type: selected.category }); setFeedback(action); notify(action === 'accepted' ? 'Fix accepted and stored for controlled review' : 'Fix rejection recorded for controlled review') }
     catch (err) { notify(err.message, 'error') }
   }
-  const exportMarkdown = async () => {
-    setExporting(true)
-    try { await downloadAnalysisMarkdown(report.id); notify('Markdown report downloaded') }
-    catch (err) { notify(err.message, 'error') } finally { setExporting(false) }
-  }
-  const exportPdf = async () => {
-    setExporting(true)
-    try { await downloadAnalysisPdf(report.id); notify('PDF report downloaded') }
-    catch (err) { notify(err.message, 'error') } finally { setExporting(false) }
-  }
-  const downloadCorrected = () => {
+  const requireAccountForDownload = (actionFn) => {
     if (!isAuthenticated) {
       try { sessionStorage.setItem(`debugmind.pendingFix.${report.id}`, fixedPreview) } catch { /* ignore */ }
-      notify('Please sign up first to download the fixed file.', 'info', 7000)
+      notify('Please sign up first — then your file will download.', 'info', 7000)
       navigate(`/register?next=${encodeURIComponent(location.pathname + location.search)}`)
       return
     }
-    downloadText(fixedPreview, `fixed-${filename}`)
+    actionFn()
   }
+  const exportMarkdown = () => requireAccountForDownload(async () => {
+    setExporting(true)
+    try { await downloadAnalysisMarkdown(report.id); notify('Markdown report downloaded') }
+    catch (err) { notify(err.message, 'error') } finally { setExporting(false) }
+  })
+  const exportPdf = () => requireAccountForDownload(async () => {
+    setExporting(true)
+    try { await downloadAnalysisPdf(report.id); notify('PDF report downloaded') }
+    catch (err) { notify(err.message, 'error') } finally { setExporting(false) }
+  })
+  const exportJson = () => requireAccountForDownload(() => downloadJson(report, `debugmind-report-${report.id.slice(0, 8)}.json`))
+  const downloadCorrected = () => requireAccountForDownload(() => downloadText(fixedPreview, `fixed-${filename}`))
   const filename = report.filename || `corrected.${extensions[report.language]}`
   return <>
     <div className="results-back"><Link to="/analyzer"><ArrowLeft /> New analysis</Link><span>/</span><span>Report {report.id.slice(0, 8)}</span></div>
-    <PageHeader eyebrow="STRUCTURED DEBUGGING REPORT" title={report.filename || 'Source analysis'} description={`${report.language === 'cpp' ? 'C++' : report.language === 'javascript' ? 'JavaScript' : report.language} · ${new Date(report.created_at).toLocaleString()} · ${report.duration_ms.toFixed(1)} ms`} actions={<div className="results-actions"><button className="btn btn-secondary" onClick={async () => { try { await navigator.clipboard.writeText(`${window.location.origin}/analysis/${report.id}`); notify('Shareable report link copied') } catch (err) { notify(err.message, 'error') } }}><Link2 /> Share</button><button className="btn btn-secondary" disabled={exporting} onClick={exportPdf}>{exporting ? <LoaderCircle className="spin" /> : <FileText />} PDF</button><button className="btn btn-secondary" disabled={exporting} onClick={exportMarkdown}>{exporting ? <LoaderCircle className="spin" /> : <FileText />} {exporting ? 'Exporting…' : 'Markdown'}</button><button className="btn btn-secondary" onClick={() => downloadJson(report, `debugmind-report-${report.id.slice(0, 8)}.json`)}><Download /> JSON</button><button className="btn btn-primary" disabled={!fixedPreview || fixedPreview === report.source_code} onClick={downloadCorrected}><FileCheck2 /> Corrected code</button></div>} />
+    <PageHeader eyebrow="STRUCTURED DEBUGGING REPORT" title={report.filename || 'Source analysis'} description={`${report.language === 'cpp' ? 'C++' : report.language === 'javascript' ? 'JavaScript' : report.language} · ${new Date(report.created_at).toLocaleString()} · ${report.duration_ms.toFixed(1)} ms`} actions={<div className="results-actions"><button className="btn btn-secondary" onClick={async () => { try { await navigator.clipboard.writeText(`${window.location.origin}/analysis/${report.id}`); notify('Shareable report link copied') } catch (err) { notify(err.message, 'error') } }}><Link2 /> Share</button><button className="btn btn-secondary" disabled={exporting} onClick={exportPdf}>{exporting ? <LoaderCircle className="spin" /> : <FileText />} PDF</button><button className="btn btn-secondary" disabled={exporting} onClick={exportMarkdown}>{exporting ? <LoaderCircle className="spin" /> : <FileText />} {exporting ? 'Exporting…' : 'Markdown'}</button><button className="btn btn-secondary" onClick={exportJson}><Download /> JSON</button><button className="btn btn-primary" disabled={!fixedPreview || fixedPreview === report.source_code} onClick={downloadCorrected}><FileCheck2 /> Corrected code</button></div>} />
     <div className="result-summary-grid"><div className="summary-total card"><div className={`summary-score ${report.summary.total ? '' : 'clean'}`}>{report.summary.total}</div><div><strong>Total findings</strong><span>{report.summary.analysis_mode.replaceAll('_', ' ')}</span></div></div>{['critical', 'high', 'medium', 'low'].map((severity) => <div className="summary-severity card" key={severity}><SeverityBadge severity={severity} /><strong>{report.summary.by_severity[severity] || 0}</strong><span>{severity} severity</span></div>)}</div>
     <div className="report-integrity"><ShieldCheck /><span><strong>Host execution:</strong> disabled</span><i /><span><strong>Analysis mode:</strong> {report.summary.analysis_mode.replaceAll('_', ' ')}</span><i /><span><strong>Fixes available:</strong> {report.summary.fixes_available}</span><i /><span><strong>AI class:</strong> {report.model_status.ai_classification ? `${report.model_status.ai_classification.label} (${(report.model_status.ai_classification.confidence * 100).toFixed(1)}%)` : 'not run'}</span></div>
     {!report.findings.length ? <section className="card"><EmptyState icon={CheckCircle2} title="No findings from the enabled analyzers" description="This is not a proof that the code is defect-free. Review analyzer coverage and add focused tests for runtime behavior." action={<Link to="/analyzer" className="btn btn-primary">Analyze another file</Link>} /></section> : <div className="results-layout">
@@ -133,6 +137,7 @@ export default function Results() {
           <div className="diff-labels"><span><i className="before-dot" /> BEFORE · {filename}</span><span><i className="after-dot" /> AFTER · review required</span></div>
           <div className="diff-editors"><div><CodeEditor value={report.source_code} language={report.language} readOnly highlightLines={[selected.line]} markers={[selected]} height="340px" /></div><div><CodeEditor value={fixedPreview} onChange={setFixedPreview} language={report.language} height="340px" /></div></div>
           <div className="patch-actions"><div>{selected.corrected_code && !applied ? <button className="btn btn-primary" onClick={() => { setFixedPreview(selected.corrected_code); setApplied(true); notify('Suggested patch loaded into the after editor') }}><WandSparkles /> Apply Fix</button> : <button className="btn btn-primary" onClick={requestFix} disabled={fixLoading}>{fixLoading ? <LoaderCircle className="spin" /> : <Sparkles />} {applied ? 'Regenerate fix' : 'Request fix'}</button>}<button className="btn btn-secondary" onClick={autoFixAll} disabled={fixLoading}><WandSparkles /> Auto-fix all safe</button><button className="btn btn-secondary" onClick={() => { navigator.clipboard.writeText(fixedPreview); notify('Fixed code copied') }}><Copy /> Copy fixed code</button></div><div className="feedback-actions"><button className="btn btn-success" disabled={feedback !== null || fixedPreview === report.source_code} onClick={() => sendFeedback('accepted')}><ThumbsUp /> {feedback === 'accepted' ? 'Accepted' : 'Accept Fix'}</button><button className="btn btn-danger-ghost" disabled={feedback !== null || fixedPreview === report.source_code} onClick={() => sendFeedback('rejected')}><ThumbsDown /> {feedback === 'rejected' ? 'Rejected' : 'Reject Fix'}</button></div></div>
+          {manualGuidance && <div className="inline-note note-warning"><Lightbulb /> <span><strong>Line {manualGuidance.line} guidance:</strong> {manualGuidance.suggestion}</span></div>}
           {selected.metadata?.patch_explanation && <div className="patch-disclaimer"><Info /> {selected.metadata.patch_explanation}</div>}
           <div className="patch-disclaimer"><Info /> Accepting stores feedback only. It does not trigger automatic retraining; a separate reviewer must approve eligibility.</div>
         </div>

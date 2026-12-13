@@ -95,6 +95,10 @@ class Settings(BaseSettings):
     # 128; serving a 96/128-trained model at 256 both changes the input distribution and costs
     # memory the reference host does not have.
     classifier_max_length: int = 128
+    # Optional remote PyTorch ML worker URL (e.g., Modal / Colab / dedicated GPU/CPU node)
+    # so lightweight API hosts can run CodeBERT v14, CodeT5 v7, and Qwen Explainer without OOM.
+    ml_remote_url: str = ""
+    ml_remote_timeout_seconds: float = Field(default=60.0, gt=0)
 
     @property
     def cors_origin_list(self) -> List[str]:

@@ -48,6 +48,31 @@ class ModelRuntime:
     def dependencies_installed(self) -> bool:
         return all(importlib.util.find_spec(name) is not None for name in ("torch", "transformers"))
 
+    @property
+    def remote_ml_url(self) -> str:
+        return (getattr(self.settings, "ml_remote_url", "") or "").strip().rstrip("/")
+
+    def _remote_post(self, endpoint: str, payload: dict) -> dict | None:
+        base = self.remote_ml_url
+        if not base:
+            return None
+        try:
+            import urllib.request
+
+            body = json.dumps(payload).encode("utf-8")
+            req = urllib.request.Request(
+                f"{base}/{endpoint.lstrip('/')}",
+                data=body,
+                headers={"Content-Type": "application/json", "Accept": "application/json"},
+                method="POST",
+            )
+            timeout = float(getattr(self.settings, "ml_remote_timeout_seconds", 60.0) or 60.0)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:
+            self._load_errors["remote_ml"] = str(exc)[:300]
+            return None
+
     def _device(self):
         import torch
         if self.settings.model_device != "auto":
@@ -65,6 +90,8 @@ class ModelRuntime:
         for name, checkpoint in configured.items():
             if not self.settings.ai_enabled:
                 state, message = "disabled", "Set DEBUG_AI_ENABLED=true after installing ML dependencies and configuring models."
+            elif self.remote_ml_url:
+                state, message = "configured_remote", f"Served by remote PyTorch ML worker ({self.remote_ml_url})."
             elif not self.dependencies_installed:
                 state, message = "dependencies_missing", "Install requirements-ml.txt to enable pretrained model inference."
             elif not checkpoint:
@@ -275,9 +302,14 @@ class ModelRuntime:
             return None
 
     def classify(self, texts: list[str], language: str | None = None):
-        """Return real softmax predictions from CodeBERT, or the trained 3-lang TF-IDF classifier."""
+        """Return real softmax predictions from CodeBERT (local or remote ML worker), or 3-lang TF-IDF."""
         if not self.settings.ai_enabled:
             return None
+        if self.remote_ml_url:
+            remote = self._remote_post("classify", {"texts": texts, "language": language or "auto"})
+            if isinstance(remote, dict) and isinstance(remote.get("predictions"), list) and remote["predictions"]:
+                self._checkpoint_kinds["codebert"] = remote.get("checkpoint_kind") or "remote codebert-v14 LoRA"
+                return remote["predictions"]
         if not self.settings.codebert_checkpoint or not self.dependencies_installed:
             return self.defect_3lang_predict(texts, language=language)
         with self._lock:
@@ -377,7 +409,24 @@ class ModelRuntime:
             pass
 
     def repair(self, source: str, language: str, finding) -> str | None:
-        if not self.settings.ai_enabled or not self.settings.codet5_checkpoint:
+        if not self.settings.ai_enabled:
+            return None
+        if self.remote_ml_url:
+            remote = self._remote_post("repair", {
+                "source": source,
+                "language": language,
+                "finding": {
+                    "category": getattr(finding, "category", ""),
+                    "line": getattr(finding, "line", 0),
+                    "description": getattr(finding, "description", ""),
+                },
+            })
+            if isinstance(remote, dict):
+                cand = (remote.get("fixed_code") or "").strip()
+                if cand and cand != source.strip():
+                    self._checkpoint_kinds["codet5"] = remote.get("checkpoint_kind") or "remote codet5-v7 LoRA"
+                    return remote.get("fixed_code")
+        if not self.settings.codet5_checkpoint:
             return None
         with self._lock:
             if self._repair is None:
@@ -449,7 +498,23 @@ class ModelRuntime:
             "source": "rule_based_fallback",
             "model_generated": False,
         }
-        if not self.settings.ai_enabled or not self.settings.starcoder_model:
+        if not self.settings.ai_enabled:
+            return fallback
+        if self.remote_ml_url:
+            remote = self._remote_post("explain", {
+                "source": source[:6000],
+                "language": language,
+                "finding": {
+                    "category": finding.category,
+                    "line": finding.line,
+                    "description": finding.description,
+                    "reason": finding.reason,
+                    "suggestion": finding.suggestion,
+                },
+            })
+            if isinstance(remote, dict) and remote.get("explanation"):
+                return remote
+        if not self.settings.starcoder_model:
             return fallback
         with self._lock:
             if self._explainer is None:

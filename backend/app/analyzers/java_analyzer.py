@@ -475,7 +475,7 @@ class JavaAnalyzer:
                     "Insecure deserialization with ObjectInputStream",
                     "Deserializing untrusted streams with ObjectInputStream.readObject() without an ObjectInputFilter allows arbitrary class instantiation and remote code execution.",
                     "Use JSON/Protobuf for untrusted data, or configure an explicit ObjectInputFilter allow-list before calling readObject().",
-                    cwe="CWE-502"))
+                    cwe="CWE-502", fix_kind="java_deserialization_filter"))
             if re.search(r"\b(?:DocumentBuilderFactory|SAXParserFactory|XMLInputFactory)\.newInstance\s*\(", line) \
                     and "setFeature" not in source and "ACCESS_EXTERNAL_DTD" not in source \
                     and "disallow-doctype-decl" not in source:

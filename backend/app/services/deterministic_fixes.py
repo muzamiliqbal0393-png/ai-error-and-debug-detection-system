@@ -1803,7 +1803,7 @@ def _java_remove_if(source, lines, finding, newline):
                 f"{l_indent}for (java.util.Iterator<{elem_type}> it = {col}.iterator(); it.hasNext(); ) {{{nl}"
                 f"{l_indent}    {elem_type} {elem} = it.next();"
             ))
-            _replace_line(lines, i + 1, f"{indent}it.remove();")
+            _replace_line(lines, i, f"{indent}it.remove();")
             return f"Switched enhanced for-each to Iterator.remove() on '{col}' to prevent ConcurrentModificationException"
     return None
 
@@ -1867,7 +1867,54 @@ def _java_syntax_repair(source, lines, finding, newline):
     return None
 
 
+def _strip_line_numbers(source, lines, finding, newline):
+    """Strip pasted line-number prefixes like '1. code' or '12) code' across numbered blocks."""
+    pattern = re.compile(r"^(\s*)\d{1,4}[.):]\s(.*)$")
+    matched = sum(1 for ln in lines if pattern.match(ln.rstrip("\r\n")))
+    if matched < 2:
+        return None
+    for idx, ln in enumerate(lines):
+        raw = ln.rstrip("\r\n")
+        m = pattern.match(raw)
+        if m:
+            _replace_line(lines, idx, m.group(1) + m.group(2))
+    return "Removed pasted line numbers so the source code parses normally"
+
+
+def _py_float_division(source, lines, finding, newline):
+    """Wrap denominator with float(...) to avoid ambiguous integer division."""
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    text = lines[i]
+    if "float(" in text:
+        return None
+    fixed = re.sub(r"/\s*([A-Za-z_]\w*(?:\([^)]*\))?|\d+\b)", r"/ float(\1)", text, count=1)
+    if fixed == text:
+        return None
+    _replace_line(lines, i, fixed)
+    return "Wrapped divisor in float(...) to ensure explicit floating-point division"
+
+
+def _java_deserialization_filter(source, lines, finding, newline):
+    """Attach an ObjectInputFilter allow-list right after ObjectInputStream construction."""
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    match = re.search(r"\bObjectInputStream\s+([A-Za-z_$][\w$]*)\s*=\s*new\s+ObjectInputStream\b", lines[i])
+    if not match:
+        return None
+    var = match.group(1)
+    indent = _indent(lines[i])
+    _insert_before(lines, i + 1, [
+        f'{indent}{var}.setObjectInputFilter(info -> info.serialClass() != null && !info.serialClass().getName().startsWith("java.") ? java.io.ObjectInputFilter.Status.REJECTED : java.io.ObjectInputFilter.Status.ALLOWED);{newline}'
+    ])
+    return f"Configured ObjectInputFilter allow-list on '{var}' before readObject()"
+
+
 PYTHON_FIXES = {
+    "py_strip_line_numbers": _strip_line_numbers,
+    "py_float_division": _py_float_division,
     "py_shadow_builtin_parameter": _py_shadow_builtin_parameter,
     "py_input_conversion": _py_input_conversion,
     "py_none_arithmetic": _py_none_arithmetic,
@@ -1952,6 +1999,8 @@ JAVA_FIXES = {
     "java_remove_if": _java_remove_if,
     "java_max_init": _java_max_init,
     "java_syntax_repair": _java_syntax_repair,
+    "java_deserialization_filter": _java_deserialization_filter,
+    "java_strip_line_numbers": _strip_line_numbers,
 }
 
 def _cpp_literal_loop(source, lines, finding, newline):
@@ -2221,9 +2270,14 @@ def _infer_fix_kind(source: str, language: str, finding) -> str | None:
     desc = ((finding.get("description") if isinstance(finding, dict) else getattr(finding, "description", "")) or "").lower()
     cat = ((finding.get("category") if isinstance(finding, dict) else getattr(finding, "category", "")) or "").lower()
 
+    if sum(1 for ln in lines if re.match(r"^\s*\d{1,4}[.):]\s\S", ln)) >= 2 and cat == "syntax":
+        return {"python": "py_strip_line_numbers", "java": "java_strip_line_numbers"}.get(language)
+
     if language == "python":
         if "colon" in desc or (cat == "syntax" and re.match(r"^\s*(def|class|if|elif|else|for|while|try|except|finally|with)\b.*[^:\s]\s*$", text)):
             return "py_missing_colon"
+        if "divides two integers" in desc or "truncated" in desc:
+            return "py_float_division"
         if "indent" in desc or "expected an indented block" in desc:
             return "py_clause_indent"
         if any(k in desc for k in ("never closed", "closing parenthesis", "bracket", "unterminated")) or cat == "syntax":
@@ -2263,6 +2317,12 @@ def _infer_fix_kind(source: str, language: str, finding) -> str | None:
             return "java_date_week_year"
         if "empty catch" in desc:
             return "java_empty_catch"
+        if "assignment used as a boolean condition" in desc:
+            return "java_assignment_condition"
+        if "running maximum" in desc or "starts at 0" in desc:
+            return "java_max_init"
+        if "deserialization" in desc or "objectinputstream" in text.lower():
+            return "java_deserialization_filter"
         if "path traversal" in desc:
             return "java_path_traversal"
         if "ssrf" in desc:
