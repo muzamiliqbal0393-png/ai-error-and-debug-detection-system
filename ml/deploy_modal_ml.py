@@ -9,8 +9,6 @@ Deploy steps (no credit card required on Modal Starter plan):
   3. modal deploy ml/deploy_modal_ml.py
   4. Set DEBUG_ML_REMOTE_URL=<returned .modal.run URL> in Render Environment Variables
 """
-from __future__ import annotations
-
 from pathlib import Path
 import modal
 
@@ -42,14 +40,15 @@ def _precache_base_models():
 
 image = (
     modal.Image.debian_slim(python_version="3.11")
-    .pip_install("torch==2.5.1", index_url="https://download.pytorch.org/whl/cpu")
     .pip_install(
-        "transformers>=4.46.0",
-        "peft>=0.13.0",
-        "accelerate>=1.0.0",
+        "torch==2.6.0",
+        "transformers>=4.46.0,<5.0.0",
+        "peft>=0.13.0,<0.16.0",
+        "accelerate>=1.0.0,<1.6.0",
         "safetensors>=0.4.5",
         "sentencepiece>=0.2.0",
         "fastapi[standard]>=0.115.0",
+        extra_index_url="https://download.pytorch.org/whl/cpu",
     )
     .run_function(_precache_base_models)
     .add_local_dir(str(CODEBERT_LOCAL), remote_path="/checkpoints/codebert-v14/adapter")
@@ -59,7 +58,7 @@ image = (
 app = modal.App("debugmind-ml-worker", image=image)
 
 
-@app.cls(cpu=4.0, memory=8192, scaledown_window=180)
+@app.cls(cpu=2.0, memory=4096, scaledown_window=90)
 class DebugMindMLWorker:
     @modal.enter()
     def load(self):
@@ -98,24 +97,9 @@ class DebugMindMLWorker:
 
     @modal.asgi_app()
     def web(self):
-        from fastapi import FastAPI
-        from pydantic import BaseModel
+        from fastapi import Body, FastAPI
 
         api = FastAPI(title="DebugMind ML Worker")
-
-        class ClassifyReq(BaseModel):
-            texts: list[str]
-            language: str = "auto"
-
-        class RepairReq(BaseModel):
-            source: str
-            language: str = "python"
-            finding: dict = {}
-
-        class ExplainReq(BaseModel):
-            source: str
-            language: str = "python"
-            finding: dict = {}
 
         @api.get("/health")
         def health():
@@ -130,9 +114,10 @@ class DebugMindMLWorker:
             }
 
         @api.post("/classify")
-        def classify(req: ClassifyReq):
+        def classify(body: dict = Body(...)):
+            texts = body.get("texts") or []
             encoded = self.cb_tokenizer(
-                req.texts, truncation=True, max_length=128, padding=True, return_tensors="pt"
+                texts, truncation=True, max_length=128, padding=True, return_tensors="pt"
             ).to(self.device)
             with self.torch.no_grad():
                 logits = self.cb_model(**encoded).logits
@@ -148,8 +133,10 @@ class DebugMindMLWorker:
             return {"predictions": preds, "checkpoint_kind": "remote codebert-v14 LoRA"}
 
         @api.post("/repair")
-        def repair(req: RepairReq):
-            prompt = f"repair {req.language}: {req.source}"
+        def repair(body: dict = Body(...)):
+            source = body.get("source") or ""
+            language = body.get("language") or "python"
+            prompt = f"repair {language}: {source}"
             encoded = self.t5_tokenizer(prompt, truncation=True, max_length=512, return_tensors="pt").to(self.device)
             with self.torch.no_grad():
                 out = self.t5_model.generate(
@@ -158,7 +145,7 @@ class DebugMindMLWorker:
             fixed = ""
             for seq in out:
                 cand = self.t5_tokenizer.decode(seq, skip_special_tokens=True)
-                if cand.strip() and cand.strip() != req.source.strip():
+                if cand.strip() and cand.strip() != source.strip():
                     fixed = cand
                     break
             if not fixed and len(out):
@@ -166,16 +153,18 @@ class DebugMindMLWorker:
             return {"fixed_code": fixed, "checkpoint_kind": "remote codet5-v7 LoRA"}
 
         @api.post("/explain")
-        def explain(req: ExplainReq):
-            f = req.finding or {}
+        def explain(body: dict = Body(...)):
+            source = body.get("source") or ""
+            language = body.get("language") or "python"
+            f = body.get("finding") or {}
             system = (
                 "You are a debugging tutor. Use ONLY the finding supplied by the static analyzer. "
                 "Reply in four short lines: WHY, WHERE, FIX, EXAMPLE."
             )
             user = (
-                f"Language: {req.language}\nCategory: {f.get('category','')}\nLine: {f.get('line', 1)}\n"
+                f"Language: {language}\nCategory: {f.get('category','')}\nLine: {f.get('line', 1)}\n"
                 f"Description: {f.get('description','')}\nReason: {f.get('reason','')}\n"
-                f"Suggestion: {f.get('suggestion','')}\nCode:\n{req.source[:4000]}\n"
+                f"Suggestion: {f.get('suggestion','')}\nCode:\n{source[:4000]}\n"
             )
             if hasattr(self.exp_tokenizer, "apply_chat_template"):
                 prompt = self.exp_tokenizer.apply_chat_template(
