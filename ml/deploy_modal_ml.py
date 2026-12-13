@@ -42,8 +42,8 @@ def _precache_base_models():
 
 image = (
     modal.Image.debian_slim(python_version="3.11")
+    .pip_install("torch==2.5.1", index_url="https://download.pytorch.org/whl/cpu")
     .pip_install(
-        "torch==2.5.1",
         "transformers>=4.46.0",
         "peft>=0.13.0",
         "accelerate>=1.0.0",
