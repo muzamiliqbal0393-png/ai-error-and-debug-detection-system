@@ -82,6 +82,11 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     smtp_from: str = "no-reply@debugmind.local"
     smtp_use_tls: bool = True
+    # HTTPS email transports (work on free PaaS hosts like Render Free Tier that block SMTP ports 25/465/587).
+    resend_api_key: str = ""
+    brevo_api_key: str = ""
+    reset_email_webhook_url: str = ""
+    reset_email_webhook_token: str = ""
     password_reset_ttl_minutes: int = 30
     password_reset_base_url: str = "http://localhost:5173"
     # Applying a reviewed fix writes to disk, so it is opt-in. Every write keeps a backup.

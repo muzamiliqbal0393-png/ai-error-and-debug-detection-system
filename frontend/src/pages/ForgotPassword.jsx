@@ -44,14 +44,28 @@ function ForgotForm() {
   }
 
   if (sent) {
+    const failed = typeof sent.delivery === 'string' && sent.delivery.startsWith('failed:')
     return <Shell>
-      <h1>Check your inbox</h1>
+      <h1>{sent.delivery === 'emailed' ? 'Check your inbox' : 'Password reset status'}</h1>
       <p className="auth-sub">{sent.message}</p>
+      {sent.delivery === 'emailed' && (
+        <div className="auth-note" role="status">
+          <MailCheck size={16} />
+          <span>Email sent! Open the link in your inbox (also check Spam/Promotions).</span>
+        </div>
+      )}
+      {failed && (
+        <div className="auth-error" role="alert">
+          <strong>Email delivery failed ({sent.delivery}).</strong>{' '}
+          {sent.note || 'Please verify the email provider key/webhook on the backend.'}
+        </div>
+      )}
       {sent.delivery === 'not_configured' && (
         <div className="auth-error" role="status">
-          <strong>No mail server is configured on this deployment.</strong>{' '}
-          The reset link was written to the server log instead of being emailed. That is a
-          deployment setting, not a problem with your account.
+          <strong>Email sending is not enabled on this server yet.</strong>{' '}
+          Set an HTTPS email webhook or API key (<code>DEBUG_RESET_EMAIL_WEBHOOK_URL</code>,{' '}
+          <code>DEBUG_RESEND_API_KEY</code>, or <code>DEBUG_BREVO_API_KEY</code>) on the backend so
+          reset links arrive directly in user inboxes. Right now the link is written only to server logs.
         </div>
       )}
       <p className="auth-sub" style={{ marginTop: 16 }}>

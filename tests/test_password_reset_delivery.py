@@ -170,3 +170,68 @@ def test_a_broken_mail_server_is_reported_not_hidden(monkeypatch):
     assert response.status_code == 200
     delivery = response.json()["delivery"]
     assert delivery.startswith("failed:"), delivery
+
+
+def test_https_webhook_delivers_reset_link_and_respects_trusted_origin(monkeypatch):
+    """Render free tier blocks SMTP ports, so HTTPS email webhooks must work with trusted CORS origins."""
+    import json
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    received = []
+
+    class _WebhookHandler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", "0"))
+            raw = self.rfile.read(length)
+            received.append((self.headers.get("X-Webhook-Token"), json.loads(raw.decode("utf-8"))))
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b'{"status":"success"}')
+
+        def log_message(self, *_args):
+            return
+
+    server = HTTPServer(("127.0.0.1", 0), _WebhookHandler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    try:
+        settings = get_settings()
+        monkeypatch.setattr(settings, "smtp_host", "", raising=False)
+        monkeypatch.setattr(settings, "reset_email_webhook_url", f"http://127.0.0.1:{port}/send", raising=False)
+        monkeypatch.setattr(settings, "reset_email_webhook_token", "hook-secret-123", raising=False)
+        monkeypatch.setattr(settings, "password_reset_base_url", "http://localhost:5173", raising=False)
+
+        with TestClient(app) as client:
+            _register(client, "webhook-user@example.com")
+            resp = client.post(
+                "/api/auth/forgot-password",
+                json={"email": "webhook-user@example.com"},
+                headers={"Origin": "https://ai-error-and-debug-detection-system.vercel.app"},
+            )
+            assert resp.status_code == 200
+            assert resp.json()["delivery"] == "emailed"
+            assert len(received) == 1
+            header_tok, body = received[0]
+            assert header_tok == "hook-secret-123"
+            assert body["token"] == "hook-secret-123"
+            assert body["reset_link"].startswith("https://ai-error-and-debug-detection-system.vercel.app/reset?token=")
+
+            # Untrusted origins must NOT poison the emailed reset URL
+            resp_evil = client.post(
+                "/api/auth/forgot-password",
+                json={"email": "webhook-user@example.com"},
+                headers={"Origin": "https://evil-phishing.example"},
+            )
+            assert resp_evil.status_code == 200
+            assert received[1][1]["reset_link"].startswith("http://localhost:5173/reset?token=")
+
+            token = received[1][1]["reset_link"].split("token=")[1]
+            reset = client.post("/api/auth/reset-password", json={"token": token, "password": "WebhookPass123"})
+            assert reset.status_code == 200
+            assert client.post("/api/auth/login", json={"email": "webhook-user@example.com", "password": "WebhookPass123"}).status_code == 200
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)

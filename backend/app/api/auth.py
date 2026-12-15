@@ -225,8 +225,24 @@ def logout(request: Request, db: Session = Depends(get_db)):
                           "is seen by every worker. It lives until the token's own expiry."}
 
 
+def _trusted_frontend_origin(request: Request) -> str | None:
+    """Allow request Origin as reset-link base only if it matches configured CORS origins."""
+    origin = (request.headers.get("origin") or "").strip().rstrip("/")
+    if not origin:
+        return None
+    settings = get_settings()
+    allowed = [o.strip().rstrip("/") for o in settings.cors_origins.split(",") if o.strip()]
+    if origin in allowed:
+        return origin
+    regex = (settings.cors_origin_regex or "").strip()
+    if regex:
+        if re.fullmatch(regex, origin):
+            return origin
+    return None
+
+
 @router.post("/forgot-password")
-def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db)):
+def forgot_password(payload: ForgotPasswordRequest, request: Request, db: Session = Depends(get_db)):
     """Start a password reset.
 
     The response is identical whether or not the address exists -- the same reasoning as the
@@ -235,20 +251,26 @@ def forgot_password(payload: ForgotPasswordRequest, db: Session = Depends(get_db
     """
     email = payload.email.strip().lower()
     user = db.scalar(select(User).where(User.email == email))
-    delivery = "not_configured" if not password_reset.smtp_configured() else "emailed"
+    delivery = "not_configured" if not password_reset.mail_configured() else "emailed"
+    trusted_origin = _trusted_frontend_origin(request)
     if user is not None:
         token, expires_at = password_reset.issue_token(db, user)
-        delivery = password_reset.deliver(user, token, expires_at)
+        delivery = password_reset.deliver(user, token, expires_at, base_url_override=trusted_origin)
     else:
         # Same latency shape as the real path: hashing a throwaway token costs the same order of time.
         password_reset.hash_token(secrets.token_urlsafe(32))
+    note = None
+    if delivery == "not_configured":
+        note = ("No mail transport is configured on this deployment: the link was written to the "
+                "server log instead of being emailed.")
+    elif delivery.startswith("failed:"):
+        note = f"Mail delivery failed ({delivery}). Check backend mail provider configuration."
     return {
         "requested": True,
         "message": "If that address has an account, a reset link has been sent.",
         "delivery": delivery,
         "expires_in_minutes": get_settings().password_reset_ttl_minutes,
-        "note": ("No SMTP host is configured on this deployment: the link was written to the "
-                 "server log instead of being emailed." if delivery == "not_configured" else None),
+        "note": note,
     }
 
 
