@@ -122,7 +122,30 @@ def _walk(node) -> Any:
             stack.append(child)
 
 
-def parse(source: str, language: str) -> ParseResult:
+def _walk_errors(node) -> list[SyntaxError_]:
+    """Pruned depth-first walk visiting only subtrees where tree-sitter marked an error."""
+    if not getattr(node, "has_error", True):
+        return []
+    errors: list[SyntaxError_] = []
+    stack = [node]
+    while stack:
+        current = stack.pop()
+        if current.type == "ERROR" or current.is_missing:
+            errors.append(SyntaxError_(
+                line=current.start_point[0] + 1,
+                column=current.start_point[1] + 1,
+                node_type=current.type,
+                missing=current.is_missing,
+            ))
+            continue
+        if getattr(current, "has_error", True):
+            for child in reversed(current.children):
+                if getattr(child, "has_error", True):
+                    stack.append(child)
+    return errors
+
+
+def parse(source: str, language: str, collect_structures: bool = True) -> ParseResult:
     """Parse source and extract structure. Returns an unavailable result on failure."""
     if language not in LANGUAGE_MODULES:
         return ParseResult(language=language, available=False, reason="unsupported language")
@@ -138,9 +161,19 @@ def parse(source: str, language: str) -> ParseResult:
     tree = parser.parse(payload.encode("utf-8"))
     root = tree.root_node
 
-    errors: list[SyntaxError_] = []
     structures: dict[str, list[dict]] = {name: [] for name in STRUCTURE_TYPES[language]}
+    if not collect_structures:
+        errors = _walk_errors(root)
+        return ParseResult(
+            language=language,
+            available=True,
+            parsed=True,
+            errors=errors,
+            structures=structures,
+            reason="ok",
+        )
 
+    errors: list[SyntaxError_] = []
     for node in _walk(root):
         if node.type == "ERROR" or node.is_missing:
             errors.append(SyntaxError_(

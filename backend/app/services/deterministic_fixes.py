@@ -2366,6 +2366,27 @@ def verify_patch(patched: str, language: str, timeout: int = 60) -> tuple[bool, 
             return True, "parses"
         except SyntaxError as exc:
             return False, f"SyntaxError after patch: {exc.msg} (line {exc.lineno})"
+    tool_map = {"cpp": "g++", "java": "javac", "javascript": "node"}
+    tool_name = tool_map.get(language)
+    if not tool_name:
+        return False, "unsupported language"
+    if not shutil.which(tool_name):
+        if language in {"java", "cpp"}:
+            try:
+                from app.analyzers import treesitter
+                parsed = treesitter.parse(patched, language, collect_structures=False)
+                if parsed.available:
+                    if not parsed.errors:
+                        return True, f"parsed with tree-sitter ({tool_name} not installed)"
+                    first_err = parsed.errors[0]
+                    return False, f"tree-sitter parse error on line {first_err.line}"
+            except Exception:
+                pass
+        from app.services.fix_apply import _brackets_balanced
+        ok, detail = _brackets_balanced(patched)
+        if ok:
+            return True, f"{detail} ({tool_name} not installed)"
+        return False, detail
     workdir = Path(tempfile.mkdtemp(prefix="debugmind-verify-"))
     try:
         if language == "cpp":
@@ -2388,26 +2409,6 @@ def verify_patch(patched: str, language: str, timeout: int = 60) -> tuple[bool, 
                 body = patched.replace("export default ", "const __default = ").replace("export ", "")
             path.write_text(body, encoding="utf-8")
             command = ["node", "--check", str(path)]
-        else:
-            return False, "unsupported language"
-        if not shutil.which(command[0]):
-            if language in {"java", "cpp"}:
-                try:
-                    from app.analyzers import treesitter
-                    state = treesitter.availability().get(language, {})
-                    if state.get("available"):
-                        parsed = treesitter.parse(patched, language)
-                        if not parsed.errors:
-                            return True, f"parsed with tree-sitter ({command[0]} not installed)"
-                        first_err = parsed.errors[0]
-                        return False, f"tree-sitter parse error on line {first_err.line}"
-                except Exception:
-                    pass
-            from app.services.fix_apply import _brackets_balanced
-            ok, detail = _brackets_balanced(patched)
-            if ok:
-                return True, f"{detail} ({command[0]} not installed)"
-            return False, detail
         result = subprocess.run(command, cwd=workdir, capture_output=True, text=True, timeout=timeout)
         if result.returncode == 0:
             return True, "compiles"
