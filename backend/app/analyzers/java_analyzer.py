@@ -22,10 +22,47 @@ class JavaAnalyzer:
         findings.extend(self._parser(source, tools))
         findings.extend(self._structure(source, clean))
         findings.extend(self._contract_rules(source, clean))
+        clean_lines = clean.splitlines()
         findings.extend(self._null_parameter_rules(source, clean))
+        findings.extend(self._collection_and_flow_rules(source, clean))
         declarations = {}
         arrays = {}
         strings = set()
+        for method in re.finditer(
+                r"(?:\b(?:public|protected|private|static|final)\s+)*"
+                r"(int|long|double|float|short|byte|char|boolean)"
+                r"\s+([A-Za-z_$][\w$]*)\s*\(([^)]{0,200})\)\s*\{",
+                source,
+        ):
+            primitive, method_name, params = method.group(1), method.group(2), method.group(3)
+            boxed = {"int": "Integer", "long": "Long", "double": "Double", "float": "Float",
+                     "short": "Short", "byte": "Byte", "char": "Character", "boolean": "Boolean"}[primitive]
+            boxed_param = re.search(rf"\b{boxed}\s+([A-Za-z_$][\w$]*)\s*(?:,|$)", params.strip())
+            if not boxed_param:
+                continue
+            name = boxed_param.group(1)
+            start_line = source[:method.start()].count("\n") + 1
+            end_line = start_line + source[method.start():].split("\n}", 1)[0].count("\n")
+            body = "\n".join(source.splitlines()[start_line - 1:end_line])
+            if re.search(rf"\b{re.escape(name)}\s*!=\s*null|\b{re.escape(name)}\s*==\s*null", body):
+                continue
+            return_line = None
+            for offset, text in enumerate(body.splitlines(), start_line):
+                if re.search(rf"\breturn\s+{re.escape(name)}\s*;", text):
+                    return_line = offset
+                    break
+            if return_line is None:
+                continue
+            findings.append(self._finding(source, return_line, "runtime", "high",
+                f"Boxed '{boxed}' unboxed on return from '{method_name}'",
+                f"'{method_name}' declares the primitive '{primitive}' but returns the parameter "
+                f"'{name}' directly. Java unboxes it on the return, and a null argument (which the "
+                f"boxed type explicitly allows) therefore throws NullPointerException here rather "
+                f"than at the caller.",
+                f"Return '{boxed}' and let the caller decide, or reject null explicitly: "
+                f"Objects.requireNonNull({name}, \"{name}\").",
+                fix_kind="java_unboxing"))
+
         for number, raw in enumerate(source.splitlines(), 1):
             line = raw.strip()
             if not line or line.startswith("//"):
@@ -250,52 +287,24 @@ class JavaAnalyzer:
                     "double: 3 / 4 becomes 0.0, not 0.75.",
                     "Divide with a floating-point operand: cast one side to double, or use * 1.0.",
                     fix_kind="java_cast_double"))
-            # --- primitive return type fed straight from a boxed parameter -----------
-            # `public int unwrap(Integer value) { return value; }` compiles, then throws
-            # NullPointerException the first time a caller passes null: the unboxing happens on the
-            # return. Narrow on purpose - the parameter must be the boxed type, the method must
-            # declare the primitive, and the body must hand the parameter back untouched.
-            for method in re.finditer(
-                    r"\b(?:public|protected|private|static|final|\s)*\s*(int|long|double|float|short|byte|char|boolean)"
-                    r"\s+([A-Za-z_$][\w$]*)\s*\(([^)]{0,200})\)\s*\{", source):
-                primitive, method_name, params = method.group(1), method.group(2), method.group(3)
-                boxed = {"int": "Integer", "long": "Long", "double": "Double", "float": "Float",
-                         "short": "Short", "byte": "Byte", "char": "Character", "boolean": "Boolean"}[primitive]
-                boxed_param = re.search(rf"\b{boxed}\s+([A-Za-z_$][\w$]*)\s*(?:,|$)", params.strip())
-                if not boxed_param:
-                    continue
-                name = boxed_param.group(1)
-                start_line = source[:method.start()].count("\n") + 1
-                # the null-safety guard makes it safe; look for it before flagging
-                end_line = start_line + source[method.start():].split("\n}", 1)[0].count("\n")
-                body = "\n".join(source.splitlines()[start_line - 1:end_line])
-                if re.search(rf"\b{re.escape(name)}\s*!=\s*null|\b{re.escape(name)}\s*==\s*null", body):
-                    continue
-                return_line = None
-                for offset, text in enumerate(body.splitlines(), start_line):
-                    if re.search(rf"\breturn\s+{re.escape(name)}\s*;", text):
-                        return_line = offset
-                        break
-                if return_line != number:
-                    continue
-                findings.append(self._finding(source, number, "runtime", "high",
-                    f"Boxed '{boxed}' unboxed on return from '{method_name}'",
-                    f"'{method_name}' declares the primitive '{primitive}' but returns the parameter "
-                    f"'{name}' directly. Java unboxes it on the return, and a null argument (which the "
-                    f"boxed type explicitly allows) therefore throws NullPointerException here rather "
-                    f"than at the caller.",
-                    f"Return '{boxed}' and let the caller decide, or reject null explicitly: "
-                    f"Objects.requireNonNull({name}, \"{name}\").",
-                    fix_kind="java_unboxing"))
+            # (primitive-return boxed-parameter unboxing handled above once per method)
             # --- Integer.parseInt on an unchecked parameter --------------------------
             parse_call = re.search(
                 r"\b(?:Integer|Long|Double|Float)\.parse(?:Int|Long|Double|Float)\s*\(\s*([A-Za-z_$][\w$]*)\s*\)", line)
             if parse_call:
                 argument = parse_call.group(1)
-                # skip when the caller has already validated it on a nearby line
-                window = "\n".join(source.splitlines()[max(0, number - 4):number])
-                guarded = re.search(rf"\b{re.escape(argument)}\b.*(?:matches|try|catch|!= null)", window) \
-                    or re.search(r"try\s*\{", window)
+                # Only count a guard inside the same method (do not bleed across a previous '}' method).
+                method_tail = []
+                for prev in source.splitlines()[max(0, number - 6):number - 1]:
+                    if prev.strip() == "}":
+                        method_tail.clear()
+                    else:
+                        method_tail.append(prev)
+                window = "\n".join(method_tail)
+                guarded = bool(
+                    re.search(rf"\b{re.escape(argument)}\b.*(?:matches|isDigit|hasNext)", window)
+                    or self._inside_try_block(clean_lines, number, parse_call.start())
+                )
                 if not guarded:
                     findings.append(self._finding(source, number, "runtime", "high",
                         "parse() on unchecked input",
@@ -331,8 +340,11 @@ class JavaAnalyzer:
 
             # --- credential written as a literal constant ----------------------------
             secret_line = re.search(
-                r"\b(?:[A-Z_]*)(?:API_?KEY|SECRET|PASSWORD|PASSWD|TOKEN|ACCESS_KEY|PRIVATE_KEY)"
-                r"(?:[A-Z_]*)\b\s*=\s*\"([^\"]{8,})\"", line)
+                r"(?:\b[A-Za-z0-9_]*(?:(?i:api_?key|secret|password|passwd|access_key|private_key))(?=[A-Za-z0-9_]*\b)"
+                r"|\b(?:[A-Za-z0-9_]*_)?(?:TOKEN|token|Token)(?:_[A-Za-z0-9_]+)?\b"
+                r"|\b(?:[A-Za-z0-9_]*_)?(?:PW|PWD|pw|pwd)(?:_[A-Za-z0-9_]+)?\b)"
+                r'[A-Za-z0-9_]*\s*=\s*"([^"]{8,})"',
+                line)
             if secret_line:
                 findings.append(self._finding(source, number, "security", "high",
                     "Hardcoded credential in a constant",
@@ -438,11 +450,13 @@ class JavaAnalyzer:
             #     String sql = "SELECT ... '" + id + "'";
             #     ... executeQuery(sql);
             # Looking only at the execute line missed every such case.
+            sql_reported_on_line = False
             if re.search(r"\.(?:executeQuery|executeUpdate|execute)\s*\(", line) and "+" in line:
                 findings.append(self._finding(source, number, "security", "critical", "Possible SQL injection through string concatenation",
                     "Concatenating untrusted values into SQL can change the query structure and expose or modify data.",
                     "Use PreparedStatement with bound parameters and never concatenate untrusted SQL values.",
                     cwe="CWE-89", fix_kind="java_sql_prepared"))
+                sql_reported_on_line = True
             else:
                 executed = re.search(r"\.(?:executeQuery|executeUpdate|execute)\s*\(\s*([A-Za-z_$][\w$]*)\s*\)", line)
                 if executed:
@@ -459,6 +473,39 @@ class JavaAnalyzer:
                                 "so untrusted input can change the query structure.",
                                 "Use PreparedStatement with bound parameters and never concatenate untrusted SQL values.",
                                 cwe="CWE-89", fix_kind="java_sql_prepared"))
+                            sql_reported_on_line = True
+            if not sql_reported_on_line and re.search(
+                r'"\s*(?:SELECT\b[^"]*\bFROM|INSERT\s+INTO|UPDATE\b[^"]*\bSET|DELETE\s+FROM)\b[^"]*"\s*\+',
+                line,
+                re.I,
+            ):
+                sql_assign = re.search(r"\bString\s+([A-Za-z_$][\w$]*)\s*=", line)
+                already_executed_var = bool(
+                    sql_assign and re.search(
+                        rf"\.(?:executeQuery|executeUpdate|execute)\s*\(\s*{re.escape(sql_assign.group(1))}\s*\)",
+                        source,
+                    )
+                )
+                rhs_match = re.search(r"(?:=|return)\s*(.+?);?\s*$", line)
+                rhs_pieces = re.split(r"\+", rhs_match.group(1)) if rhs_match else []
+                if not already_executed_var and any(
+                    not re.fullmatch(r'\s*"(?:[^"\\]|\\.)*"\s*', piece) for piece in rhs_pieces
+                ):
+                    findings.append(self._finding(
+                        source, number, "security", "critical",
+                        "Possible SQL injection through string concatenation",
+                        "Concatenating values directly into a SQL query string allows callers to alter query structure.",
+                        "Use PreparedStatement with bound '?' parameters or strictly validate interpolated values.",
+                        cwe="CWE-89", fix_kind="java_sql_prepared"))
+            charat_len = re.search(r"([A-Za-z_$][\w$]*)\s*\.\s*charAt\s*\(\s*\1\s*\.\s*length\s*\(\s*\)\s*\)", line)
+            if charat_len:
+                str_name = charat_len.group(1)
+                findings.append(self._finding(
+                    source, number, "runtime", "high",
+                    f"String index '{str_name}.length()' is out of bounds in charAt()",
+                    f"Valid charAt indices for '{str_name}' are 0..{str_name}.length() - 1; calling charAt({str_name}.length()) always throws StringIndexOutOfBoundsException.",
+                    f"Use `{str_name}.charAt({str_name}.length() - 1)` after checking `!{str_name}.isEmpty()`.",
+                    fix_kind="java_charat_length"))
             if "Runtime.getRuntime().exec" in line or "ProcessBuilder" in line:
                 findings.append(self._finding(source, number, "security", "high", "Operating-system command execution",
                     "Unvalidated command arguments can permit command injection or dangerous process behavior.",
@@ -540,8 +587,12 @@ class JavaAnalyzer:
                     "File.delete() returns false instead of throwing an exception when deletion fails.",
                     "Check the boolean return value or use Files.delete(path) so failures are surfaced.",
                     fix_kind="java_file_delete_check"))
-            if re.search(r"^\s*(?:BufferedReader|FileReader|Scanner)\s+([A-Za-z_$][\w$]*)\s*=\s*new\s+", line):
-                res_var = re.search(r"^\s*(?:BufferedReader|FileReader|Scanner)\s+([A-Za-z_$][\w$]*)\s*=", line).group(1)
+            res_decl = re.search(
+                r"^\s*(?:[a-z_][\w.]*\.)?(?:BufferedReader|FileReader|Scanner|FileInputStream|FileOutputStream|BufferedWriter)\s+([A-Za-z_$][\w$]*)\s*=\s*new\s+",
+                line,
+            )
+            if res_decl:
+                res_var = res_decl.group(1)
                 if not re.search(rf"\b{re.escape(res_var)}\.close\s*\(", source):
                     findings.append(self._finding(source, number, "runtime", "medium",
                         f"Resource '{res_var}' opened without try-with-resources or close()",
@@ -558,7 +609,7 @@ class JavaAnalyzer:
         for match in re.finditer(r"for\s*\(\s*[A-Za-z_$][\w$<>]*\s+[A-Za-z_$][\w$]*\s*:\s*([A-Za-z_$][\w$]*)\s*\)\s*\{([^}]{0,600})\}", source, re.S):
             col, body = match.group(1), match.group(2)
             if re.search(rf"\b{re.escape(col)}\.remove\s*\(", body):
-                rem_offset = match.start() + body.find(f"{col}.remove")
+                rem_offset = match.start(2) + body.find(f"{col}.remove")
                 rem_line = source[:rem_offset].count("\n") + 1
                 findings.append(self._finding(source, rem_line, "runtime", "high",
                     f"Modifying '{col}' inside for-each loop causes ConcurrentModificationException",
@@ -718,9 +769,10 @@ class JavaAnalyzer:
                 guarded = re.search(
                     rf"\b{re.escape(parameter)}\s*!=\s*null\b|"
                     rf"\bnull\s*!=\s*{re.escape(parameter)}\b|"
-                    # `if (text == null || text.isEmpty())` is an early-return guard: the right side
-                    # only runs when the value is not null, so the dereference is safe.
+                    # `if (text == null || text.isEmpty())` and `if (text == null) return ...;`
+                    # are early-return guards: execution never reaches this dereference on null.
                     rf"\b{re.escape(parameter)}\s*==\s*null\s*\|\||"
+                    rf"\bif\s*\([^)]*\b(?:{re.escape(parameter)}\s*==\s*null|null\s*==\s*{re.escape(parameter)})[^)]*\)\s*(?:\{{[^}}]*\b(?:return|throw)\b|\b(?:return|throw)\b)|"
                     rf"\b{re.escape(parameter)}\s*!=\s*null\s*&&\s*|"
                     rf"\bObjects\.requireNonNull\s*\(\s*{re.escape(parameter)}",
                     body[:access.start()])
@@ -996,6 +1048,197 @@ class JavaAnalyzer:
                 if depth == 0:
                     return clean[start:index + 1]
         return None
+
+    @staticmethod
+    def _inside_try_block(clean_lines: list[str], line_number: int, col_offset: int) -> bool:
+        """Return True only if `line_number` sits inside an unclosed `try { ... }` block."""
+        stack: list[str] = []
+        last_idx = min(line_number - 1, len(clean_lines) - 1)
+        for idx in range(max(0, last_idx + 1)):
+            text = clean_lines[idx]
+            if idx == last_idx:
+                text = text[:col_offset]
+            for tok_match in re.finditer(r"\btry\s*\{|\{|\}", text):
+                tok = tok_match.group(0)
+                if tok.startswith("try"):
+                    stack.append("try")
+                elif tok == "{":
+                    stack.append("{")
+                elif stack:
+                    stack.pop()
+        return "try" in stack
+
+    @staticmethod
+    def _iter_methods(clean: str):
+        """Yield (ret_type, name, params, body, start_idx) for each method definition."""
+        pattern = re.compile(
+            r"(?:(?:public|private|protected|static|final|synchronized|abstract|native|default)\s+)*"
+            r"([A-Za-z_$][\w$.<>\[\]]*)\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)\s*(?:throws\s+[\w.,\s]+\s*)?\{",
+            re.M,
+        )
+        reserved = {"if", "for", "while", "switch", "catch", "synchronized", "else", "try"}
+        for match in pattern.finditer(clean):
+            ret_type, name, params = match.group(1), match.group(2), match.group(3)
+            if name in reserved or ret_type in reserved:
+                continue
+            start = match.end() - 1
+            depth, end = 0, len(clean)
+            for idx in range(start, len(clean)):
+                if clean[idx] == "{":
+                    depth += 1
+                elif clean[idx] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        end = idx + 1
+                        break
+            yield ret_type, name, params, clean[start:end], start
+
+    def _collection_and_flow_rules(self, source: str, clean: str) -> list[Finding]:
+        """Method-scoped checks for List.get(0), Iterator.next(), redundant returns, switch fall-through, and wrong loop assignment."""
+        findings: list[Finding] = []
+        src_lines = source.splitlines()
+        clean_lines = clean.splitlines()
+
+        def _src_slice(c_start: int, c_end: int) -> str:
+            ln1 = clean[:c_start].count("\n")
+            ln2 = clean[:c_end].count("\n")
+            return "\n".join(src_lines[ln1:ln2 + 1])
+
+        for _ret_type, _name, params, body, body_start in self._iter_methods(clean):
+            body_line_base = clean[:body_start].count("\n") + 1
+            src_body = _src_slice(body_start, body_start + len(body))
+
+            # 1) Unchecked List.get(index) on empty/short list
+            list_vars = re.findall(r"\b(?:List|ArrayList|LinkedList)\s*(?:<[^>]+>)?\s+([A-Za-z_$][\w$]*)\b", params)
+            for local_list in re.finditer(
+                r"\b(?:List|ArrayList|LinkedList)\s*(?:<[^>]+>)?\s+([A-Za-z_$][\w$]*)\s*=\s*([^;]+);",
+                body,
+            ):
+                if not re.search(r"\b(?:List\.of|Arrays\.asList)\s*\(", local_list.group(2)):
+                    list_vars.append(local_list.group(1))
+            for col in dict.fromkeys(list_vars):
+                for get_m in re.finditer(rf"\b{re.escape(col)}\s*\.\s*get\s*\(\s*(\d+)\s*\)", body):
+                    idx_str = get_m.group(1)
+                    prior = body[:get_m.start()]
+                    line_idx = body[:get_m.start()].count("\n")
+                    curr_clean_line = clean_lines[body_line_base - 1 + line_idx] if body_line_base - 1 + line_idx < len(clean_lines) else ""
+                    if (
+                        re.search(rf"\b{re.escape(col)}\s*\.\s*(?:isEmpty|size)\s*\(", prior)
+                        or re.search(rf"\b{re.escape(col)}\s*(?:==|!=)\s*null\b", prior)
+                        or re.search(rf"\b{re.escape(col)}\s*\.\s*(?:isEmpty|size)\s*\(", curr_clean_line)
+                    ):
+                        continue
+                    ln = body_line_base + line_idx
+                    findings.append(self._finding(
+                        source, ln, "runtime", "high",
+                        f"Unchecked '{col}.get({idx_str})' on potentially empty List",
+                        f"'{col}' may be empty or shorter than {int(idx_str) + 1} element(s), so calling `{col}.get({idx_str})` throws IndexOutOfBoundsException.",
+                        f"Check `!{col}.isEmpty()` (or `{col}.size() > {idx_str}`) before reading index {idx_str}.",
+                        fix_kind="java_list_get_guard",
+                    ))
+
+            # 2) Iterator.next() without hasNext()
+            for it_decl in re.finditer(r"\bIterator\s*(?:<[^>]+>)?\s+([A-Za-z_$][\w$]*)\s*=", body):
+                it_var = it_decl.group(1)
+                for nxt in re.finditer(rf"\b{re.escape(it_var)}\s*\.\s*next\s*\(", body[it_decl.end():]):
+                    abs_pos = it_decl.end() + nxt.start()
+                    if re.search(rf"\b{re.escape(it_var)}\s*\.\s*hasNext\s*\(", body[it_decl.end():abs_pos]):
+                        continue
+                    ln = body_line_base + body[:abs_pos].count("\n")
+                    findings.append(self._finding(
+                        source, ln, "runtime", "high",
+                        f"Iterator '{it_var}.next()' called without checking 'hasNext()'",
+                        f"Calling `{it_var}.next()` without checking `{it_var}.hasNext()` throws NoSuchElementException when the collection is empty or exhausted.",
+                        f"Check `if ({it_var}.hasNext())` before calling `{it_var}.next()`.",
+                        fix_kind="java_iterator_hasnext",
+                    ))
+                    break
+
+            # 3) Redundant conditional: both branches return identical value
+            for red in re.finditer(
+                r"\bif\s*\([^\n;{}]+\)\s*(?:\{\s*return\s+([^;{}\n]+)\s*;\s*\}|return\s+([^;{}\n]+)\s*;)\s*(?:else\s*(?:\{\s*return\s+([^;{}\n]+)\s*;\s*\}|return\s+([^;{}\n]+)\s*;)|return\s+([^;{}\n]+)\s*;)",
+                src_body,
+            ):
+                r1 = (red.group(1) or red.group(2) or "").strip()
+                r2 = (red.group(3) or red.group(4) or red.group(5) or "").strip()
+                if r1 and r1 == r2:
+                    ln = body_line_base + src_body[:red.start()].count("\n")
+                    fk = "java_redundant_return" if r1 in {"true", "false"} else None
+                    findings.append(self._finding(
+                        source, ln, "logic", "medium",
+                        "Redundant conditional: both branches return the same value",
+                        f"Both branches return `{r1}`, making the `if` condition dead logic that always evaluates to the same result.",
+                        "Update the fallback path to return the distinct expected outcome (for example, `return false;`).",
+                        fix_kind=fk,
+                    ))
+
+            # 4) Switch case fall-through without break/return/throw
+            for sw in re.finditer(r"\bswitch\s*\([^)]+\)\s*\{", body):
+                sw_start = sw.end() - 1
+                depth, sw_end = 0, len(body)
+                for idx in range(sw_start, len(body)):
+                    if body[idx] == "{":
+                        depth += 1
+                    elif body[idx] == "}":
+                        depth -= 1
+                        if depth == 0:
+                            sw_end = idx + 1
+                            break
+                sw_block = body[sw_start:sw_end]
+                labels = list(re.finditer(r"(?:^|\n|\s)(?:case\s+[^:\n]+|default)\s*:", sw_block))
+                for bi in range(len(labels) - 1):
+                    seg_start = labels[bi].end()
+                    seg_end = labels[bi + 1].start()
+                    seg = sw_block[seg_start:seg_end].strip()
+                    if not seg:
+                        continue
+                    src_seg = _src_slice(body_start + sw_start + seg_start, body_start + sw_start + seg_end)
+                    if re.search(r"fall\s*-?\s*through", src_seg, re.I):
+                        continue
+                    if re.search(r"(?:\b(?:break|continue|return|yield)\b[^;{}]*;|\bthrow\b[^;{}]*;)\s*\}?\s*$", seg):
+                        continue
+                    ln = body_line_base + body[:sw_start + labels[bi].start()].count("\n")
+                    if sw_block[labels[bi].start()] == "\n":
+                        ln += 1
+                    findings.append(self._finding(
+                        source, ln, "logic", "high",
+                        "Switch case falls through without break or return",
+                        "Execution reaches the end of a non-empty switch case without `break`, `return`, or `throw` and falls through into the next case.",
+                        "Add `break;` (or `return`) at the end of this case block.",
+                        fix_kind="java_switch_break",
+                    ))
+
+            # 5) Wrong variable/constant assigned inside for-each comparison loop (e.g. m = v[0])
+            for fe in re.finditer(
+                r"\bfor\s*\(\s*[\w$<>\[\]]+\s+([A-Za-z_$][\w$]*)\s*:\s*[A-Za-z_$][\w$]*\s*\)\s*\{([^{}]{0,400})\}",
+                body,
+            ):
+                elem_var, loop_body = fe.group(1), fe.group(2)
+                for upd in re.finditer(
+                    r"\bif\s*\(\s*([^()\n]+)\s*\)\s*(?:\{\s*([A-Za-z_$][\w$]*)\s*=\s*([^;{}\n]+)\s*;\s*\}|([A-Za-z_$][\w$]*)\s*=\s*([^;{}\n]+)\s*;)",
+                    loop_body,
+                ):
+                    cond = upd.group(1)
+                    acc = upd.group(2) or upd.group(4)
+                    rhs = (upd.group(3) or upd.group(5) or "").strip()
+                    if not (
+                        re.search(rf"\b{re.escape(elem_var)}\b", cond)
+                        and re.search(rf"\b{re.escape(acc)}\b", cond)
+                        and any(op in cond for op in (">", "<"))
+                    ):
+                        continue
+                    if rhs in {"true", "false"} or re.search(rf"\b{re.escape(elem_var)}\b", rhs):
+                        continue
+                    ln = body_line_base + body[:fe.start() + len(fe.group(0)) - len(loop_body) - 1 + upd.start()].count("\n")
+                    findings.append(self._finding(
+                        source, ln, "logic", "high",
+                        f"Loop updates '{acc}' with '{rhs}' instead of loop variable '{elem_var}'",
+                        f"The condition compares '{elem_var}' against '{acc}', but the branch assigns `{rhs}` instead of `{elem_var}`, losing the candidate element.",
+                        f"Assign `{acc} = {elem_var};` inside the condition branch.",
+                        fix_kind="java_loop_assign_elem",
+                    ))
+
+        return findings
 
     @staticmethod
     def _finding(source, line, category, severity, description, reason, suggestion, **metadata):

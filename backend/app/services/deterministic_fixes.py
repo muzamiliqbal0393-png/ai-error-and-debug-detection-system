@@ -474,7 +474,9 @@ def _java_length_index(source, lines, finding, newline):
 def _java_hardcoded_secret(source, lines, finding, newline):
     i = _line(finding) - 1
     match = re.search(
-        r"\b([A-Z_]*(?:API_?KEY|SECRET|PASSWORD|PASSWD|TOKEN|ACCESS_KEY|PRIVATE_KEY)[A-Z_]*)\s*=\s*\"([^\"]{8,})\"",
+        r"((?:[A-Za-z0-9_]*(?:(?i:api_?key|secret|password|passwd|access_key|private_key))(?=[A-Za-z0-9_]*\b)"
+        r"|(?:[A-Za-z0-9_]*_)?(?:TOKEN|token|Token)(?:_[A-Za-z0-9_]+)?"
+        r"|(?:[A-Za-z0-9_]*_)?(?:PW|PWD|pw|pwd)(?:_[A-Za-z0-9_]+)?)[A-Za-z0-9_]*)\s*=\s*\"([^\"]{8,})\"",
         lines[i])
     if not match:
         return None
@@ -1080,7 +1082,25 @@ def _java_sql_prepared(source, lines, finding, newline):
         text,
     )
     if not var_call:
-        return None
+        # Standalone concatenated SQL string builder (e.g. `return "SELECT ... '" + name + "'";`):
+        indent = _indent(text)
+        rhs = re.search(r"(?:return\s+|=\s*)(.+?);\s*$", text)
+        if not rhs or "+" not in rhs.group(1):
+            return None
+        vars_used = [
+            p.strip() for p in rhs.group(1).split("+")
+            if p.strip() and not re.fullmatch(r'"(?:[^"\\]|\\.)*"', p.strip())
+            and re.fullmatch(r"[A-Za-z_$][\w$]*", p.strip())
+        ]
+        if not vars_used:
+            return None
+        guards = [
+            f'{indent}if ({v} == null || !{v}.matches("[A-Za-z0-9_@. -]+")) '
+            f'{{ throw new IllegalArgumentException("Invalid SQL parameter: {v}"); }}{nl}'
+            for v in dict.fromkeys(vars_used)
+        ]
+        _insert_before(lines, i, guards)
+        return f"Validated SQL-interpolated parameter(s) ({', '.join(dict.fromkeys(vars_used))}) against an allow-list"
     indent, lhs, stmt, method, sql_var, suffix = var_call.groups()
     lhs = lhs or ""
     built_match = re.search(rf"\bString\s+{re.escape(sql_var)}\s*=\s*(.+?);", source, re.S)
@@ -1748,7 +1768,10 @@ def _java_try_with_resources(source, lines, finding, newline):
     i = _line(finding) - 1
     if not (0 <= i < len(lines)):
         return None
-    decl = re.match(r"^(\s*)((?:BufferedReader|FileReader|Scanner)\s+[A-Za-z_$][\w$]*\s*=\s*new\s+.+?);\s*$", lines[i].rstrip("\r\n"))
+    decl = re.match(
+        r"^(\s*)((?:[a-z_][\w.]*\.)?(?:BufferedReader|FileReader|Scanner|FileInputStream|FileOutputStream|BufferedWriter)\s+[A-Za-z_$][\w$]*\s*=\s*new\s+.+?);\s*$",
+        lines[i].rstrip("\r\n"),
+    )
     if not decl:
         return None
     indent, expr = decl.groups()
@@ -1787,11 +1810,18 @@ def _java_remove_if(source, lines, finding, newline):
     i = _line(finding) - 1
     if not (0 <= i < len(lines)):
         return None
-    rem = re.match(r"^(\s*)([A-Za-z_$][\w$]*)\.remove\s*\(\s*([A-Za-z_$][\w$]*)\s*\)\s*;", lines[i].rstrip("\r\n"))
+    rem_idx = i
+    rem = re.match(r"^(\s*)((?:if\s*\([^)]+\)\s*)?)([A-Za-z_$][\w$]*)\.remove\s*\(\s*([A-Za-z_$][\w$]*)\s*\)\s*;", lines[rem_idx].rstrip("\r\n"))
+    if not rem:
+        for fwd in range(i + 1, min(len(lines), i + 10)):
+            m_fwd = re.match(r"^(\s*)((?:if\s*\([^)]+\)\s*)?)([A-Za-z_$][\w$]*)\.remove\s*\(\s*([A-Za-z_$][\w$]*)\s*\)\s*;", lines[fwd].rstrip("\r\n"))
+            if m_fwd:
+                rem_idx, rem = fwd, m_fwd
+                break
     if not rem:
         return None
-    indent, col, elem = rem.groups()
-    for idx in range(i - 1, max(-1, i - 12), -1):
+    indent, guard_prefix, col, elem = rem.groups()
+    for idx in range(rem_idx - 1, max(-1, rem_idx - 12), -1):
         loop = re.match(
             rf"^(\s*)for\s*\(\s*([A-Za-z_$][\w$<>]*)\s+{re.escape(elem)}\s*:\s*{re.escape(col)}\s*\)\s*\{{",
             lines[idx].rstrip("\r\n"),
@@ -1803,7 +1833,7 @@ def _java_remove_if(source, lines, finding, newline):
                 f"{l_indent}for (java.util.Iterator<{elem_type}> it = {col}.iterator(); it.hasNext(); ) {{{nl}"
                 f"{l_indent}    {elem_type} {elem} = it.next();"
             ))
-            _replace_line(lines, i, f"{indent}it.remove();")
+            _replace_line(lines, rem_idx, f"{indent}{guard_prefix}it.remove();")
             return f"Switched enhanced for-each to Iterator.remove() on '{col}' to prevent ConcurrentModificationException"
     return None
 
@@ -1912,6 +1942,127 @@ def _java_deserialization_filter(source, lines, finding, newline):
     return f"Configured ObjectInputFilter allow-list on '{var}' before readObject()"
 
 
+def _java_list_get_guard(source, lines, finding, newline):
+    """Guard List.get(index) against null or insufficient size."""
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    m = re.search(r"([A-Za-z_$][\w$]*)\s*\.\s*get\s*\(\s*(\d+)\s*\)", lines[i])
+    if not m:
+        return None
+    col, idx_str = m.group(1), m.group(2)
+    indent = _indent(lines[i])
+    nl = _newline(lines[i])
+    cond = f"{col} == null || {col}.isEmpty()" if idx_str == "0" else f"{col} == null || {col}.size() <= {idx_str}"
+    sig_text = "\n".join(lines[max(0, i - 6):i + 1])
+    is_prim = bool(re.search(r"\b(?:int|long|double|float|short|byte|char|boolean|void)\s+[A-Za-z_$][\w$]*\s*\(", sig_text))
+    fallback = 'throw new IndexOutOfBoundsException("Empty collection");' if is_prim else "return null;"
+    _insert_before(lines, i, [f"{indent}if ({cond}) {{ {fallback} }}{nl}"])
+    return f"Guarded '{col}.get({idx_str})' against null or insufficient size"
+
+
+def _java_iterator_hasnext(source, lines, finding, newline):
+    """Guard Iterator.next() with hasNext() before advancing."""
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    m = re.search(r"([A-Za-z_$][\w$]*)\s*\.\s*next\s*\(\s*\)", lines[i])
+    if not m:
+        return None
+    it_var = m.group(1)
+    indent = _indent(lines[i])
+    nl = _newline(lines[i])
+    sig_text = "\n".join(lines[max(0, i - 6):i + 1])
+    is_prim = bool(re.search(r"\b(?:int|long|double|float|short|byte|char|boolean|void)\s+[A-Za-z_$][\w$]*\s*\(", sig_text))
+    if is_prim:
+        _insert_before(lines, i, [f'{indent}if (!{it_var}.hasNext()) {{ throw new java.util.NoSuchElementException("Iterator exhausted"); }}{nl}'])
+    else:
+        _insert_before(lines, i, [f"{indent}if (!{it_var}.hasNext()) {{ return null; }}{nl}"])
+    return f"Checked '{it_var}.hasNext()' before calling '{it_var}.next()'"
+
+
+def _java_redundant_return(source, lines, finding, newline):
+    """Flip the fallback boolean return when both branches return the same literal."""
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    end = min(len(lines), i + 7)
+    first_val = None
+    first_idx = None
+    for idx in range(i, end):
+        for m in re.finditer(r"\breturn\s+(true|false)\s*;", lines[idx]):
+            if first_val is None:
+                first_val = m.group(1)
+                first_idx = idx
+            elif m.group(1) == first_val and (idx > first_idx or m.start() > 0):
+                flipped = "false" if first_val == "true" else "true"
+                _replace_line(lines, idx, lines[idx][:m.start(1)] + flipped + lines[idx][m.end(1):])
+                return f"Updated redundant fallback return from '{first_val}' to '{flipped}'"
+    return None
+
+
+def _java_switch_break(source, lines, finding, newline):
+    """Insert missing break; at the end of a non-empty switch case before the next case."""
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    target_idx = None
+    for idx in range(i, min(len(lines), i + 10)):
+        if idx > i and re.match(r"^\s*(?:case\b|default\b|\})", lines[idx]):
+            target_idx = idx - 1
+            break
+        if ";" in lines[idx]:
+            target_idx = idx
+    if target_idx is None:
+        return None
+    line_txt = lines[target_idx]
+    nl = _newline(line_txt)
+    stripped = line_txt.rstrip("\r\n")
+    if stripped.rstrip().endswith(";"):
+        _replace_line(lines, target_idx, f"{stripped} break;{nl}")
+        return "Added missing `break;` to prevent switch case fall-through"
+    indent = _indent(line_txt)
+    _insert_before(lines, target_idx + 1, [f"{indent}break;{nl}"])
+    return "Added missing `break;` before the next switch case"
+
+
+def _java_loop_assign_elem(source, lines, finding, newline):
+    """Replace constant/wrong assignment inside for-each comparison with the loop element."""
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    elem_var = None
+    for k in range(i, max(-1, i - 6), -1):
+        fm = re.search(r"\bfor\s*\(\s*[\w$<>\[\]]+\s+([A-Za-z_$][\w$]*)\s*:\s*[A-Za-z_$][\w$]*\s*\)", lines[k])
+        if fm:
+            elem_var = fm.group(1)
+            break
+    if not elem_var:
+        return None
+    assign = re.search(r"(\b[A-Za-z_$][\w$]*\s*=\s*)([^;{}\n]+)(\s*;)", lines[i])
+    if not assign:
+        return None
+    _replace_line(lines, i, lines[i][:assign.start(2)] + elem_var + lines[i][assign.end(2):])
+    return f"Updated loop branch to assign candidate element '{elem_var}'"
+
+
+def _java_charat_length(source, lines, finding, newline):
+    """Guard empty/null String and read charAt(length() - 1)."""
+    i = _line(finding) - 1
+    if not (0 <= i < len(lines)):
+        return None
+    m = re.search(r"([A-Za-z_$][\w$]*)\s*\.\s*charAt\s*\(\s*\1\s*\.\s*length\s*\(\s*\)\s*\)", lines[i])
+    if not m:
+        return None
+    s_var = m.group(1)
+    indent = _indent(lines[i])
+    nl = _newline(lines[i])
+    patched = lines[i][:m.start()] + f"{s_var}.charAt({s_var}.length() - 1)" + lines[i][m.end():]
+    _replace_line(lines, i, patched)
+    _insert_before(lines, i, [f"{indent}if ({s_var} == null || {s_var}.isEmpty()) {{ return '\\0'; }}{nl}"])
+    return f"Guarded empty/null '{s_var}' and adjusted index to `{s_var}.length() - 1`"
+
+
 PYTHON_FIXES = {
     "py_strip_line_numbers": _strip_line_numbers,
     "py_float_division": _py_float_division,
@@ -2001,6 +2152,12 @@ JAVA_FIXES = {
     "java_syntax_repair": _java_syntax_repair,
     "java_deserialization_filter": _java_deserialization_filter,
     "java_strip_line_numbers": _strip_line_numbers,
+    "java_list_get_guard": _java_list_get_guard,
+    "java_iterator_hasnext": _java_iterator_hasnext,
+    "java_redundant_return": _java_redundant_return,
+    "java_switch_break": _java_switch_break,
+    "java_loop_assign_elem": _java_loop_assign_elem,
+    "java_charat_length": _java_charat_length,
 }
 
 def _cpp_literal_loop(source, lines, finding, newline):
@@ -2339,7 +2496,19 @@ def _infer_fix_kind(source: str, language: str, finding) -> str | None:
             return "java_remove_if"
         if "getruntime().exec" in text.lower():
             return "java_exec_allowlist"
-        if re.search(r"\b(password|secret|key|pass|token)\s*=\s*\"", text, re.I):
+        if "falls through" in desc:
+            return "java_switch_break"
+        if "hasnext()" in desc or "iterator" in desc:
+            return "java_iterator_hasnext"
+        if "both branches return" in desc or "redundant conditional" in desc:
+            return "java_redundant_return"
+        if ".get(" in text and ("list" in desc or "empty" in desc):
+            return "java_list_get_guard"
+        if "instead of loop variable" in desc:
+            return "java_loop_assign_elem"
+        if "charat" in desc or ".charAt(" in text:
+            return "java_charat_length"
+        if re.search(r"\b(?:[A-Za-z0-9_]*_)?(?:password|secret|key|pass|token|pw|pwd)\s*=\s*\"", text, re.I):
             return "java_hardcoded_secret"
     elif language == "cpp":
         if "gets(" in text:
